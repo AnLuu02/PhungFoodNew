@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
         sheetName = 'Nguyên liệu';
         break;
       case 'contacts':
-        exportData = await getContactData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getContactData({ limit: moneyToNumber(limit), page: moneyToNumber(page), search: s });
         sheetName = 'Liên hệ / hợp tác';
         break;
       case 'categories':

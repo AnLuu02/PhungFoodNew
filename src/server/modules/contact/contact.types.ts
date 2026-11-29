@@ -1,3 +1,4 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { CONTACT_SAFE_SELECT } from './contact.select';
 
-export type FindContact = RouterOutputs['Contact']['find'];
+export type ContactSafe = Prisma.ContactGetPayload<{ select: typeof CONTACT_SAFE_SELECT }>;

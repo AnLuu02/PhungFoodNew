@@ -1,7 +1,8 @@
 import dayjs from '~/lib/config/dayjs';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { db } from '~/server/db';
 import { findCategoryService } from '~/server/modules/category/category.service';
-import { findContactService } from '~/server/modules/contact/contact.service';
+import { listContactService } from '~/server/modules/contact/contact.service';
 import { findMaterialService } from '~/server/modules/material/material.service';
 import { findOrderService } from '~/server/modules/order/order.service';
 import { findProductService } from '~/server/modules/product/product.service';
@@ -9,7 +10,6 @@ import { findReviewService } from '~/server/modules/review/review.service';
 import { findSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
 import { findVoucherService } from '~/server/modules/voucher/voucher.service';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
   const data = await findUserService(db, {
@@ -131,11 +131,13 @@ export async function getSubCategoriesData({ limit, page, s }: { limit: number; 
     'Ngày tạo': dayjs(item.createdAt).format('DD-MM-YYYY')
   }));
 }
-export async function getContactData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findContactService(db, {
+export async function getContactData({ limit, page, search }: { limit: number; page: number; search?: string }) {
+  const data = await listContactService(db, {
     limit,
     page,
-    s
+    search,
+    sortBy: 'createdAt',
+    sortOrder: 'asc'
   });
   return data.contacts.map(item => ({
     'Tên Người dùng': item.fullName,

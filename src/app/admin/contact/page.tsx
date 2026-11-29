@@ -16,12 +16,12 @@ export default async function ContactManagementPage({
     limit?: string;
   };
 }) {
-  const s = searchParams?.s || '';
+  const search = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
     api.Contact.admin.getSummary.prefetch(),
-    api.Contact.find.prefetch({ page: +page, limit: +limit, s })
+    api.Contact.list.prefetch({ page: +page, limit: +limit, search })
   ]);
 
   return (
@@ -42,7 +42,7 @@ export default async function ContactManagementPage({
             download
             target='_self'
             variant='outline'
-            href={`/api/export/xlsx?type=contacts&limit=${limit}&page=${page}&s=${s}`}
+            href={`/api/export/xlsx?type=contacts&limit=${limit}&page=${page}&s=${search}`}
             leftSection={<IconDownload size={16} />}
           >
             Export dữ liệu

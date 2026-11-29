@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
 import { baseContactSchema } from '~/shared/schema/contact.schema';
-import { deleteContactService, findContactService, upsertContactService } from './contact.service';
+import { listContactInputSchema } from './contact.schema';
+import { deleteContactService, listContactService, upsertContactService } from './contact.service';
 
 const adminContactRouter = createTRPCRouter({
   getSummary: protectedProcedure.query(async ({ ctx }) => {
@@ -25,23 +26,13 @@ const adminContactRouter = createTRPCRouter({
 export const contactRouter = createTRPCRouter({
   admin: adminContactRouter,
 
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findContactService(ctx.db, input)),
+  list: publicProcedure
+    .input(listContactInputSchema)
+    .query(async ({ ctx, input }) => await listContactService(ctx.db, input)),
 
   delete: publicProcedure
     .use(activityLogger)
-    .input(
-      z.object({
-        id: z.string()
-      })
-    )
+    .input(z.string())
     .mutation(async ({ ctx, input }) => await deleteContactService(ctx.db, input)),
   upsert: publicProcedure
     .use(activityLogger)

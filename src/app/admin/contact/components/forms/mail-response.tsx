@@ -22,14 +22,14 @@ import { Video } from '~/components/tiptap/extensions/video-extension';
 import { MediaButtons } from '~/components/tiptap/media-buttons';
 import { TiptapControl } from '~/components/tiptap/tiptap-control';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { FindContact } from '~/shared/types/trpc/contact.types';
+import { ContactSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function MailResponse({
   userContactInfo,
   setOpenedModal
 }: {
-  userContactInfo: FindContact['contacts'][number];
+  userContactInfo: ContactSafe;
   setOpenedModal: Dispatch<SetStateAction<boolean>>;
 }) {
   const [files, setFiles] = useState<File[]>([]);
@@ -71,7 +71,7 @@ export default function MailResponse({
 
   const updateMutation = api.Contact.upsert.useMutation({
     onSuccess: () => {
-      utils.Contact.find.invalidate();
+      utils.Contact.list.invalidate();
     },
     onError: e => {}
   });

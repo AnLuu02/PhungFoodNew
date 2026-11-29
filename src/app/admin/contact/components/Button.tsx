@@ -3,12 +3,12 @@
 import { ActionIcon, Modal } from '@mantine/core';
 import { IconMail, IconPhone, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { FindContact } from '~/shared/types/trpc/contact.types';
-import { api } from '~/trpc/react';
 import MailResponse from '~/app/admin/contact/components/forms/mail-response';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { ContactSafe } from '~/shared';
+import { api } from '~/trpc/react';
 
-export function SendMailButton({ userContactInfo }: { userContactInfo: FindContact['contacts'][number] }) {
+export function SendMailButton({ userContactInfo }: { userContactInfo: ContactSafe }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -62,7 +62,7 @@ export function DeleteContactButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });

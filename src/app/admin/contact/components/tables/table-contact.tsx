@@ -25,7 +25,6 @@ import { SearchInput } from '~/components/search/search-input';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
 import { ContactTypeOptions } from '~/shared/constants/contact.constants';
-import { FindContact } from '~/shared/types/trpc/contact.types';
 import { api } from '~/trpc/react';
 
 export default function TableContact() {
@@ -33,11 +32,11 @@ export default function TableContact() {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
 
-  const s = searchParams.get('s') || '';
+  const search = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data: dataClient, isLoading } = api.Contact.find.useQuery({ page: +page, limit: +limit, s });
+  const { data: dataClient, isLoading } = api.Contact.list.useQuery({ page: +page, limit: +limit, search });
   const { data: summary } = api.Contact.admin.getSummary.useQuery(undefined);
 
   const currentItems = dataClient?.contacts || [];
@@ -77,7 +76,7 @@ export default function TableContact() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination.hasNext) {
-      void utils.Contact.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Contact.list.prefetch({ page: +page + 1, limit: +limit, search });
     }
   }, [page]);
 
@@ -131,7 +130,7 @@ export default function TableContact() {
         {isLoading ? (
           [0, 0, 0, 0, 0, 0].map((_, index) => <CardSkeleton key={index} />)
         ) : currentItems.length > 0 ? (
-          currentItems.map((row: FindContact['contacts'][number], index: number) => (
+          currentItems.map((row, index: number) => (
             <Paper
               key={index}
               withBorder
@@ -147,7 +146,7 @@ export default function TableContact() {
                       <Text size='xs' c='dimmed' fw={600}>
                         Người gửi:
                       </Text>
-                      <Highlight size='sm' fw={700} highlight={s}>
+                      <Highlight size='sm' fw={700} highlight={search ?? ''}>
                         {row.fullName}
                       </Highlight>
                     </Group>
@@ -156,7 +155,7 @@ export default function TableContact() {
                       <Text size='xs' c='dimmed' fw={600}>
                         Email:
                       </Text>
-                      <Highlight size='xs' c='dimmed' highlight={s} fs={'italic'}>
+                      <Highlight size='xs' c='dimmed' highlight={search ?? ''} fs={'italic'}>
                         {row.email}
                       </Highlight>
                     </Group>
