@@ -3,32 +3,37 @@
 import { Avatar, Badge, Box, Group, Highlight, Table, Text } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
-import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { DeleteSubCategoryButton, UpdateSubCategoryButton } from '~/app/admin/category/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
+import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
-import { SubCategoryBasic } from '~/shared/types/trpc/sub-category.types';
 import { api } from '~/trpc/react';
-import { DeleteSubCategoryButton, UpdateSubCategoryButton } from '~/app/admin/category/components/button';
 
 export default function TableSubCategory() {
   const searchParams = useSearchParams();
-  const s = searchParams.get('s') || '';
+  const s = searchParams.get('s') ?? undefined;
   const status = (searchParams?.get('status') as 'active' | 'inactive') ?? undefined;
-  const category = searchParams?.get('category') ?? undefined;
+  const categoryKey = searchParams?.get('category') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
-  const { data, isLoading } = api.SubCategory.find.useQuery({
+  const { data, isLoading } = api.SubCategory.listSafe.useQuery({
     page: +page,
     limit: +limit,
-    filters: { s, status, category }
+    search: s,
+    filters: { status, categoryKey }
   });
-  const currentItems = data?.subCategories || [];
+  const currentItems = data?.items || [];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination.hasNext) {
-      void utils.SubCategory.find.prefetch({ page: +page + 1, limit: +limit, filters: { s, status, category } });
+      void utils.SubCategory.listSafe.prefetch({
+        page: +page + 1,
+        limit: +limit,
+        search: s,
+        filters: { status, categoryKey }
+      });
     }
   }, [page]);
 
@@ -56,10 +61,10 @@ export default function TableSubCategory() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((item: SubCategoryBasic, index: number) => (
+              currentItems.map((item, index: number) => (
                 <Table.Tr key={item.id + index}>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {item.name}
                     </Highlight>
                   </Table.Td>
@@ -71,12 +76,12 @@ export default function TableSubCategory() {
                     />
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {item.category?.name}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {item.description || 'Đang cập nhật.'}
                     </Highlight>
                   </Table.Td>

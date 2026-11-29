@@ -1,36 +1,18 @@
 import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
+import { ListPaginationResult, SubCategoryDetail, SubCategorySafe } from '~/shared';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ImageClientInput } from '~/shared/schema/image.schema';
 import { SubCategoryInput } from '~/shared/schema/subCategory.schema';
+import { ListSubCategoryInput } from './sub-category.schema';
+import { SUB_CATEGORY_DETAIL_SELECT, SUB_CATEGORY_SAFE_SELECT } from './sub-category.select';
 
-const BASIC_INCLUDE = {
-  category: { select: { name: true, tag: true } },
-  image: {
-    select: {
-      id: true,
-      type: true,
-      altText: true,
-      url: true
-    }
-  }
-};
-
-export const findSubCategoryService = async (
+export const listSafeSubCategoryService = async (
   db: PrismaClient,
-  input: {
-    page: number;
-    limit: number;
-    filters?: {
-      s?: string;
-      status?: 'active' | 'inactive';
-      category?: string;
-    };
-  }
-) => {
-  const { page, limit, filters } = input;
-  const searchQuery = filters?.s?.trim();
+  input: ListSubCategoryInput
+): Promise<ListPaginationResult<SubCategorySafe>> => {
+  const { page, limit, sortBy, sortOrder, isAll, search, filters } = input;
   const where: Prisma.SubCategoryWhereInput = {
     ...(filters
       ? {
@@ -39,13 +21,13 @@ export const findSubCategoryService = async (
                 isActive: filters?.status === 'active' ? true : false
               }
             : {}),
-          ...(filters?.category
+          ...(filters?.categoryKey
             ? {
                 category: {
                   OR: [
-                    { tag: filters?.category },
+                    { tag: filters?.categoryKey },
                     {
-                      name: filters?.category
+                      name: filters?.categoryKey
                     }
                   ]
                 }
@@ -53,20 +35,20 @@ export const findSubCategoryService = async (
             : {}),
           OR: [
             {
-              name: { contains: searchQuery, mode: 'insensitive' }
+              name: { contains: search, mode: 'insensitive' }
             },
             {
-              tag: { contains: searchQuery, mode: 'insensitive' }
+              tag: { contains: search, mode: 'insensitive' }
             },
             {
-              description: { contains: searchQuery, mode: 'insensitive' }
+              description: { contains: search, mode: 'insensitive' }
             },
             {
               category: {
                 OR: [
-                  { tag: { contains: searchQuery, mode: 'insensitive' } },
+                  { tag: { contains: search, mode: 'insensitive' } },
                   {
-                    name: { contains: searchQuery, mode: 'insensitive' }
+                    name: { contains: search, mode: 'insensitive' }
                   }
                 ]
               }
@@ -82,12 +64,11 @@ export const findSubCategoryService = async (
       where
     }),
     db.subCategory.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      include: BASIC_INCLUDE,
+      include: SUB_CATEGORY_SAFE_SELECT,
       orderBy: {
-        createdAt: 'desc'
+        [sortBy]: sortOrder
       }
     })
   ]);
@@ -96,16 +77,95 @@ export const findSubCategoryService = async (
   );
 
   return {
-    subCategories,
+    items: subCategories,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalSubCategory,
       totalPages
     }
   };
 };
-export const deleteSubCategoryService = async (db: PrismaClient, input: { id: string }) => {
-  const deletedSubCategory = await db.subCategory.delete({ where: { id: input.id } });
-  ManageTagVi('delete', { oldTag: deletedSubCategory.tag });
+
+export const listDetailSubCategoryService = async (
+  db: PrismaClient,
+  input: ListSubCategoryInput
+): Promise<ListPaginationResult<SubCategoryDetail>> => {
+  const { page, limit, sortBy, sortOrder, isAll, search, filters } = input;
+  const where: Prisma.SubCategoryWhereInput = {
+    ...(filters
+      ? {
+          ...(filters?.status
+            ? {
+                isActive: filters?.status === 'active' ? true : false
+              }
+            : {}),
+          ...(filters?.categoryKey
+            ? {
+                category: {
+                  OR: [
+                    { tag: filters?.categoryKey },
+                    {
+                      name: filters?.categoryKey
+                    }
+                  ]
+                }
+              }
+            : {}),
+          OR: [
+            {
+              name: { contains: search, mode: 'insensitive' }
+            },
+            {
+              tag: { contains: search, mode: 'insensitive' }
+            },
+            {
+              description: { contains: search, mode: 'insensitive' }
+            },
+            {
+              category: {
+                OR: [
+                  { tag: { contains: search, mode: 'insensitive' } },
+                  {
+                    name: { contains: search, mode: 'insensitive' }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      : {})
+  };
+
+  const [totalSubCategory, totalSubCategoryQuery, subCategories] = await db.$transaction([
+    db.subCategory.count(),
+    db.subCategory.count({
+      where
+    }),
+    db.subCategory.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      include: SUB_CATEGORY_DETAIL_SELECT,
+      orderBy: {
+        [sortBy]: sortOrder
+      }
+    })
+  ]);
+  const totalPages = Math.ceil(
+    filters ? (totalSubCategoryQuery == 0 ? 1 : totalSubCategoryQuery / limit) : totalSubCategory / limit
+  );
+
+  return {
+    items: subCategories,
+    pagination: {
+      hasNext: Boolean(totalPages > page),
+      total: totalSubCategory,
+      totalPages
+    }
+  };
+};
+export const deleteSubCategoryService = async (db: PrismaClient, id: string) => {
+  const deletedSubCategory = await db.subCategory.delete({ where: { id } });
+  await ManageTagVi('delete', { oldTag: deletedSubCategory.tag });
   return {
     metaData: {
       before: deletedSubCategory ?? {},
@@ -114,14 +174,8 @@ export const deleteSubCategoryService = async (db: PrismaClient, input: { id: st
   };
 };
 
-export const getBasicSubCategoryService = async (
-  db: PrismaClient,
-  input: {
-    key: string;
-  }
-) => {
-  const { key } = input;
-  return await db.subCategory.findFirst({
+export const getByIdOrTagService = async (db: PrismaClient, key: string): Promise<SubCategorySafe> => {
+  const subCategory = await db.subCategory.findFirst({
     where: {
       OR: [
         { id: key },
@@ -130,14 +184,10 @@ export const getBasicSubCategoryService = async (
         }
       ]
     },
-    include: BASIC_INCLUDE
+    include: SUB_CATEGORY_SAFE_SELECT
   });
-};
-
-export const getSubCategoriesWithRelationBasicService = async (db: PrismaClient) => {
-  return db.subCategory.findMany({
-    include: BASIC_INCLUDE
-  });
+  if (!subCategory) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như dữ liệu không tồn tại.' });
+  return subCategory;
 };
 
 export const upsertSubCategoryService = async (db: PrismaClient, input: SubCategoryInput) => {

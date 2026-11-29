@@ -2,62 +2,42 @@ import { z } from 'zod';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 
 import { activityLogger, createTRPCRouter, publicProcedure, requirePermission } from '~/server/api/trpc';
-import {
-  deleteSubCategoryService,
-  findSubCategoryService,
-  getBasicSubCategoryService,
-  getSubCategoriesWithRelationBasicService,
-  upsertSubCategoryService
-} from './sub-category.service';
 import { SUBCATEGORY_KEY } from '~/shared/constants/redis-keys';
 import { subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
+import { listSubCategoryInputSchema } from './sub-category.schema';
+import {
+  deleteSubCategoryService,
+  getByIdOrTagService,
+  listDetailSubCategoryService,
+  listSafeSubCategoryService,
+  upsertSubCategoryService
+} from './sub-category.service';
 
 export const subCategoryRouter = createTRPCRouter({
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        filters: z
-          .object({
-            s: z.string().optional(),
-            status: z.enum(['active', 'inactive']).optional(),
-            category: z.string().optional()
-          })
-          .optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findSubCategoryService(ctx.db, input)),
+  listSafe: publicProcedure
+    .input(listSubCategoryInputSchema)
+    .query(async ({ ctx, input }) => await listSafeSubCategoryService(ctx.db, input)),
+
+  listDetail: publicProcedure
+    .input(listSubCategoryInputSchema)
+    .query(
+      async ({ ctx, input }) =>
+        await withRedisCache(
+          SUBCATEGORY_KEY.listDetail,
+          () => listDetailSubCategoryService(ctx.db, input),
+          60 * 60 * 24
+        )
+    ),
+
   delete: publicProcedure
     .use(requirePermission('delete:subCategory'))
     .use(activityLogger)
-    .input(
-      z.object({
-        id: z.string()
-      })
-    )
+    .input(z.string())
     .mutation(async ({ ctx, input }) => await deleteSubCategoryService(ctx.db, input)),
 
-  getBasic: publicProcedure
-    .input(
-      z.object({
-        key: z.string()
-      })
-    )
-    .query(async ({ ctx, input }) => await getBasicSubCategoryService(ctx.db, input)),
-
-  getSubCategoriesOnly: publicProcedure.query(async ({ ctx }) => {
-    return await withRedisCache(SUBCATEGORY_KEY.only, () => ctx.db.subCategory.findMany({}), 60 * 60 * 24);
-  }),
-
-  getSubCategoriesWithRelationBasic: publicProcedure.query(
-    async ({ ctx }) =>
-      await withRedisCache(
-        SUBCATEGORY_KEY.withRelationBase,
-        () => getSubCategoriesWithRelationBasicService(ctx.db),
-        60 * 60 * 24
-      )
-  ),
+  getByIdOrTag: publicProcedure
+    .input(z.string())
+    .query(async ({ ctx, input }) => await getByIdOrTagService(ctx.db, input)),
 
   upsert: publicProcedure
     .use(requirePermission('update:subCategory'))

@@ -7,7 +7,7 @@ import { findMaterialService } from '~/server/modules/material/material.service'
 import { findOrderService } from '~/server/modules/order/order.service';
 import { findProductService } from '~/server/modules/product/product.service';
 import { findReviewService } from '~/server/modules/review/review.service';
-import { findSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
+import { listSafeSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
 import { findVoucherService } from '~/server/modules/voucher/voucher.service';
 
@@ -107,7 +107,7 @@ export async function getCategoriesData({ limit, page, s }: { limit: number; pag
     page,
     search: s,
     sortBy: 'createdAt',
-    sortOrder: 'asc'
+    sortOrder: 'desc'
   });
   return data.items.map(item => ({
     'Mã Danh Mục': item.id,
@@ -118,14 +118,14 @@ export async function getCategoriesData({ limit, page, s }: { limit: number; pag
 }
 
 export async function getSubCategoriesData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findSubCategoryService(db, {
+  const data = await listSafeSubCategoryService(db, {
     limit,
     page,
-    filters: {
-      s
-    }
+    search: s,
+    sortBy: 'createdAt',
+    sortOrder: 'desc'
   });
-  return data.subCategories.map(item => ({
+  return data.items.map(item => ({
     'Mã Danh Mục Con': item.id,
     'Tên Danh Mục Con': item.name,
     'Thuộc danh mục': item.category.name,
@@ -139,7 +139,7 @@ export async function getContactData({ limit, page, search }: { limit: number; p
     page,
     search,
     sortBy: 'createdAt',
-    sortOrder: 'asc'
+    sortOrder: 'desc'
   });
   return data.items.map(item => ({
     'Tên Người dùng': item.fullName,

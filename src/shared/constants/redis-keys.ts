@@ -22,7 +22,5 @@ export const CATEGORY_KEY = {
   listDetail: `category:all:list:detail`
 };
 export const SUBCATEGORY_KEY = {
-  one: `subCategory:base:one`,
-  withRelationBase: `subCategory:all:withRelationBase`,
-  only: `subCategory:all:only`
+  listDetail: `subCategory:list:detail`
 };

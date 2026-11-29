@@ -5,16 +5,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import Empty from '~/components/common/empty';
-import { SubCategoryBasic } from '~/shared/types/trpc/sub-category.types';
-import { api } from '~/trpc/react';
 import DynamicCartButton from '~/components/web/header/components/dynamic-cart-button';
 import NavigationHeader from '~/components/web/header/components/navigation-header';
 import NavigationHeaderMobile from '~/components/web/header/components/navigation-header-mobile';
+import { api } from '~/trpc/react';
 
 const Header3 = () => {
   const [imgMounted, setImgMounted] = useState(false);
-  const { data, isLoading } = api.SubCategory.getSubCategoriesWithRelationBasic.useQuery();
-  const subCategories = data ?? [];
+  const { data, isLoading } = api.SubCategory.listDetail.useQuery({ isAll: true });
+  const subCategories = data?.items ?? [];
 
   return (
     <Flex
@@ -64,7 +63,7 @@ const Header3 = () => {
               {imgMounted ? (
                 <ScrollAreaAutosize mah={{ base: 300, md: 400 }} scrollbarSize={5}>
                   {subCategories?.length > 0 ? (
-                    subCategories?.map((item: SubCategoryBasic, index: number) => {
+                    subCategories?.map((item, index: number) => {
                       return (
                         <Link href={`/thuc-don?danh-muc=${item?.category?.tag}&loai-san-pham=${item?.tag}`} key={index}>
                           <Menu.Item

@@ -34,7 +34,7 @@ export const getInitPageService = async (db: PrismaClient, session: Session | nu
       page: 0,
       limit: 0,
       sortBy: 'createdAt',
-      sortOrder: 'asc'
+      sortOrder: 'desc'
     })
   ]);
 

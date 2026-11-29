@@ -5,13 +5,12 @@ import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SubCategoryBasic } from '~/shared/types/trpc/sub-category.types';
-import { api } from '~/trpc/react';
 import { ActiveMenuPageText } from '~/components/breadcrumbs/active-menu-page-text';
 import { BreadcrumbsBase } from '~/components/breadcrumbs/breadcrumbs-base';
+import { api } from '~/trpc/react';
 export const BreadcrumbsComponent = () => {
-  const { data, isLoading } = api.SubCategory.getSubCategoriesWithRelationBasic.useQuery();
-  const subCategories = data ?? [];
+  const { data, isLoading } = api.SubCategory.listDetail.useQuery({ isAll: true });
+  const subCategories = data?.items ?? [];
   const pathname = usePathname();
   return pathname === '/' ? (
     ''
@@ -77,7 +76,7 @@ export const BreadcrumbsComponent = () => {
                     </Card>
                   </Carousel.Slide>
                 ))
-              : subCategories.map((item: SubCategoryBasic, index: number) => (
+              : subCategories.map((item, index: number) => (
                   <Carousel.Slide
                     key={item.id}
                     className='animate-fadeUp'

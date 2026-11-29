@@ -319,7 +319,7 @@ export function DeleteSubCategoryButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });

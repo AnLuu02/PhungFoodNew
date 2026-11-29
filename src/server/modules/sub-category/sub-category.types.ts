@@ -1,8 +1,10 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import {
+  SUB_CATEGORY_DETAIL_SELECT,
+  SUB_CATEGORY_OPTION_SELECT,
+  SUB_CATEGORY_SAFE_SELECT
+} from './sub-category.select';
 
-export type FindSubCategory = RouterOutputs['SubCategory']['find'];
-export type FindSubCategoryItem = RouterOutputs['SubCategory']['find']['subCategories'][number];
-
-//
-export type GetSubCategoriesOnly = RouterOutputs['SubCategory']['getSubCategoriesOnly'];
-export type SubCategoryBasic = NonNullable<RouterOutputs['SubCategory']['getBasic']>;
+export type SubCategorySafe = Prisma.SubCategoryGetPayload<{ select: typeof SUB_CATEGORY_SAFE_SELECT }>;
+export type SubCategoryDetail = Prisma.SubCategoryGetPayload<{ select: typeof SUB_CATEGORY_DETAIL_SELECT }>;
+export type SubCategoryOption = Prisma.SubCategoryGetPayload<{ select: typeof SUB_CATEGORY_OPTION_SELECT }>;

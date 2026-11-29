@@ -22,10 +22,9 @@ export default function SubCategoryUpsert({
 }) {
   const openModal = useModalStore(s => s.open);
   const { data: categoryData, isLoading } = api.Category.listSafe.useQuery({ isAll: true });
-  const { data, isLoading: isLoadingDataSubCategory } = api.SubCategory.getBasic.useQuery(
-    { key: subCategoryId || '' },
-    { enabled: !!subCategoryId }
-  );
+  const { data, isLoading: isLoadingDataSubCategory } = api.SubCategory.getByIdOrTag.useQuery(String(subCategoryId), {
+    enabled: !!subCategoryId
+  });
 
   const categories = categoryData?.items ?? [];
 
@@ -50,7 +49,7 @@ export default function SubCategoryUpsert({
         isActive: data?.isActive,
         tag: data?.tag,
         description: data?.description || '',
-        categoryId: data?.categoryId as string,
+        categoryId: data?.category?.id as string,
         image: data?.image ? data?.image : undefined
       } as any);
     }

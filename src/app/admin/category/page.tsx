@@ -36,12 +36,12 @@ export default async function CategoryManagementPage({
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit || '5';
   const status = (searchParams?.status as 'active' | 'inactive') ?? undefined;
-  const category = searchParams?.category;
+  const categoryKey = searchParams?.category;
   await Promise.allSettled([
     api.Category.listDetail.prefetch({ isAll: true }),
     api.Category.admin.getSummary.prefetch(),
     api.Category.listSafe.prefetch({ page: +page, limit: +limit, search: s }),
-    api.SubCategory.find.prefetch({ page: +page, limit: +limit, filters: { s, status, category } })
+    api.SubCategory.listSafe.prefetch({ page: +page, limit: +limit, search: s, filters: { status, categoryKey } })
   ]);
   return (
     <HydrateClient>

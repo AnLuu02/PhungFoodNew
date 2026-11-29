@@ -18,18 +18,18 @@ import { EntityType, ImageType } from '@prisma/client';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
+import GalleryUpsert from '~/app/admin/product/components/forms/gallery-upsert';
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { TiptapEditor } from '~/components/tiptap/tiptap-editor';
 import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/lib/config/cloudinary/client';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { seedRegions } from '~/lib/data/seed';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
-import GalleryUpsert from '~/app/admin/product/components/forms/gallery-upsert';
 
 export default function ProductUpsert({
   productId,
@@ -41,12 +41,13 @@ export default function ProductUpsert({
   const openModal = useModalStore(s => s.open);
 
   const [imageDeleted, setImageDeleted] = useState<string[]>([]);
-  const { data: subCategories } = api.SubCategory.getSubCategoriesWithRelationBasic.useQuery();
+  const { data: subCategoryData } = api.SubCategory.listDetail.useQuery({ isAll: true });
   const { data: materials } = api.Material.getAll.useQuery();
   const { data, isLoading } = api.Product.getOne.useQuery(
     { key: productId || '', userRole: UserRole.ADMIN },
     { enabled: !!productId }
   );
+  const subCategories = subCategoryData?.items ?? [];
 
   const formFields = useForm<ProductInput>({
     resolver: zodResolver(productInputSchema),
@@ -287,7 +288,7 @@ export default function ProductUpsert({
                   label='Danh mục'
                   placeholder=' Chọn danh mục'
                   searchable
-                  data={subCategories?.map(category => ({
+                  data={subCategories.map(category => ({
                     value: category.id,
                     label: category.name + ` (${category.category.name})`
                   }))}
