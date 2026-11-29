@@ -3,9 +3,9 @@
 import { ActionIcon, Button, Modal, Title } from '@mantine/core';
 import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
+import PaymentUpsert from '~/app/admin/payment/components/forms/payment-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { api } from '~/trpc/react';
-import PaymentUpsert from '~/app/admin/payment/components/forms/payment-upsert';
 
 export function CreatePaymentButton() {
   const [opened, setOpened] = useState(false);
@@ -75,7 +75,7 @@ export function DeletePaymentButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });

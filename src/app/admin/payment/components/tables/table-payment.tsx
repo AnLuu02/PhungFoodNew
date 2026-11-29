@@ -3,28 +3,27 @@
 import { Badge, Box, Group, Table, Text } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
-import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { DeletePaymentButton, UpdatePaymentButton } from '~/app/admin/payment/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
+import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
-import { FindPayment } from '~/shared/types/trpc/payment.types';
 import { api } from '~/trpc/react';
-import { DeletePaymentButton, UpdatePaymentButton } from '~/app/admin/payment/components/button';
 
 export default function TablePayment() {
   const searchParams = useSearchParams();
 
-  const s = searchParams.get('s') || '';
+  const search = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
 
-  const { data: dataClient, isLoading } = api.Payment.find.useQuery({ page: +page, limit: +limit, s });
+  const { data: dataClient, isLoading } = api.Payment.list.useQuery({ page: +page, limit: +limit, search });
   const currentItems = dataClient?.payments || [];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination.hasNext) {
-      void utils.Payment.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Payment.list.prefetch({ page: +page + 1, limit: +limit, search });
     }
   }, [page]);
 
@@ -57,7 +56,7 @@ export default function TablePayment() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row: FindPayment['payments'][number]) => (
+              currentItems.map(row => (
                 <Table.Tr key={row.id}>
                   <Table.Td>{row.id}</Table.Td>
                   <Table.Td>{row.provider}</Table.Td>

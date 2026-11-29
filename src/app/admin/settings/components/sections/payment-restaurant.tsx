@@ -20,8 +20,10 @@ import { useState } from 'react';
 import { api } from '~/trpc/react';
 
 export default function PaymentSettingsManagement() {
-  const { data: payments = [] } = api.Payment.getAll.useQuery();
+  const { data } = api.Payment.listOptions.useQuery();
   const [selectedPayment, setSelectedPayment] = useState('vnpay');
+
+  const payments = data ?? [];
   return (
     <>
       <Paper withBorder p='md'>
@@ -47,7 +49,7 @@ export default function PaymentSettingsManagement() {
                 Cổng thanh toán
               </Title>
               <Grid>
-                {payments?.map((item: any, index: number) => (
+                {payments.map((item, index: number) => (
                   <GridCol span={6} key={index}>
                     <Stack>
                       <Stack gap={4}>

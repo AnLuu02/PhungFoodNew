@@ -15,8 +15,7 @@ export default function PaymentUpsert({
   paymentId?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const queryResult = api.Payment.getOne.useQuery({ id: paymentId || '' }, { enabled: !!paymentId });
-  const { data } = queryResult;
+  const { data } = api.Payment.getById.useQuery(String(paymentId), { enabled: !!paymentId });
 
   const {
     control,
@@ -44,17 +43,17 @@ export default function PaymentUpsert({
   useEffect(() => {
     if (!data) return;
     reset({
-      id: data?.id,
-      provider: data?.provider,
-      name: data?.name,
-      apiKey: data?.apiKey || '',
-      secretKey: data?.secretKey || '',
-      clientId: data?.clientId || '',
-      clientSecret: data?.clientSecret || '',
-      webhookUrl: data?.webhookUrl || '',
-      webhookSecret: data?.webhookSecret || '',
-      isSandbox: data?.isSandbox,
-      isActive: data?.isActive
+      id: data.id,
+      provider: data.provider,
+      name: data.name,
+      apiKey: data.apiKey || '',
+      secretKey: data.secretKey || '',
+      clientId: data.clientId || '',
+      clientSecret: data.clientSecret || '',
+      webhookUrl: data.webhookUrl || '',
+      webhookSecret: data.webhookSecret || '',
+      isSandbox: data.isSandbox,
+      isActive: data.isActive
     });
   }, [data, reset]);
 

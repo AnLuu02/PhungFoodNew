@@ -1,32 +1,47 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { seedPayments } from '~/lib/data/seed';
+import { Session } from 'next-auth';
+import { UserRole } from '~/shared';
 import { PaymentInput } from '~/shared/schema/payment.schema';
+import { ListPaymentInput } from './payment.schema';
+import { PAYMENT_DETAIL_SELECT, PAYMENT_OPTION_SELECT, PAYMENT_SAFE_SELECT } from './payment.select';
 
-export const findPaymentService = async (
-  db: PrismaClient,
-  input: { page: number; limit: number; s?: string; include?: Prisma.PaymentInclude }
-) => {
-  const { page, limit, s, include } = input;
-  const where: Prisma.PaymentWhereInput = {
-    name: { contains: s, mode: 'insensitive' }
+export const listPaymentService = async (db: PrismaClient, input: ListPaymentInput, session: Session | null) => {
+  const { page, limit, isAll, sortBy, sortOrder, search } = input;
+
+  const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session.user.role) : false;
+
+  let args: Prisma.PaymentFindManyArgs = {
+    ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+    select: PAYMENT_SAFE_SELECT
   };
+
+  if (sortBy && sortOrder) {
+    args.orderBy = { [sortBy]: sortOrder };
+  }
+
+  if (search) {
+    args.where = {
+      ...(!isManager ? { isActive: true } : {}),
+      OR: [
+        {
+          name: { contains: search, mode: 'insensitive' }
+        },
+        {
+          provider: { contains: search, mode: 'insensitive' }
+        }
+      ]
+    };
+  }
+
   const [totalPayments, totalPaymentsQuery, payments] = await db.$transaction([
     db.payment.count(),
-    db.payment.count({
-      where
-    }),
-    db.payment.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
-      where,
-      include,
-      orderBy: {
-        createdAt: 'desc'
-      }
-    })
+    db.payment.count({ where: args.where }),
+    db.payment.findMany(args)
   ]);
-  const totalPages = Math.ceil(s ? (totalPaymentsQuery == 0 ? 1 : totalPaymentsQuery / limit) : totalPayments / limit);
+  const totalPages = Math.ceil(
+    search ? (totalPaymentsQuery == 0 ? 1 : totalPaymentsQuery / limit) : totalPayments / limit
+  );
   return {
     payments,
     pagination: {
@@ -35,9 +50,9 @@ export const findPaymentService = async (
     }
   };
 };
-export const deletePaymentService = async (db: PrismaClient, input: { id: string }) => {
+export const deletePaymentService = async (db: PrismaClient, id: string) => {
   const deleted = await db.payment.delete({
-    where: { id: input.id }
+    where: { id }
   });
 
   return {
@@ -48,16 +63,12 @@ export const deletePaymentService = async (db: PrismaClient, input: { id: string
   };
 };
 
-export const getOnePaymentService = async (
-  db: PrismaClient,
-  input: { id: string; include?: Prisma.PaymentInclude }
-) => {
-  const { id, include } = input;
+export const getPaymentByIdService = async (db: PrismaClient, id: string) => {
   const payment = await db.payment.findUnique({
     where: {
       id
     },
-    include
+    select: PAYMENT_DETAIL_SELECT
   });
   if (!payment) {
     throw new TRPCError({
@@ -67,23 +78,14 @@ export const getOnePaymentService = async (
   }
   return payment;
 };
-export const getAllPaymentService = async (db: PrismaClient) => {
-  let payments = await db.payment.findMany();
-  if (!payments?.length) {
-    await db.payment.createMany({
-      data: seedPayments
-    });
-    payments = await db.payment.findMany();
-  }
-  return payments;
-};
+
 export const upsertPaymentService = async (db: PrismaClient, input: PaymentInput) => {
   const { id, ...data } = input;
   try {
     const result = await db.$transaction(async tx => {
       const oldData = id ? await tx.payment.findUnique({ where: { id } }) : null;
       const newData = await tx.payment.upsert({
-        where: { id: id || '' },
+        where: { id: String(id) },
         create: data,
         update: data
       });
@@ -101,4 +103,9 @@ export const upsertPaymentService = async (db: PrismaClient, input: PaymentInput
       message: 'Nhà cũng cấp đã tồn tại.'
     });
   }
+};
+
+export const listOptionsService = async (db: PrismaClient) => {
+  const payment = await db.payment.findMany({ select: PAYMENT_OPTION_SELECT });
+  return payment;
 };

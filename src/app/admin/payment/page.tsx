@@ -1,9 +1,9 @@
 import { Box, Divider, Flex, Group, Stack, Text, Title } from '@mantine/core';
 import { Metadata } from 'next';
-import { SearchInput } from '~/components/search/search-input';
-import { api, HydrateClient } from '~/trpc/server';
 import { CreatePaymentButton } from '~/app/admin/payment/components/button';
 import TablePayment from '~/app/admin/payment/components/tables/table-payment';
+import { SearchInput } from '~/components/search/search-input';
+import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
   title: 'Quản lý thanh toán '
@@ -18,13 +18,13 @@ export default async function PaymentManagementPage({
     limit?: string;
   };
 }) {
-  const s = searchParams?.s || '';
+  const search = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
 
   await Promise.allSettled([
-    api.Payment.getAll.prefetch(),
-    api.Payment.find.prefetch({ page: +page, limit: +limit, s })
+    api.Payment.listOptions.prefetch(),
+    api.Payment.list.prefetch({ page: +page, limit: +limit, search })
   ]);
 
   return (

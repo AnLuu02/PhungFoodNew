@@ -1,5 +1,5 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { PAYMENT_OPTION_SELECT, PAYMENT_SAFE_SELECT } from './payment.select';
 
-export type FindPayment = RouterOutputs['Payment']['find'];
-export type GetAllPayment = RouterOutputs['Payment']['getAll'];
-export type GetOnePayment = RouterOutputs['Payment']['getOne'];
+export type PaymentOption = Prisma.PaymentGetPayload<{ select: typeof PAYMENT_OPTION_SELECT }>;
+export type PaymentSafe = Prisma.PaymentGetPayload<{ select: typeof PAYMENT_SAFE_SELECT }>;

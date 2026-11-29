@@ -1,51 +1,36 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { activityLogger, createTRPCRouter, publicProcedure, requirePermission } from '~/server/api/trpc';
 import { basePaymentSchema } from '~/shared/schema/payment.schema';
+import { listPaymentInputSchema } from './payment.schema';
 import {
   deletePaymentService,
-  findPaymentService,
-  getAllPaymentService,
-  getOnePaymentService,
+  getPaymentByIdService,
+  listOptionsService,
+  listPaymentService,
   upsertPaymentService
 } from './payment.service';
 
 export const paymentRouter = createTRPCRouter({
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional(),
-        include: z.custom<Prisma.PaymentInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findPaymentService(ctx.db, input)),
+  list: publicProcedure
+    .input(listPaymentInputSchema)
+    .query(async ({ ctx, input }) => await listPaymentService(ctx.db, input, ctx.session)),
 
   delete: publicProcedure
     .use(requirePermission('delete:payment'))
     .use(activityLogger)
-    .input(
-      z.object({
-        id: z.string()
-      })
-    )
+    .input(z.string())
     .mutation(async ({ ctx, input }) => await deletePaymentService(ctx.db, input)),
 
-  getOne: publicProcedure
-    .input(
-      z.object({
-        id: z.string(),
-        include: z.custom<Prisma.PaymentInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getOnePaymentService(ctx.db, input)),
-  getAll: publicProcedure.query(async ({ ctx }) => await getAllPaymentService(ctx.db)),
+  getById: publicProcedure
+    .input(z.string())
+    .query(async ({ ctx, input }) => await getPaymentByIdService(ctx.db, input)),
   upsert: publicProcedure
     .use(requirePermission('update:payment'))
     .use(requirePermission('create:payment'))
     .use(activityLogger)
     .input(basePaymentSchema)
-    .mutation(async ({ ctx, input }) => await upsertPaymentService(ctx.db, input))
+    .mutation(async ({ ctx, input }) => await upsertPaymentService(ctx.db, input)),
+
+  listOptions: publicProcedure.query(async ({ ctx }) => listOptionsService(ctx.db))
 });

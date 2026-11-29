@@ -44,3 +44,9 @@ yarn-error.log*
 
 # idea files
 .idea
+
+# Bỏ qua toàn bộ file markdown
+*.md
+
+# Giữ lại file README.md 
+!README.md

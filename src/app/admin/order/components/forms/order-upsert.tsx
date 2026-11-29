@@ -19,13 +19,13 @@ import { AddressType, OrderStatus } from '@prisma/client';
 import { IconInfoCircle, IconMail, IconPhone } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, FormProvider, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
+import OrderItemForm from '~/app/admin/order/components/forms/order-item-form';
 import AddressSection from '~/components/forms/address-section';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { baseOrderSchema, OrderInput } from '~/shared/schema/order.schema';
 import { api } from '~/trpc/react';
-import OrderItemForm from '~/app/admin/order/components/forms/order-item-form';
 
 export default function OrderUpsert({
   orderId,
@@ -101,7 +101,8 @@ export default function OrderUpsert({
     }
   }, [data, formFields.reset]);
 
-  const { data: payments = [] } = api.Payment.getAll.useQuery();
+  const { data: dataPayments } = api.Payment.listOptions.useQuery();
+  const payments = dataPayments ?? [];
   const { data: users = [] } = api.User.getUsersOnly.useQuery();
   const utils = api.useUtils();
   const updateMutation = api.Order.upsert.useMutation({
