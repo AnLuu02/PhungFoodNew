@@ -39,7 +39,7 @@ export default function TableContact() {
   const { data: dataClient, isLoading } = api.Contact.list.useQuery({ page: +page, limit: +limit, search });
   const { data: summary } = api.Contact.admin.getSummary.useQuery(undefined);
 
-  const currentItems = dataClient?.contacts || [];
+  const currentItems = dataClient?.items || [];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
 

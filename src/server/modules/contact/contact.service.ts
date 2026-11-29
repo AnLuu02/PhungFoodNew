@@ -1,48 +1,47 @@
 import { Prisma, PrismaClient } from '@prisma/client';
+import { ContactSafe, ListPaginationResult } from '~/shared';
 import { ContactInput } from '~/shared/schema/contact.schema';
 import { ListContact } from './contact.schema';
 import { CONTACT_SAFE_SELECT } from './contact.select';
 
-export const listContactService = async (db: PrismaClient, input: ListContact) => {
+export const listContactService = async (
+  db: PrismaClient,
+  input: ListContact
+): Promise<ListPaginationResult<ContactSafe>> => {
   const { page, limit, isAll, sortBy, sortOrder, search } = input;
 
-  let args: Prisma.ContactFindManyArgs = {
-    ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
-    select: CONTACT_SAFE_SELECT
-  };
-
-  if (search) {
-    args.where = {
-      OR: [
-        {
-          fullName: { contains: search, mode: 'insensitive' }
-        },
-        {
-          email: { contains: search, mode: 'insensitive' }
-        },
-        {
-          message: { contains: search, mode: 'insensitive' }
-        },
-        {
-          phone: { contains: search, mode: 'insensitive' }
-        },
-        {
-          subject: { contains: search, mode: 'insensitive' }
-        }
-      ]
-    };
-  }
-
-  if (sortBy && sortOrder) {
-    args.orderBy = { [sortBy]: sortOrder };
-  }
+  const where: Prisma.ContactWhereInput | undefined = search
+    ? {
+        OR: [
+          {
+            fullName: { contains: search, mode: 'insensitive' }
+          },
+          {
+            email: { contains: search, mode: 'insensitive' }
+          },
+          {
+            message: { contains: search, mode: 'insensitive' }
+          },
+          {
+            phone: { contains: search, mode: 'insensitive' }
+          },
+          {
+            subject: { contains: search, mode: 'insensitive' }
+          }
+        ]
+      }
+    : {};
 
   const [totalContacts, totalContactsQuery, contacts] = await db.$transaction([
     db.contact.count(),
     db.contact.count({
-      where: args.where
+      where
     }),
-    db.contact.findMany(args)
+    db.contact.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      select: CONTACT_SAFE_SELECT,
+      orderBy: { [sortBy]: sortOrder }
+    })
   ]);
   const totalPages = Math.ceil(
     Object.entries(input)?.length > 2
@@ -53,10 +52,10 @@ export const listContactService = async (db: PrismaClient, input: ListContact) =
   );
 
   return {
-    contacts,
-    totalData: Object.entries(input)?.length > 2 ? totalContactsQuery : totalContacts,
+    items: contacts,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalContacts,
       totalPages
     }
   };

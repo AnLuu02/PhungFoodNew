@@ -1,51 +1,52 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
-import { UserRole } from '~/shared';
+import { ListPaginationResult, PaymentSafe, UserRole } from '~/shared';
 import { PaymentInput } from '~/shared/schema/payment.schema';
 import { ListPaymentInput } from './payment.schema';
 import { PAYMENT_DETAIL_SELECT, PAYMENT_OPTION_SELECT, PAYMENT_SAFE_SELECT } from './payment.select';
 
-export const listPaymentService = async (db: PrismaClient, input: ListPaymentInput, session: Session | null) => {
+export const listPaymentService = async (
+  db: PrismaClient,
+  input: ListPaymentInput,
+  session: Session | null
+): Promise<ListPaginationResult<PaymentSafe>> => {
   const { page, limit, isAll, sortBy, sortOrder, search } = input;
 
   const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session.user.role) : false;
 
-  let args: Prisma.PaymentFindManyArgs = {
-    ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
-    select: PAYMENT_SAFE_SELECT
-  };
-
-  if (sortBy && sortOrder) {
-    args.orderBy = { [sortBy]: sortOrder };
-  }
-
-  if (search) {
-    args.where = {
-      ...(!isManager ? { isActive: true } : {}),
-      OR: [
-        {
-          name: { contains: search, mode: 'insensitive' }
-        },
-        {
-          provider: { contains: search, mode: 'insensitive' }
-        }
-      ]
-    };
-  }
+  const where: Prisma.PaymentWhereInput = search
+    ? {
+        ...(!isManager ? { isActive: true } : {}),
+        OR: [
+          {
+            name: { contains: search, mode: 'insensitive' }
+          },
+          {
+            provider: { contains: search, mode: 'insensitive' }
+          }
+        ]
+      }
+    : {};
 
   const [totalPayments, totalPaymentsQuery, payments] = await db.$transaction([
     db.payment.count(),
-    db.payment.count({ where: args.where }),
-    db.payment.findMany(args)
+    db.payment.count({ where }),
+    db.payment.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      select: PAYMENT_SAFE_SELECT,
+      orderBy: { [sortBy]: sortOrder }
+    })
   ]);
   const totalPages = Math.ceil(
     search ? (totalPaymentsQuery == 0 ? 1 : totalPaymentsQuery / limit) : totalPayments / limit
   );
   return {
-    payments,
+    items: payments,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalPayments,
       totalPages
     }
   };

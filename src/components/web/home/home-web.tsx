@@ -5,9 +5,6 @@ import { formatDateViVN } from '~/lib/utils/format';
 import { Suspense } from 'react';
 import { ComingSoonPage } from '~/components/common/coming-soon';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
-import { CategoryWithRelationBasic } from '~/shared/types/trpc/category.types';
-import { GetOneBanner } from '~/shared/types/trpc/restaurant.types';
-import { api, HydrateClient } from '~/trpc/server';
 import { PartnerCard } from '~/components/web/cards/card-partner';
 import { CarouselListBase } from '~/components/web/home/components/carousel-list-base';
 import { ReusablePromoBanner } from '~/components/web/home/components/reusable-promo-banner';
@@ -21,7 +18,10 @@ import { ProductNewSection } from '~/components/web/home/sections/product-new-se
 import { PromotionSection } from '~/components/web/home/sections/promotion-section';
 import { RecipeInstructionsSection } from '~/components/web/home/sections/recipe-instructions-section';
 import { ThreeBannerSection } from '~/components/web/home/sections/three-banner-section';
-const HomeWeb = async ({ banners, categories }: { banners: GetOneBanner; categories: CategoryWithRelationBasic[] }) => {
+import { CategoryDetail } from '~/shared';
+import { GetOneBanner } from '~/shared/types/trpc/restaurant.types';
+import { api, HydrateClient } from '~/trpc/server';
+const HomeWeb = async ({ banners, categories }: { banners: GetOneBanner; categories: CategoryDetail[] }) => {
   const priorityCategories = categories.slice(0, 3);
   const initCategory = priorityCategories?.[0];
 

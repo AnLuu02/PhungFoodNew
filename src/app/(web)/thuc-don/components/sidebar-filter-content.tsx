@@ -2,16 +2,16 @@
 import { Accordion, Box, Button, Card, Center, Divider, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CategoryBasic } from '~/shared/types/trpc/category.types';
-import { api } from '~/trpc/react';
 import { MaterialFilter } from '~/app/(web)/thuc-don/components/filters/material-filter';
 import { PriceCheckedFilter } from '~/app/(web)/thuc-don/components/filters/price-checked-filter';
 import { FilterRating } from '~/app/(web)/thuc-don/components/filters/rating-filter';
+import { CategoryDetail } from '~/shared/types/trpc/category.types';
+import { api } from '~/trpc/react';
 export function SidebarFilterContent() {
-  const { data, isLoading } = api.Category.getCategoriesWithRelationBasic.useQuery();
+  const { data, isLoading } = api.Category.listDetail.useQuery({ isAll: true });
   const params = useSearchParams();
 
-  const categories = data ?? [];
+  const categories = data?.items ?? [];
   return (
     <>
       <Card p={0} className='bg-gray-100 dark:bg-dark-card' mt={{ base: 'xs', md: 0 }} mb={20}>
@@ -33,13 +33,13 @@ export function SidebarFilterContent() {
               Tất cả
             </Button>
           </Link>
-          {categories.map((category: CategoryBasic) => (
+          {categories.map((category: CategoryDetail) => (
             <Accordion.Item key={category?.id} value={category?.tag}>
               <Accordion.Control
                 className={`${
                   params.get('danh-muc') === category.tag ||
                   category.subCategory.some(
-                    (item: CategoryBasic['subCategory'][number]) => item.tag === params.get('loai-san-pham')
+                    (item: CategoryDetail['subCategory'][number]) => item.tag === params.get('loai-san-pham')
                   )
                     ? 'text-mainColor'
                     : ''
@@ -50,7 +50,7 @@ export function SidebarFilterContent() {
                   fw={
                     params.get('danh-muc') === category.tag ||
                     category.subCategory.some(
-                      (item: CategoryBasic['subCategory'][number]) => item.tag === params.get('loai-san-pham')
+                      (item: CategoryDetail['subCategory'][number]) => item.tag === params.get('loai-san-pham')
                     )
                       ? 900
                       : 500
@@ -62,7 +62,7 @@ export function SidebarFilterContent() {
               <Accordion.Panel pl={'md'}>
                 <Box className={`border-0 border-l border-solid border-gray-300 pl-2`}>
                   {category.subCategory?.length > 0 ? (
-                    category.subCategory.map((item: CategoryBasic['subCategory'][number]) => (
+                    category.subCategory.map((item: CategoryDetail['subCategory'][number]) => (
                       <Link key={item.name} href={`/thuc-don?danh-muc=${category.tag}&loai-san-pham=${item.tag}`}>
                         <Paper
                           key={item.name}

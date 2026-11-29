@@ -23,14 +23,14 @@ import { useEffect, useMemo, useState } from 'react';
 import Empty from '~/components/common/empty';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { CategoryWithRelationBasic } from '~/shared/types/trpc/category.types';
+import { CategoryDetail } from '~/shared';
 import { ProductBase } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
 export default function MegaMenu() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<string | null>(null);
-  const { data: categoryData } = api.Category.getCategoriesWithRelationBasic.useQuery();
+  const { data: categoryData } = api.Category.listDetail.useQuery({ isAll: true });
   const { data: productData, isLoading: isLoadingProduct } = api.Product.find.useQuery(
     {
       page: 1,
@@ -44,11 +44,11 @@ export default function MegaMenu() {
   );
 
   const products = productData?.products ?? [];
-  const categories = categoryData ?? [];
+  const categories = categoryData?.items ?? [];
 
   const subCategories = useMemo(() => {
     if (categories && Array.isArray(categories)) {
-      const subCategories = categories.flatMap((item: CategoryWithRelationBasic) =>
+      const subCategories = categories.flatMap((item: CategoryDetail) =>
         activeTab === item?.tag ? item?.subCategory : []
       );
       return subCategories;
@@ -92,7 +92,7 @@ export default function MegaMenu() {
           <ScrollAreaAutosize mah={'55vh'} scrollbarSize={5}>
             <Tabs.List>
               {categories?.length > 0 &&
-                categories?.map((item: CategoryWithRelationBasic) => (
+                categories?.map((item: CategoryDetail) => (
                   <Tabs.Tab
                     value={item.tag}
                     key={item.id + item.tag}
@@ -122,7 +122,7 @@ export default function MegaMenu() {
             <Tabs.Panel value={activeTab || categories?.[0]?.tag}>
               <Box p={'lg'}>
                 <Grid mb={'xs'}>
-                  {subCategories?.map((subCaegory: CategoryWithRelationBasic['subCategory'][number], index: number) => (
+                  {subCategories?.map((subCaegory: CategoryDetail['subCategory'][number], index: number) => (
                     <GridCol span={4} key={subCaegory.tag + index} className='hover:scale-105'>
                       <Link
                         href={`/thuc-don?danh-muc=${activeTab}&loai-san-pham=${subCaegory.tag}`}

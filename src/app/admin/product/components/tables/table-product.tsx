@@ -27,7 +27,7 @@ export default function TableProduct() {
   const limit = searchParams.get('limit') || '5';
   const filter = searchParams?.get('filter');
 
-  const { data: categoryData, isLoading } = api.Category.getCategoriesOnly.useQuery();
+  const { data: categoryData, isLoading } = api.Category.listSafe.useQuery({ isAll: true });
   const { data: dataClient, isLoading: isLoadingProduct } = api.Product.find.useQuery({
     page: +page,
     limit: +limit,
@@ -37,7 +37,7 @@ export default function TableProduct() {
   });
   const { data: summary } = api.Product.admin.getSummary.useQuery();
   const currentItems = dataClient?.products || [];
-  const categories = categoryData ?? [];
+  const categories = categoryData?.items ?? [];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
 

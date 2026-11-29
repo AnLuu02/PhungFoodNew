@@ -18,7 +18,7 @@ export default function TablePayment() {
   const limit = searchParams.get('limit') || '5';
 
   const { data: dataClient, isLoading } = api.Payment.list.useQuery({ page: +page, limit: +limit, search });
-  const currentItems = dataClient?.payments || [];
+  const currentItems = dataClient?.items || [];
 
   const utils = api.useUtils();
   useEffect(() => {

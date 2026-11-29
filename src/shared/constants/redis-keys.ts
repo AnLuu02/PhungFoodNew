@@ -19,9 +19,7 @@ export const PRODUCT_KEY = {
 };
 
 export const CATEGORY_KEY = {
-  one: `category:base:one`,
-  withRelationBase: `category:all:withRelationBase`,
-  only: `category:all:only`
+  listDetail: `category:all:list:detail`
 };
 export const SUBCATEGORY_KEY = {
   one: `subCategory:base:one`,

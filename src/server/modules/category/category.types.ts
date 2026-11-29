@@ -1,14 +1,10 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { CATEGORY_DETAIL_SELECT, CATEGORY_SAFE_SELECT } from './category.select';
 
-export type FindCategory = RouterOutputs['Category']['find'];
-
-export type CategoryBasic = NonNullable<RouterOutputs['Category']['getBasic']>;
-export type CategoryOnly = NonNullable<RouterOutputs['Category']['getCategoriesOnly']>;
-export type CategoryWithRelationBasic = NonNullable<
-  RouterOutputs['Category']['getCategoriesWithRelationBasic']
->[number];
+export type CategorySafe = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_SAFE_SELECT }>;
+export type CategoryDetail = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_DETAIL_SELECT }>;
 
 export type CategoryProps = {
-  init: CategoryWithRelationBasic;
-  priorityCategories: CategoryWithRelationBasic[];
+  init: CategoryDetail;
+  priorityCategories: CategoryDetail[];
 };

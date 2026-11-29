@@ -3,12 +3,12 @@ import { Session } from 'next-auth';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import dayjs from '~/lib/config/dayjs';
 import { moneyToNumber } from '~/lib/utils/format';
-import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
-import { UserRole } from '~/shared/constants/user.constants';
-import { Period } from '~/shared/types';
 import { getAllActivitiesService } from '~/server/modules/activity/activity.service';
-import { getCategoriesWithRelationBasicService } from '~/server/modules/category/category.service';
-import { findProductService, getFilterProductService, getOneProductService } from '~/server/modules/product/product.service';
+import {
+  findProductService,
+  getFilterProductService,
+  getOneProductService
+} from '~/server/modules/product/product.service';
 import { getOneBannerService } from '~/server/modules/restaurant/restaurant.banner.service';
 import { getBaseRestaurantActiveClientService } from '~/server/modules/restaurant/restaurant.service';
 import {
@@ -21,16 +21,26 @@ import {
 } from '~/server/modules/revenue/revenue.service';
 import { findReviewService } from '~/server/modules/review/review.service';
 import { getVoucherAppliedAllService } from '~/server/modules/voucher/voucher.service';
+import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
+import { UserRole } from '~/shared/constants/user.constants';
+import { Period } from '~/shared/types';
+import { listCategoryDetailService } from '../category';
 
 export const getInitPageService = async (db: PrismaClient, session: Session | null) => {
   const [banners, categories] = await Promise.all([
     getOneBannerService(db, session),
-    getCategoriesWithRelationBasicService(db)
+    listCategoryDetailService(db, {
+      isAll: true,
+      page: 0,
+      limit: 0,
+      sortBy: 'createdAt',
+      sortOrder: 'asc'
+    })
   ]);
 
   return {
     banners,
-    categories
+    categories: categories.items ?? []
   };
 };
 

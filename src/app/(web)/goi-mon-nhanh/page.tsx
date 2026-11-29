@@ -1,8 +1,8 @@
 import { Box, Grid, GridCol } from '@mantine/core';
 import { Metadata } from 'next';
-import { api } from '~/trpc/server';
-import { RecapCart } from '~/components/domain/recap-cart';
 import { QuickMenu } from '~/app/(web)/goi-mon-nhanh/components/quick-menu';
+import { RecapCart } from '~/components/domain/recap-cart';
+import { api } from '~/trpc/server';
 
 export const revalidate = 60 * 60;
 export const dynamic = 'force-static';
@@ -21,14 +21,14 @@ async function FastMenuPage() {
   };
 
   const [categoriesData, initFindInfiniteProduct] = await Promise.all([
-    api.Category.getCategoriesWithRelationBasic(),
+    api.Category.listDetail({ isAll: true }),
     api.Product.findInfiniteProduct({
       limit: LIMIT_DATA,
       filters
     })
   ]);
 
-  const categories = categoriesData || [];
+  const categories = categoriesData.items || [];
 
   return (
     <Box className='mx-auto w-full max-w-[1500px]'>

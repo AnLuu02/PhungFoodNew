@@ -2,26 +2,25 @@
 import { Badge, Box, Group, Highlight, Table, Text } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
-import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { DeleteCategoryButton, UpdateCategoryButton } from '~/app/admin/category/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
+import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
-import { FindCategory } from '~/shared/types/trpc/category.types';
 import { api } from '~/trpc/react';
-import { DeleteCategoryButton, UpdateCategoryButton } from '~/app/admin/category/components/button';
 
 export default function TableCategory() {
   const searchParams = useSearchParams();
-  const s = searchParams.get('s') || '';
+  const s = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
-  const { data, isLoading } = api.Category.find.useQuery({ page: +page, limit: +limit, s });
-  const currentItems = data?.categories || [];
+  const { data, isLoading } = api.Category.listSafe.useQuery({ page: +page, limit: +limit, search: s });
+  const currentItems = data?.items || [];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination.hasNext) {
-      void utils.Category.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Category.listSafe.prefetch({ page: +page + 1, limit: +limit, search: s });
     }
   }, [page]);
 
@@ -57,15 +56,15 @@ export default function TableCategory() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row: FindCategory['categories'][number], index: number) => (
+              currentItems.map((row, index: number) => (
                 <Table.Tr key={row.name + index}>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {row.name}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {row.description || 'Đang cập nhật'}
                     </Highlight>
                   </Table.Td>

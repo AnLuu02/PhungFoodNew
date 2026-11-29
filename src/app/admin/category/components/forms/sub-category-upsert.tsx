@@ -21,13 +21,13 @@ export default function SubCategoryUpsert({
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const openModal = useModalStore(s => s.open);
-  const { data: categoryData, isLoading } = api.Category.getCategoriesOnly.useQuery();
+  const { data: categoryData, isLoading } = api.Category.listSafe.useQuery({ isAll: true });
   const { data, isLoading: isLoadingDataSubCategory } = api.SubCategory.getBasic.useQuery(
     { key: subCategoryId || '' },
     { enabled: !!subCategoryId }
   );
 
-  const categories = categoryData ?? [];
+  const categories = categoryData?.items ?? [];
 
   const formFields = useForm<SubCategoryInput>({
     resolver: zodResolver(subCategoryInputSchema),

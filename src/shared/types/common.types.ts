@@ -71,3 +71,12 @@ export type RecentControlType = {
   color: string;
   href: string;
 };
+
+export type ListPaginationResult<T> = {
+  items: T[];
+  pagination: {
+    hasNext: boolean;
+    total: number;
+    totalPages: number;
+  };
+};

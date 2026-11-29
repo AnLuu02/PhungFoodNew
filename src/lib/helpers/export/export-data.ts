@@ -1,7 +1,7 @@
 import dayjs from '~/lib/config/dayjs';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { db } from '~/server/db';
-import { findCategoryService } from '~/server/modules/category/category.service';
+import { listCategoryService } from '~/server/modules/category/category.service';
 import { listContactService } from '~/server/modules/contact/contact.service';
 import { findMaterialService } from '~/server/modules/material/material.service';
 import { findOrderService } from '~/server/modules/order/order.service';
@@ -102,12 +102,14 @@ export async function getMaterialData({ limit, page, s }: { limit: number; page:
   }));
 }
 export async function getCategoriesData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findCategoryService(db, {
+  const data = await listCategoryService(db, {
     limit,
     page,
-    s
+    search: s,
+    sortBy: 'createdAt',
+    sortOrder: 'asc'
   });
-  return data.categories.map(item => ({
+  return data.items.map(item => ({
     'Mã Danh Mục': item.id,
     'Tên Danh Mục': item.name,
     'Mô tả': item.description,
@@ -139,7 +141,7 @@ export async function getContactData({ limit, page, search }: { limit: number; p
     sortBy: 'createdAt',
     sortOrder: 'asc'
   });
-  return data.contacts.map(item => ({
+  return data.items.map(item => ({
     'Tên Người dùng': item.fullName,
     'Email Người dùng': item.email,
     'Số điện thoại Người dùng': item.phone,

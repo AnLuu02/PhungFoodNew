@@ -3,13 +3,13 @@
 import { ActionIcon, Box, Button, FileButton, Group, Modal, ScrollAreaAutosize, Table } from '@mantine/core';
 import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { formatDataExcel } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { CategoryBasic } from '~/shared/types/trpc/category.types';
-import { api } from '~/trpc/react';
 import CategoryUpsert from '~/app/admin/category/components/forms/category-upsert';
 import SubCategoryUpsert from '~/app/admin/category/components/forms/sub-category-upsert';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatDataExcel } from '~/lib/utils/format';
+import { CategorySafe } from '~/shared';
+import { api } from '~/trpc/react';
 const mapFields: Record<string, string> = {
   'Tên danh mục': 'name',
   Tag: 'tag',
@@ -84,13 +84,13 @@ export function CreateManyCategoryButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const fetchCategories = api.Category.getCategoriesWithRelationBasic.useQuery();
+  const { data: fetchCategories } = api.Category.listSafe.useQuery({ isAll: true });
   const handleExport = async () => {
-    if (!fetchCategories.data || fetchCategories.data.length === 0) {
+    if (!fetchCategories?.items || fetchCategories?.items?.length === 0) {
       return NotifyError('Không có dữ liệu để xuất.');
     }
     const XLSX = await import('xlsx');
-    const exportData = fetchCategories.data.map((item: CategoryBasic) => ({
+    const exportData = fetchCategories?.items?.map((item: CategorySafe) => ({
       ID: item.id,
       'Tên danh mục': item.name,
       Tag: item.tag,
@@ -114,7 +114,7 @@ export function CreateManyCategoryButton() {
             </Button>
           )}
         </FileButton>
-        <Button variant='danger' size='sm' onClick={handleExport} disabled={fetchCategories?.data?.length === 0}>
+        <Button variant='danger' size='sm' onClick={handleExport} disabled={fetchCategories?.items?.length === 0}>
           Export Excel
         </Button>
       </Group>
@@ -242,7 +242,7 @@ export function DeleteCategoryButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });

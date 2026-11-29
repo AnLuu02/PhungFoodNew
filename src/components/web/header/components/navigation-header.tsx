@@ -10,15 +10,16 @@ import { navigationClientItem } from '~/lib/config/ui';
 import { api } from '~/trpc/react';
 
 function NavigationHeader() {
-  const { data: categories } = api.Category.getCategoriesWithRelationBasic.useQuery();
+  const { data: categories } = api.Category.listDetail.useQuery({ isAll: true });
   const [imgMounted, setImgMounted] = useState(false);
   const pathname = usePathname();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const utils = api.useUtils();
   const handlePrefetchMegaMenu = useCallback(() => {
-    if (categories?.length) {
-      categories.forEach(c => {
+    const data = categories?.items ?? [];
+    if (data?.length) {
+      data.forEach(c => {
         void utils.Product.find.prefetch({
           page: 1,
           limit: 8,

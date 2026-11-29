@@ -6,14 +6,14 @@ import { IconAlertCircle, IconChevronDown, IconSearch } from '@tabler/icons-reac
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo } from 'react';
-import Empty from '~/components/common/empty';
-import { SearchInput } from '~/components/search/search-input';
-import { breakpoints } from '~/shared/constants/common.constants';
-import { CategoryBasic } from '~/shared/types/trpc/category.types';
-import { FindInfiniteProduct } from '~/shared/types/trpc/product.types';
-import { api } from '~/trpc/react';
 import { QuickMenuItem } from '~/app/(web)/goi-mon-nhanh/components/quick-menu-item';
 import { QuickMenuItemSkeleton } from '~/app/(web)/goi-mon-nhanh/components/quick-menu-item-skeleton';
+import Empty from '~/components/common/empty';
+import { SearchInput } from '~/components/search/search-input';
+import { CategorySafe } from '~/shared';
+import { breakpoints } from '~/shared/constants/common.constants';
+import { FindInfiniteProduct } from '~/shared/types/trpc/product.types';
+import { api } from '~/trpc/react';
 
 const LIMIT_VISIBLE_CATEGORY = 2;
 export const QuickMenu = ({
@@ -21,7 +21,7 @@ export const QuickMenu = ({
   LIMIT_DATA,
   initData
 }: {
-  categories: CategoryBasic[];
+  categories: CategorySafe[];
   LIMIT_DATA: number;
   initData: FindInfiniteProduct;
 }) => {
@@ -36,7 +36,7 @@ export const QuickMenu = ({
   const limit = isMobile ? 1 : LIMIT_VISIBLE_CATEGORY;
 
   const [visibleCategories, moreCategories] = (categories || []).reduce(
-    (result: [CategoryBasic[], CategoryBasic[]], category, index) => {
+    (result: [CategorySafe[], CategorySafe[]], category, index) => {
       if (index < limit) {
         result[0].push(category);
       } else {

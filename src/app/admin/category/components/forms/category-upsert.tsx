@@ -14,7 +14,7 @@ export default function CategoryUpsert({
   categoryId?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Category.getBasic.useQuery({ key: categoryId || '' }, { enabled: !!categoryId });
+  const { data } = api.Category.getByIdOrTag.useQuery(String(categoryId), { enabled: !!categoryId });
 
   const {
     control,

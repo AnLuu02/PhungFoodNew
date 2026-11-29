@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import {
@@ -10,14 +9,14 @@ import {
 } from '~/server/api/trpc';
 import { CATEGORY_KEY } from '~/shared/constants/redis-keys';
 import { baseCategorySchema } from '~/shared/schema/category.schema';
+import { listCategoryInputSchema } from './category.schema';
 import {
   adminGetCategorySummaryService,
   createManyCategoryService,
   deleteCategoryService,
-  findCategoryService,
-  getBasicCategoryService,
-  getCategoriesOnlyService,
-  getCategoriesWithRelationBasicService,
+  getByIdOrTag,
+  listCategoryDetailService,
+  listCategoryService,
   upsertCategoryService
 } from './category.service';
 
@@ -28,45 +27,28 @@ const adminCategoryRouter = createTRPCRouter({
 export const categoryRouter = createTRPCRouter({
   admin: adminCategoryRouter,
 
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional(),
-        include: z.custom<Prisma.CategoryInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findCategoryService(ctx.db, input)),
+  listSafe: publicProcedure
+    .input(listCategoryInputSchema)
+    .query(async ({ ctx, input }) => await listCategoryService(ctx.db, input, ctx.session)),
+
+  listDetail: publicProcedure
+    .input(listCategoryInputSchema)
+    .query(
+      async ({ ctx, input }) =>
+        await withRedisCache(
+          CATEGORY_KEY.listDetail,
+          () => listCategoryDetailService(ctx.db, input, ctx.session),
+          60 * 60 * 24
+        )
+    ),
 
   delete: protectedProcedure
     .use(requirePermission('delete:category'))
     .use(activityLogger)
-    .input(
-      z.object({
-        id: z.string()
-      })
-    )
-    .mutation(async ({ ctx, input }) => await deleteCategoryService(ctx.db, input, ctx.session)),
+    .input(z.string())
+    .mutation(async ({ ctx, input }) => await deleteCategoryService(ctx.db, input)),
 
-  getBasic: publicProcedure
-    .input(
-      z.object({
-        key: z.string()
-      })
-    )
-    .query(async ({ ctx, input }) => await getBasicCategoryService(ctx.db, input)),
-  getCategoriesWithRelationBasic: publicProcedure.query(
-    async ({ ctx }) =>
-      await withRedisCache(
-        CATEGORY_KEY.withRelationBase,
-        () => getCategoriesWithRelationBasicService(ctx.db),
-        60 * 60 * 24
-      )
-  ),
-  getCategoriesOnly: publicProcedure.query(
-    async ({ ctx }) => await withRedisCache(CATEGORY_KEY.only, () => getCategoriesOnlyService(ctx.db), 60 * 60 * 24)
-  ),
+  getByIdOrTag: publicProcedure.input(z.string()).query(async ({ ctx, input }) => await getByIdOrTag(ctx.db, input)),
 
   createMany: publicProcedure
     .use(requirePermission('create:category'))

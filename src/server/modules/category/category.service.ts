@@ -3,45 +3,48 @@ import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
+import { CategoryDetail, CategorySafe, ListPaginationResult, UserRole } from '~/shared';
 import { CATEGORY_KEY } from '~/shared/constants/redis-keys';
 import { CategoryInput } from '~/shared/schema/category.schema';
+import { ListCategoryInput } from './category.schema';
+import { CATEGORY_DETAIL_SELECT, CATEGORY_SAFE_SELECT } from './category.select';
 
-export const findCategoryService = async (db: PrismaClient, input: { page: number; limit: number; s?: string }) => {
-  const { page, limit, s } = input;
-  const searchQuery = s?.trim();
-  const where: Prisma.CategoryWhereInput = {
-    OR: [
-      {
-        name: { contains: searchQuery, mode: 'insensitive' }
-      },
-      {
-        tag: { contains: searchQuery, mode: 'insensitive' }
-      },
-      {
-        description: { contains: searchQuery, mode: 'insensitive' }
+export const listCategoryService = async (
+  db: PrismaClient,
+  input: ListCategoryInput,
+  session?: Session | null
+): Promise<ListPaginationResult<CategorySafe>> => {
+  const { page, limit, isAll, sortBy, sortOrder, search } = input;
+
+  const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.role) : false;
+
+  const where: Prisma.CategoryWhereInput | undefined = search
+    ? {
+        ...(isManager ? {} : { isActive: true }),
+        OR: [
+          {
+            name: { contains: search, mode: 'insensitive' }
+          },
+          {
+            tag: { contains: search, mode: 'insensitive' }
+          },
+          {
+            description: { contains: search, mode: 'insensitive' }
+          }
+        ]
       }
-    ]
-  };
+    : undefined;
+
   const [totalCategories, totalCategoriesQuery, categories] = await db.$transaction([
     db.category.count(),
     db.category.count({
       where
     }),
     db.category.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      orderBy: {
-        createdAt: 'desc'
-      },
-      include: {
-        subCategory: {
-          select: {
-            id: true,
-            name: true
-          }
-        }
-      }
+      select: CATEGORY_SAFE_SELECT,
+      orderBy: { [sortBy]: sortOrder }
     })
   ]);
   const totalPages = Math.ceil(
@@ -53,17 +56,74 @@ export const findCategoryService = async (db: PrismaClient, input: { page: numbe
   );
 
   return {
-    categories,
+    items: categories,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalCategories,
       totalPages
     }
   };
 };
 
-export const deleteCategoryService = async (db: PrismaClient, input: { id: string }, session: Session | null) => {
+export const listCategoryDetailService = async (
+  db: PrismaClient,
+  input: ListCategoryInput,
+  session?: Session | null
+): Promise<ListPaginationResult<CategoryDetail>> => {
+  const { page, limit, isAll, sortBy, sortOrder, search } = input;
+
+  const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.role) : false;
+
+  const where: Prisma.CategoryWhereInput | undefined = search
+    ? {
+        ...(isManager ? {} : { isActive: true }),
+        OR: [
+          {
+            name: { contains: search, mode: 'insensitive' }
+          },
+          {
+            tag: { contains: search, mode: 'insensitive' }
+          },
+          {
+            description: { contains: search, mode: 'insensitive' }
+          }
+        ]
+      }
+    : undefined;
+
+  const [totalCategories, totalCategoriesQuery, categories] = await db.$transaction([
+    db.category.count(),
+    db.category.count({
+      where
+    }),
+    db.category.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      select: CATEGORY_DETAIL_SELECT,
+      orderBy: { [sortBy]: sortOrder }
+    })
+  ]);
+  const totalPages = Math.ceil(
+    Object.entries(input)?.length > 2
+      ? totalCategoriesQuery == 0
+        ? 1
+        : totalCategoriesQuery / limit
+      : totalCategories / limit
+  );
+
+  return {
+    items: categories,
+    pagination: {
+      hasNext: Boolean(totalPages > page),
+      total: totalCategories,
+      totalPages
+    }
+  };
+};
+
+export const deleteCategoryService = async (db: PrismaClient, id: string) => {
   const category = await db.category.delete({
-    where: { id: input.id }
+    where: { id }
   });
 
   if (!category) {
@@ -74,7 +134,7 @@ export const deleteCategoryService = async (db: PrismaClient, input: { id: strin
   }
 
   ManageTagVi('delete', { oldTag: category.tag });
-  await Promise.all([delCache(CATEGORY_KEY.only), delCache(CATEGORY_KEY.withRelationBase)]);
+  await Promise.all([delCache(CATEGORY_KEY.listDetail)]);
   return {
     metaData: {
       before: category ?? {},
@@ -83,51 +143,15 @@ export const deleteCategoryService = async (db: PrismaClient, input: { id: strin
   };
 };
 
-export const getBasicCategoryService = async (db: PrismaClient, input: { key: string }) => {
-  const { key } = input;
-  return await db.category.findFirst({
+export const getByIdOrTag = async (db: PrismaClient, key: string): Promise<CategorySafe> => {
+  const category = await db.category.findFirst({
     where: {
       OR: [{ id: key }, { tag: key }]
     },
-    include: {
-      subCategory: {
-        select: {
-          name: true,
-          tag: true,
-          isActive: true
-        }
-      }
-    }
+    select: CATEGORY_SAFE_SELECT
   });
-};
-
-export const getCategoriesOnlyService = async (db: PrismaClient) => {
-  return await db.category.findMany({});
-};
-
-export const getCategoriesWithRelationBasicService = async (db: PrismaClient) => {
-  return db.category.findMany({
-    include: {
-      subCategory: {
-        select: {
-          name: true,
-          tag: true,
-          isActive: true,
-          _count: {
-            select: { products: true }
-          },
-          image: {
-            select: {
-              id: true,
-              type: true,
-              altText: true,
-              url: true
-            }
-          }
-        }
-      }
-    }
-  });
+  if (!category) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như danh mục không tồn tại.' });
+  return category;
 };
 
 export const upsertCategoryService = async (db: PrismaClient, input: CategoryInput) => {
@@ -155,7 +179,7 @@ export const upsertCategoryService = async (db: PrismaClient, input: CategoryInp
     newTag: upserted.tag,
     newName: upserted.name
   });
-  await Promise.all([delCache(CATEGORY_KEY.only), delCache(CATEGORY_KEY.withRelationBase)]);
+  await Promise.all([delCache(CATEGORY_KEY.listDetail)]);
   return {
     metaData: {
       before: existed ?? {},

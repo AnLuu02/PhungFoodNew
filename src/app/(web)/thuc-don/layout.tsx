@@ -1,9 +1,9 @@
 import { Box, Grid, GridCol } from '@mantine/core';
 import { Metadata } from 'next';
-import { defaultProductFilters } from '~/shared/schema/product.filter.schema';
-import { api, HydrateClient } from '~/trpc/server';
 import { CartFloating } from '~/app/(web)/thuc-don/components/cart-floating';
 import { SidebarMenu } from '~/app/(web)/thuc-don/components/sidebar-menu';
+import { defaultProductFilters } from '~/shared/schema/product.filter.schema';
+import { api, HydrateClient } from '~/trpc/server';
 
 export const dynamic = 'force-static';
 export const revalidate = 60 * 60;
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const Layout = async ({ children }: { children: React.ReactNode }) => {
   await Promise.allSettled([
-    api.Category.getCategoriesWithRelationBasic.prefetch(),
+    api.Category.listDetail.prefetch({ isAll: true }),
     api.Material.getAll.prefetch(),
     api.Product.find.prefetch(defaultProductFilters, { staleTime: 30_000 })
   ]);

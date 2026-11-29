@@ -7,7 +7,7 @@ import { CreateCategoryButton, CreateSubCategoryButton } from '~/app/admin/categ
 import TableCategory from '~/app/admin/category/components/tables/table-category';
 import TableSubCategory from '~/app/admin/category/components/tables/table-sub-category';
 import { SearchInput } from '~/components/search/search-input';
-import { CategoryBasic } from '~/shared/types/trpc/category.types';
+import { CategorySafe } from '~/shared/types/trpc/category.types';
 import { api } from '~/trpc/react';
 
 export default function CategoryClientManagementPage() {
@@ -15,7 +15,7 @@ export default function CategoryClientManagementPage() {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'category' | 'subCategory'>('category');
-  const { data: allDataClient } = api.Category.getCategoriesWithRelationBasic.useQuery(undefined);
+  const { data } = api.Category.listSafe.useQuery({ isAll: true });
   const { data: summary } = api.Category.admin.getSummary.useQuery();
   const dataFilter = useMemo(() => {
     if (!summary) return [];
@@ -46,7 +46,9 @@ export default function CategoryClientManagementPage() {
         color: '#CA041D'
       }
     ];
-  }, [allDataClient]);
+  }, [summary]);
+
+  const categories = data?.items ?? [];
 
   return (
     <>
@@ -143,7 +145,7 @@ export default function CategoryClientManagementPage() {
                     }}
                     data={[
                       { value: 'all', label: 'Tất cả' },
-                      ...(allDataClient ?? []).map((item: CategoryBasic) => {
+                      ...categories.map((item: CategorySafe) => {
                         return {
                           label: item.name,
                           value: item.tag
