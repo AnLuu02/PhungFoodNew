@@ -129,13 +129,12 @@ export default function FooterSection() {
                     </Badge>
                   </Group>
                 </Box>
-
                 <Grid>
                   {[
-                    [IconCheck, 'Không phí', 'tham gia'],
-                    [IconClock, 'Tự động', 'tích điểm'],
-                    [IconBolt, 'Dùng ngay', 'ưu đãi']
-                  ].map(([Icon, title, desc]: any) => (
+                    { Icon: IconCheck, title: 'Không phí', desc: 'tham gia' },
+                    { Icon: IconClock, title: 'Tự động', desc: 'tích điểm' },
+                    { Icon: IconBolt, title: 'Dùng ngay', desc: 'ưu đãi' }
+                  ].map(({ Icon, title, desc }) => (
                     <GridCol span={4} key={title}>
                       <Box className='rounded-2xl bg-white/10 p-3 text-center'>
                         <ActionIcon radius='xl' size={34} className='mx-auto mb-2 bg-white/10 text-subColor'>

@@ -31,12 +31,12 @@ import {
   IconUserPlus
 } from '@tabler/icons-react';
 import Link from 'next/link';
+import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytics-metric-card';
 import TimelineRecentActivity from '~/components/domain/timeline-recent-activity';
-import { formatMoneyShort } from '~/lib/utils/format';
 import { buildChangeRateData } from '~/lib/helpers/statistics';
+import { formatMoneyShort } from '~/lib/utils/format';
 import { Period } from '~/shared/types';
 import { api } from '~/trpc/server';
-import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytics-metric-card';
 
 export const revalidate = 60 * 60;
 export const dynamic = 'force-static';
@@ -201,7 +201,7 @@ export default async function Dashboard() {
                 <Divider />
 
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='md' p='xl'>
-                  {recentControl.map((item: any, index: number) => {
+                  {recentControl.map((item, index: number) => {
                     const IconR = item.icon;
 
                     return (
