@@ -1,9 +1,6 @@
 import { Metadata } from 'next';
 import LayoutAdmin from '~/app/admin/layout-admin';
 
-export const revalidate = 60 * 60;
-export const dynamic = 'force-static';
-
 export const metadata: Metadata = {
   title: {
     default: 'Tổng quan ',

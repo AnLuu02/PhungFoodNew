@@ -5,7 +5,7 @@ import { Card, Grid, GridCol, Paper, Title } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
 import { formatPriceLocaleVi, toNumber } from '~/lib/utils/format';
-import { GetInitReport } from '~/shared/types/trpc/page.types';
+import { GetOverview } from '~/shared';
 
 const orderStatusData = [
   { name: 'Hoàn thành', value: 850, color: 'green.6' },
@@ -14,7 +14,7 @@ const orderStatusData = [
   { name: 'Đang giao', value: 195, color: 'orange.6' }
 ];
 
-export default function ReportOrderPageClient({ overviews }: { overviews: GetInitReport['overview'] }) {
+export default function ReportOrderPageClient({ overviews }: { overviews: GetOverview }) {
   const revenues = overviews.revenues || [];
   const searchParams = useSearchParams();
   const startTimeToNum = toNumber(searchParams.get('startTime') ?? undefined) ?? new Date().getTime();
@@ -31,7 +31,7 @@ export default function ReportOrderPageClient({ overviews }: { overviews: GetIni
       summaryRevenue[label] = 0;
     });
 
-    revenues.forEach((revenue: NonNullable<GetInitReport['overview']['revenues']>[number]) => {
+    revenues.forEach((revenue: GetOverview['revenues'][number]) => {
       const day = +revenue.day;
       const month = +revenue.month;
       const year = +revenue.year;

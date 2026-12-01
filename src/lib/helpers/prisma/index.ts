@@ -1,9 +1,9 @@
-import { OrderStatus, PrismaClient } from '@prisma/client';
+import { OrderStatus, Prisma, PrismaClient } from '@prisma/client';
 import dayjs from '~/lib/config/dayjs';
+import { calcChangeRate } from '~/lib/helpers/statistics';
+import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { defaultValueCompareReturn } from '~/shared/constants/statistics.constants';
 import { CompareOptions, CompareReturn } from '~/shared/types';
-import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
-import { calcChangeRate } from '~/lib/helpers/statistics';
 export const buildSortFilter = (sort: string[], sortValue: string[]) => {
   const orderBy: Record<string, string>[] = [];
 
@@ -311,4 +311,21 @@ export async function getCompare({
   }
 
   return compareReturn;
+}
+
+export function isValidJsonObject<T extends Record<string, any>>(
+  json: Prisma.JsonValue | undefined | null,
+  requiredKeys?: (keyof T)[]
+): json is T {
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) {
+    return false;
+  }
+  if (Object.keys(json).length === 0) {
+    return false;
+  }
+  if (requiredKeys && requiredKeys.length > 0) {
+    const hasAllKeys = requiredKeys.every(key => String(key) in json);
+    if (!hasAllKeys) return false;
+  }
+  return true;
 }

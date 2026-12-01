@@ -1,5 +1,8 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { db } from '~/server/db';
+import { ActivityLogSafe, ListPaginationResult } from '~/shared';
+import { ListActivityLogInput } from './activity.schema';
+import { ACTIVITY_LOG_SAFE_SELECT } from './activity.select';
 
 export interface ActivityLogInput {
   action: string;
@@ -105,25 +108,16 @@ export const flushAll = async (): Promise<void> => {
 //   }, FLUSH_INTERVAL);
 // }
 
-export const getAllActivitiesService = async (
+export const listSafeActivityLogService = async (
   db: PrismaClient,
-  input: {
-    cursor?: string | null;
-    limit: number;
-    filters?: {
-      entityType?: string;
-      action?: string;
-      userId?: string;
-      dateFrom?: Date;
-      dateTo?: Date;
-      search?: string;
-    };
-    include?: Prisma.ActivityLogInclude;
-  }
-) => {
-  const { cursor, limit, filters } = input;
+  input: ListActivityLogInput
+): Promise<ListPaginationResult<ActivityLogSafe>> => {
+  const { page, sortBy, sortOrder, isAll, search, limit, filters } = input;
+
   const where: Prisma.ActivityLogWhereInput = {
     ...(filters?.entityType && { entityType: filters.entityType }),
+    ...(filters?.entityId && { entityId: filters.entityId }),
+    ...(filters?.status && { status: filters.status }),
     ...(filters?.action && { action: { contains: filters.action, mode: 'insensitive' } }),
     ...(filters?.userId && { userId: filters.userId }),
     ...(filters?.dateFrom &&
@@ -133,13 +127,19 @@ export const getAllActivitiesService = async (
           lte: filters.dateTo
         }
       }),
-    ...(filters?.search
+    ...(search
       ? {
           OR: [
             {
+              action: {
+                contains: search,
+                mode: 'insensitive'
+              }
+            },
+            {
               user: {
                 name: {
-                  contains: filters?.search,
+                  contains: search,
                   mode: 'insensitive'
                 }
               }
@@ -149,25 +149,28 @@ export const getAllActivitiesService = async (
       : {})
   };
 
-  const logs = await db.activityLog.findMany({
-    where,
-    include: {
-      ...(input.include ?? {}),
-      user: {
-        select: { id: true, name: true, email: true, avatarImage: true }
-      }
-    },
-    orderBy: { createdAt: 'desc' },
-    take: limit + 1,
-    ...(cursor && { skip: 1, cursor: { id: cursor } })
-  });
-
-  const hasMore = logs.length > limit;
-  const items = logs.slice(0, limit);
+  const [totalLogs, totalLogsQuery, logs] = await db.$transaction([
+    db.activityLog.count(),
+    db.activityLog.count({
+      where
+    }),
+    db.activityLog.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      select: ACTIVITY_LOG_SAFE_SELECT,
+      orderBy: { [sortBy]: sortOrder }
+    })
+  ]);
+  const totalPages = Math.ceil(
+    Object.entries(input)?.length > 2 ? (totalLogsQuery == 0 ? 1 : totalLogsQuery / limit) : totalLogs / limit
+  );
 
   return {
-    items,
-    nextCursor: hasMore ? items[items.length - 1]?.id : null,
-    hasMore
+    items: logs,
+    pagination: {
+      hasNext: Boolean(totalPages > page),
+      total: totalLogs,
+      totalPages
+    }
   };
 };

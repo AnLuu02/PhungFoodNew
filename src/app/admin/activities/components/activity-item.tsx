@@ -5,20 +5,22 @@ import { IconChevronDown } from '@tabler/icons-react';
 
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import { formatTimeAgo } from '~/lib/utils/format';
-import { getActionDetails } from '~/lib/helpers/ui/get-theme-activity';
-import { renderShortId } from '~/lib/utils/render-short-id';
 import { DiffChange } from '~/app/admin/activities/components/diff-change';
+import { getActionDetails } from '~/lib/helpers/ui/get-theme-activity';
+import { formatTimeAgo } from '~/lib/utils/format';
+import { renderShortId } from '~/lib/utils/render-short-id';
+import { ActivityLogSafe, AuditLogPayload } from '~/shared';
 
-interface ActivityItemProps {
-  log: any;
+type ActivityItemProps = {
+  log: ActivityLogSafe;
   checked?: boolean;
   onCheckboxChange?: (id: string, checked: boolean) => void;
-}
+};
 
 export const ActivityItem = ({ log, checked, onCheckboxChange }: ActivityItemProps) => {
   const [expanded, setExpanded] = useState(false);
   const actionDetail = getActionDetails(log);
+  const metadata = log.metadata as unknown as AuditLogPayload;
 
   return (
     <Box
@@ -61,7 +63,7 @@ export const ActivityItem = ({ log, checked, onCheckboxChange }: ActivityItemPro
                   {actionDetail.label}
                 </Text>
                 <Text fw={600} component='span' c={actionDetail.color}>
-                  {log.metadata?.after?.name || log?.entityType?.toUpperCase() || ''}
+                  {metadata?.after?.name || log?.entityType?.toUpperCase() || ''}
                 </Text>
               </Box>
 

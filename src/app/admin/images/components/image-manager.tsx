@@ -20,18 +20,18 @@ import {
 import { useDisclosure } from '@mantine/hooks';
 import { ImageType } from '@prisma/client';
 import { useCallback, useState } from 'react';
-import { ConnectedModalPayload } from '~/components/modals/modal-image-library';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
-import PaginationLocal from '~/components/common/pagination-local';
-import { useModalStore } from '~/stores/modal.store';
-import { api } from '~/trpc/react';
-import { ConnectedState, ConnectedStateWithEntity, ImageFilterOptions } from '../../../../shared/types/image.types';
 import BulkActionsBar from '~/app/admin/images/components/bulk-actions-bar';
 import HeroSectionImages from '~/app/admin/images/components/hero-section';
 import ImageCard from '~/app/admin/images/components/image-card';
 import { ImageConnectedInfoModal } from '~/app/admin/images/components/image-connected-info-modal';
 import ImageDetailPanel from '~/app/admin/images/components/image-detail-panel';
 import ImageFilters from '~/app/admin/images/components/image-filters';
+import PaginationLocal from '~/components/common/pagination-local';
+import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
+import { ConnectedModalPayload } from '~/components/modals/modal-image-library';
+import { useModalStore } from '~/stores/modal.store';
+import { api } from '~/trpc/react';
+import { ConnectedState, ConnectedStateWithEntity, ImageFilterOptions } from '../../../../shared/types/image.types';
 
 const ITEMS_PER_PAGE = 12;
 const TABS = [
@@ -117,8 +117,6 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
       onRefetch: data?.onRefetch
     }));
   }, []);
-
-  console.log(filters);
 
   const handleSelectImage = useCallback((imageId: string) => {
     setSelectedImages(prev => {

@@ -1,15 +1,17 @@
 'use client';
 
-import { Box, Group, Loader, Paper, Stack, Text } from '@mantine/core';
-import { useInViewport } from '@mantine/hooks';
+import { Box, Group, Paper, Stack, Text } from '@mantine/core';
 import { IconActivity, IconAlertCircle, IconCalendar } from '@tabler/icons-react';
 
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
-import { api } from '~/trpc/react';
-import { ActivityFilters } from '~/app/admin/activities/page';
+import { useSearchParams } from 'next/navigation';
 import { ActivityItem } from '~/app/admin/activities/components/activity-item';
 import ActivityItemSkeleton from '~/app/admin/activities/components/activity-item-skeleton';
+import { ActivityFilters } from '~/app/admin/activities/page';
+import CustomPagination from '~/components/common/pagination';
+import PageSizeSelector from '~/components/common/per-page';
+import { ActivityLogSafe } from '~/shared';
+import { api } from '~/trpc/react';
 
 export const ActivityFeed = ({
   filters,
@@ -20,21 +22,17 @@ export const ActivityFeed = ({
   checkedList: string[];
   onSeleted: (id: string, checked: boolean) => void;
 }) => {
-  const { ref, inViewport } = useInViewport();
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, error } = api.Activity.feed.useInfiniteQuery(
-    {
-      limit: 20,
-      filters
-    },
-    {
-      getNextPageParam: lastPage => lastPage.nextCursor
-    }
-  );
-  useEffect(() => {
-    if (inViewport && hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  }, [inViewport]);
+  const searchParams = useSearchParams();
+  const s = searchParams.get('s') ?? undefined;
+  const page = Number(searchParams.get('page') ?? 1);
+  const limit = Number(searchParams.get('limit') ?? 20);
+
+  const { data, isLoading, error } = api.Activity.listSafe.useQuery({
+    page,
+    limit,
+    search: s,
+    filters
+  });
 
   if (isLoading)
     return (
@@ -53,7 +51,7 @@ export const ActivityFeed = ({
       </Paper>
     );
 
-  const logs = data?.pages.flatMap(p => p.items) || [];
+  const logs = data?.items ?? [];
 
   if (!logs.length)
     return (
@@ -63,7 +61,7 @@ export const ActivityFeed = ({
       </Box>
     );
 
-  const grouped = logs.reduce((acc: any, log: any) => {
+  const grouped = logs.reduce((acc: Record<string, ActivityLogSafe[]>, log) => {
     const key = dayjs(log.createdAt).format('YYYY-MM-DD');
     if (!acc[key]) acc[key] = [];
     acc[key].push(log);
@@ -72,7 +70,7 @@ export const ActivityFeed = ({
 
   return (
     <Stack gap='lg'>
-      {Object.entries(grouped).map(([date, items]: any) => (
+      {Object.entries(grouped).map(([date, items]) => (
         <Box key={date}>
           <Group gap='xs' mb='sm'>
             <IconCalendar size={16} />
@@ -82,7 +80,7 @@ export const ActivityFeed = ({
           </Group>
 
           <Stack gap={4}>
-            {items.map((log: any) => (
+            {items.map(log => (
               <ActivityItem
                 key={log.id}
                 log={log}
@@ -93,12 +91,10 @@ export const ActivityFeed = ({
           </Stack>
         </Box>
       ))}
-
-      {hasNextPage && (
-        <Box ref={ref} className='flex justify-center py-6'>
-          <Loader size='sm' />
-        </Box>
-      )}
+      <Group justify='space-between' align='center' my={'md'}>
+        <PageSizeSelector />
+        <CustomPagination totalPages={data?.pagination.totalPages || 1} />
+      </Group>
     </Stack>
   );
 };

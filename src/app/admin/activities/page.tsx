@@ -4,10 +4,10 @@ import { Badge, Box, Button, Card, Group, Paper, SimpleGrid, Stack, Text } from 
 import { IconBolt, IconClock, IconDatabase, IconLayersDifference, IconRefresh, IconUsers } from '@tabler/icons-react';
 
 import { useCallback, useState } from 'react';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { api } from '~/trpc/react';
 import { ActivityFeed } from '~/app/admin/activities/components/activity-feed';
 import ActivityFilter from '~/app/admin/activities/components/activity-filter';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { api } from '~/trpc/react';
 export interface ActivityFilters {
   entityType?: string;
   action?: string;
@@ -38,7 +38,7 @@ export default function SystemActivityPage() {
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
       setSelectedItem([]);
-      utils.Activity.feed.invalidate();
+      utils.Activity.listSafe.invalidate();
     },
     onError: e => {
       NotifyError(e?.message || 'Đã có lỗi không mong muốn xảy ra');

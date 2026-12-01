@@ -2,31 +2,36 @@
 import { Avatar, Badge, Box, Button, Divider, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
 import Link from 'next/link';
-import { formatTimeAgo } from '~/lib/utils/format';
-import { api } from '~/trpc/react';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { formatTimeAgo } from '~/lib/utils/format';
+import { ActivityLogSafe, FilterActivityLogInput, ListPaginationResult } from '~/shared';
+import { api } from '~/trpc/react';
+
+type InitTimelineRecentActivity = {
+  data?: ListPaginationResult<ActivityLogSafe>;
+  limit?: number;
+  filters: FilterActivityLogInput;
+};
 
 export default function TimelineRecentActivity({
-  initData,
-  startTime,
-  endTime
+  initData
 }: {
-  initData?: any;
+  initData?: InitTimelineRecentActivity;
   startTime?: number;
   endTime?: number;
 }) {
-  const { data, isLoading } = api.Activity.feed.useQuery(
+  const { data, isLoading } = api.Activity.listSafe.useQuery(
     {
-      limit: 10,
+      limit: initData?.limit ?? 10,
       filters: {
-        dateFrom: startTime ? new Date(+startTime) : undefined,
-        dateTo: endTime ? new Date(+endTime) : undefined
+        dateFrom: initData?.filters?.dateFrom,
+        dateTo: initData?.filters?.dateTo
       }
     },
     {
-      ...(initData
+      ...(initData?.data
         ? {
-            initialData: initData
+            initialData: initData?.data
           }
         : {})
     }
@@ -58,7 +63,7 @@ export default function TimelineRecentActivity({
         {isLoading ? (
           <CommonSkeleton.FeedList />
         ) : recentActivities?.length > 0 ? (
-          recentActivities.slice(0, 5).map((item: any, index: number) => (
+          recentActivities.slice(0, 5).map((item, index: number) => (
             <Paper
               key={index}
               withBorder
@@ -72,7 +77,10 @@ export default function TimelineRecentActivity({
                     src={item?.user?.avatarImage?.url}
                     radius='xl'
                     size={36}
-                    alt={item?.user?.avatarImage?.altText}
+                    alt={
+                      (item?.user?.avatarImage?.altText ?? 'Ảnh đại diện của người dùng ' + item.user.name) ||
+                      item.user.email
+                    }
                   >
                     {(item.user.name || item.user.email)?.charAt(0)}
                   </Avatar>

@@ -1,31 +1,16 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { db } from '~/server/db';
-import { getAllActivitiesService } from './activity.service';
 import { createTRPCRouter, protectedProcedure } from '~/server/api/trpc';
+import { db } from '~/server/db';
+import { listActivityLogInputSchema } from './activity.schema';
+import { listSafeActivityLogService } from './activity.service';
 
 const CURSOR_LIMIT = 20;
 
 export const activityRouter = createTRPCRouter({
-  feed: protectedProcedure
-    .input(
-      z.object({
-        cursor: z.string().nullish(),
-        limit: z.number().min(5).max(50).default(CURSOR_LIMIT),
-        filters: z
-          .object({
-            entityType: z.string().optional(),
-            action: z.string().optional(),
-            userId: z.string().optional(),
-            dateFrom: z.date().optional(),
-            dateTo: z.date().optional(),
-            search: z.string().optional()
-          })
-          .optional(),
-        include: z.custom<Prisma.ActivityLogInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getAllActivitiesService(ctx.db, input)),
+  // feed
+  listSafe: protectedProcedure
+    .input(listActivityLogInputSchema)
+    .query(async ({ ctx, input }) => await listSafeActivityLogService(ctx.db, input)),
 
   bulkDelete: protectedProcedure
     .input(

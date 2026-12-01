@@ -38,9 +38,6 @@ import { formatMoneyShort } from '~/lib/utils/format';
 import { Period } from '~/shared/types';
 import { api } from '~/trpc/server';
 
-export const revalidate = 60 * 60;
-export const dynamic = 'force-static';
-
 const recentControl = [
   {
     label: 'Thêm người dùng mới',
@@ -80,46 +77,50 @@ const recentControl = [
 ];
 
 export default async function Dashboard() {
-  const data = await api.Page.getInitAdmin();
-  const revenue = data.revenue || [];
-  const dataRevenue = [
-    {
-      label: 'Tổng doanh thu',
-      currentValue: Number(revenue?.totalFinalRevenue?.current?.value || 0),
-      previousSparkline: revenue?.totalFinalRevenue?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      currentSparkline: revenue?.totalFinalRevenue?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      changeRate: revenue?.totalFinalRevenue?.changeRate || 0,
-      icon: IconBrandCashapp,
-      color: 'blue'
-    },
-    {
-      label: 'Tổng người dùng',
-      currentValue: Number(revenue?.totalUsers?.current?.value || 0),
-      previousSparkline: revenue?.totalUsers?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      currentSparkline: revenue?.totalUsers?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      changeRate: revenue?.totalUsers?.changeRate || 0,
-      icon: IconUser,
-      color: 'green'
-    },
-    {
-      label: 'Tổng đơn hàng',
-      currentValue: Number(revenue?.totalOrders?.current?.value || 0),
-      previousSparkline: revenue?.totalOrders?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      currentSparkline: revenue?.totalOrders?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      changeRate: revenue?.totalOrders?.changeRate || 0,
-      icon: IconShoppingCart,
-      color: 'orange'
-    },
-    {
-      label: 'Tổng sản phẩm',
-      currentValue: Number(revenue?.totalProducts?.current?.value || 0),
-      previousSparkline: revenue?.totalProducts?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      currentSparkline: revenue?.totalProducts?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
-      changeRate: revenue?.totalProducts?.changeRate || 0,
-      icon: IconCheese,
-      color: 'violet'
-    }
-  ];
+  const [revenue, logs] = await Promise.all([
+    api.Revenue.getOverview({ period: '_all' }),
+    api.Activity.listSafe({ limit: 10, filters: { dateFrom: undefined, dateTo: undefined } })
+  ]);
+  const dataRevenue = revenue
+    ? [
+        {
+          label: 'Tổng doanh thu',
+          currentValue: Number(revenue?.totalFinalRevenue?.current?.value || 0),
+          previousSparkline: revenue?.totalFinalRevenue?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          currentSparkline: revenue?.totalFinalRevenue?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          changeRate: revenue?.totalFinalRevenue?.changeRate || 0,
+          icon: IconBrandCashapp,
+          color: 'blue'
+        },
+        {
+          label: 'Tổng người dùng',
+          currentValue: Number(revenue?.totalUsers?.current?.value || 0),
+          previousSparkline: revenue?.totalUsers?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          currentSparkline: revenue?.totalUsers?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          changeRate: revenue?.totalUsers?.changeRate || 0,
+          icon: IconUser,
+          color: 'green'
+        },
+        {
+          label: 'Tổng đơn hàng',
+          currentValue: Number(revenue?.totalOrders?.current?.value || 0),
+          previousSparkline: revenue?.totalOrders?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          currentSparkline: revenue?.totalOrders?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          changeRate: revenue?.totalOrders?.changeRate || 0,
+          icon: IconShoppingCart,
+          color: 'orange'
+        },
+        {
+          label: 'Tổng sản phẩm',
+          currentValue: Number(revenue?.totalProducts?.current?.value || 0),
+          previousSparkline: revenue?.totalProducts?.previous?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          currentSparkline: revenue?.totalProducts?.current?.sparkline || [0, 0, 0, 0, 0, 0, 0],
+          changeRate: revenue?.totalProducts?.changeRate || 0,
+          icon: IconCheese,
+          color: 'violet'
+        }
+      ]
+    : [];
   return (
     <Box pb='xl' mb='xl' className='min-h-screen bg-gray-50/70 dark:bg-transparent'>
       <Stack gap='xs' className='mx-auto max-w-7xl'>
@@ -288,7 +289,9 @@ export default async function Dashboard() {
 
           <GridCol span={{ base: 12, lg: 4 }}>
             <Box h={'100%'}>
-              <TimelineRecentActivity initData={data.recentActivities} />
+              <TimelineRecentActivity
+                initData={{ data: logs, limit: 10, filters: { dateFrom: undefined, dateTo: undefined } }}
+              />
             </Box>
           </GridCol>
         </Grid>

@@ -13,7 +13,7 @@ export function ActivityTimelineChart() {
   const { data, isLoading } = api.Activity.timeline.useQuery({ days: Number(days) }, { staleTime: 60000 });
 
   const chartData =
-    data?.map(item => ({
+    (data ?? []).map(item => ({
       time: dayjs(item.time).format('MM/DD HH:mm'),
       count: item.count
     })) || [];

@@ -8,11 +8,10 @@ import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import dayjs from '~/lib/config/dayjs';
-import { formatDateViVN, formatPriceLocaleVi, toNumber } from '~/lib/utils/format';
-import { getDatesObjBetween } from '~/lib/helpers/statistics';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
-import { GetInitReport } from '~/shared/types/trpc/page.types';
-import { Period } from '~/shared/types';
+import { getDatesObjBetween } from '~/lib/helpers/statistics';
+import { formatDateViVN, formatPriceLocaleVi, toNumber } from '~/lib/utils/format';
+import { GetOverview, Period } from '~/shared/types';
 import { api } from '~/trpc/react';
 
 export default function ReportOverviewPageClient() {
@@ -213,7 +212,7 @@ export default function ReportOverviewPageClient() {
                 </>
               ) : (
                 overviews &&
-                overviews?.orders.map((order: NonNullable<GetInitReport['overview']['orders']>[number]) => {
+                overviews?.orders.map((order: GetOverview['orders'][number]) => {
                   const statusInfo = getStatusInfo(order.status as OrderStatus);
                   return (
                     <Table.Tr key={order.id}>

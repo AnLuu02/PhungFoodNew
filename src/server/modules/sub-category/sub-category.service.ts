@@ -66,7 +66,7 @@ export const listSafeSubCategoryService = async (
     db.subCategory.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      include: SUB_CATEGORY_SAFE_SELECT,
+      select: SUB_CATEGORY_SAFE_SELECT,
       orderBy: {
         [sortBy]: sortOrder
       }
@@ -144,7 +144,7 @@ export const listDetailSubCategoryService = async (
     db.subCategory.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      include: SUB_CATEGORY_DETAIL_SELECT,
+      select: SUB_CATEGORY_DETAIL_SELECT,
       orderBy: {
         [sortBy]: sortOrder
       }

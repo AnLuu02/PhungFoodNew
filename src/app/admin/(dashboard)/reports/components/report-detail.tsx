@@ -107,7 +107,14 @@ export default function ReportDetailPageClient() {
       </Card>
 
       <SimpleGrid cols={2}>
-        <TimelineRecentActivity startTime={startTimeToNum} endTime={endTimeToNum} />
+        <TimelineRecentActivity
+          initData={{
+            filters: {
+              dateFrom: startTimeToNum ? new Date(+startTimeToNum) : undefined,
+              dateTo: endTimeToNum ? new Date(+endTimeToNum) : undefined
+            }
+          }}
+        />
       </SimpleGrid>
     </Stack>
   );
