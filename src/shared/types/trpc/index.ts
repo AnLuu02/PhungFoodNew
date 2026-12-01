@@ -14,7 +14,6 @@ export type * from './product.types';
 export type * from './restaurant.types';
 export type * from './revenue.types';
 export type * from './review.types';
-export type * from './role-permission.types';
 export type * from './search.types';
 export type * from './sub-category.types';
 export type * from './user.types';

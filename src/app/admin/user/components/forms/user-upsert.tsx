@@ -26,12 +26,13 @@ import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { RoleOption } from '~/server/modules/role';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { UserInput, userInputSchema } from '~/shared/schema/user.schema';
+import { TRPCErrorCode } from '~/shared/types/response.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
-import { TRPCErrorCode } from '~/shared/types/response.types';
 
 export default function UserUpsert({
   email,
@@ -135,8 +136,8 @@ export default function UserUpsert({
           : undefined
     });
   };
-  const { data: roles, isLoading: rolesLoading } = api.RolePermission.getAllRole.useQuery();
-
+  const { data: fetchRoles, isLoading: rolesLoading } = api.Role.list.useQuery({ isAll: true, view: 'option' });
+  const roles = (fetchRoles?.items ?? []) as RoleOption[];
   const [pointUserValue] = useDebouncedValue(formFields.watch('pointUser'), 500);
 
   useEffect(() => {
@@ -222,7 +223,7 @@ export default function UserUpsert({
                       placeholder='Chọn vai trò'
                       {...field}
                       data={
-                        roles?.map(role => ({
+                        roles.map((role: RoleOption) => ({
                           value: role.id,
                           label: role.viName || 'Khách hàng',
                           disabled: role.name === 'ADMIN'

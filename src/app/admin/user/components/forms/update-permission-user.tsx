@@ -47,10 +47,10 @@ export default function UpdatePermissionUser({
   }, [selectedPermissions]);
 
   const utils = api.useUtils();
-  const mutationUpdate = api.RolePermission.updateUserPermissions.useMutation({
+  const mutationUpdate = api.Permission.updateUserPermissions.useMutation({
     onSuccess: () => {
       utils.User.invalidate();
-      utils.RolePermission.invalidate();
+      utils.Permission.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

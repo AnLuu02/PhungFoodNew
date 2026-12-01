@@ -2,28 +2,28 @@
 import { Badge, Box, Flex, Group, Highlight, Table, Text } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
-import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { DeletePermissionButton, UpdatePermissionButton } from '~/app/admin/role/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
-import { FindPermission } from '~/shared/types/trpc/role-permission.types';
+import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { PermissionDetail } from '~/server/modules/permission';
 import { api } from '~/trpc/react';
-import { DeletePermissionButton, UpdatePermissionButton } from '~/app/admin/role/components/button';
 
 export default function TablePermission() {
   const searchParams = useSearchParams();
 
-  const s = searchParams.get('s') || '';
+  const s = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data, isLoading } = api.RolePermission.findPermission.useQuery({ page: +page, limit: +limit, s });
+  const { data, isLoading } = api.Permission.list.useQuery({ page: +page, limit: +limit, search: s, view: 'detail' });
 
-  const currentItems = data?.permissions || [];
+  const currentItems = (data?.items || []) as PermissionDetail[];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination.hasNext) {
-      void utils.RolePermission.findPermission.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Permission.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
     }
   }, [page]);
 
@@ -62,27 +62,27 @@ export default function TablePermission() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row: FindPermission['permissions'][number], index: number) => (
+              currentItems.map((row: PermissionDetail, index: number) => (
                 <Table.Tr key={index}>
                   <Table.Td className='text-sm'>{row.id}</Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight className='text-sm' highlight={s}>
+                    <Highlight className='text-sm' highlight={s ?? ''}>
                       {row.name}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight className='text-sm' highlight={s}>
+                    <Highlight className='text-sm' highlight={s ?? ''}>
                       {row?.viName || 'Đang cập nhật.'}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight className='text-sm' highlight={s}>
+                    <Highlight className='text-sm' highlight={s ?? ''}>
                       {row.description || 'Đang cập nhật.'}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
                     <Flex align={'center'} gap={5}>
-                      {row?.roles?.map((item: FindPermission['permissions'][number]['roles'][number]) => {
+                      {row?.roles?.map(item => {
                         return (
                           <Badge bg={item.name === 'ADMIN' ? 'red' : item.name === 'CUSTOMER' ? 'green' : '#195EFE'}>
                             {item.viName}

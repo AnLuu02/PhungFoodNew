@@ -18,14 +18,16 @@ import { IconReload, IconTrash } from '@tabler/icons-react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
-import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { baseRoleSchema, RoleInput } from '~/shared/schema/role.schema';
-import { api } from '~/trpc/react';
 import FilterSection from '~/app/admin/role/components/sections/filter-section';
 import PermissionSection from '~/app/admin/role/components/sections/permission-section';
 import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
+import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
+import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { PermissionOption } from '~/server/modules/permission';
+import { RoleDetail } from '~/server/modules/role';
+import { baseRoleSchema, RoleInput } from '~/shared/schema/role.schema';
+import { api } from '~/trpc/react';
 
 export default function RoleUpsert({
   setOpened,
@@ -34,11 +36,15 @@ export default function RoleUpsert({
   roleId?: string;
   setOpened: Dispatch<SetStateAction<any>>;
 }) {
-  const { data: permissions = [], isLoading } = api.RolePermission.getAllPermission.useQuery();
-  const { data: role, isLoading: isLoadingRole } = api.RolePermission.getOne.useQuery(
-    { id: roleId || '' },
+  const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option' });
+  const { data, isLoading: isLoadingRole } = api.Role.getById.useQuery(
+    { id: roleId || '', view: 'detail' },
     { enabled: !!roleId }
   );
+
+  const role = data as RoleDetail;
+  const permissions = (fetchPermissions?.items ?? []) as PermissionOption[];
+
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<FilterPermission>();
   const [selectedPermissions, setSelectedPermissions] = useState<SelectedPermissions[]>([]);
@@ -91,11 +97,11 @@ export default function RoleUpsert({
   }, [role, reset]);
 
   const utils = api.useUtils();
-  const createRoleMutation = api.RolePermission.upsertRole.useMutation({
+  const createRoleMutation = api.Role.upsertRole.useMutation({
     onSuccess: () => {
       NotifySuccess('Tạo vai trò thành công');
       setOpened(null);
-      utils.RolePermission.invalidate();
+      utils.Role.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

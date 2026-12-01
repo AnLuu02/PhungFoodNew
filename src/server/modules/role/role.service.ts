@@ -1,81 +1,72 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
+import { ListPaginationResult, ViewPreset1 } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
 import { RoleInput } from '~/shared/schema/role.schema';
+import { ListRoleInput } from './role.schema';
+import { ROLE_DETAIL_SELECT, ROLE_OPTION_SELECT, ROLE_SAFE_SELECT } from './role.select';
+import { RoleDetail, RoleOption, RoleSafe } from './role.types';
 
-export const findRoleService = async (
+export const listRoleService = async (
   db: PrismaClient,
-  input: { page: number; limit: number; s?: string; include?: Prisma.RoleInclude }
-) => {
-  const { page, limit, s, include } = input;
-  const searchQuery = s?.trim();
+  input: ListRoleInput
+): Promise<ListPaginationResult<RoleOption | RoleSafe | RoleDetail>> => {
+  const { page, limit, sortBy, sortOrder, isAll, search, view } = input;
 
-  const where: Prisma.RoleWhereInput = {
-    OR: [
-      { name: { contains: searchQuery, mode: 'insensitive' } },
-      { id: { contains: searchQuery, mode: 'insensitive' } },
-      { viName: { contains: searchQuery, mode: 'insensitive' } },
-      {
-        permissions: {
-          some: {
-            OR: [
-              { id: { contains: searchQuery, mode: 'insensitive' } },
-              { name: { contains: searchQuery, mode: 'insensitive' } },
-              { viName: { contains: searchQuery, mode: 'insensitive' } },
-              { description: { contains: searchQuery, mode: 'insensitive' } }
-            ]
+  const where: Prisma.RoleWhereInput | undefined = search
+    ? {
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { id: { contains: search, mode: 'insensitive' } },
+          { viName: { contains: search, mode: 'insensitive' } },
+          {
+            permissions: {
+              some: {
+                OR: [
+                  { id: { contains: search, mode: 'insensitive' } },
+                  { name: { contains: search, mode: 'insensitive' } },
+                  { viName: { contains: search, mode: 'insensitive' } },
+                  { description: { contains: search, mode: 'insensitive' } }
+                ]
+              }
+            }
           }
-        }
+        ]
       }
-    ]
-  };
+    : undefined;
   const [totalRoles, totalRolesQuery, roles] = await db.$transaction([
     db.role.count(),
     db.role.count({
       where
     }),
     db.role.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
+      select: view === 'option' ? ROLE_OPTION_SELECT : view === 'safe' ? ROLE_SAFE_SELECT : ROLE_DETAIL_SELECT,
       orderBy: {
-        createdAt: 'desc'
-      },
-      include: { ...(include ?? {}), permissions: true }
+        [sortBy]: sortOrder
+      }
     })
   ]);
 
-  const totalPages = Math.ceil(
-    searchQuery ? (totalRolesQuery === 0 ? 1 : totalRolesQuery / limit) : totalRoles / limit
-  );
+  const totalPages = Math.ceil(search ? (totalRolesQuery === 0 ? 1 : totalRolesQuery / limit) : totalRoles / limit);
 
   return {
-    roles,
+    items: roles,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalRoles,
       totalPages
     }
   };
 };
-export const getAllRoleService = async (db: PrismaClient) => {
-  let roles = await db.role.findMany({
-    include: {
-      permissions: true,
-      users: {
-        include: {
-          role: true
-        }
-      }
-    }
-  });
-  return roles;
-};
 
-export const getOneRoleService = async (db: PrismaClient, input: { id: string; include?: Prisma.RoleInclude }) => {
+export const getRoleById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+  const { id, view } = input;
   try {
     return await db.role.findUnique({
-      where: { id: input.id },
-      include: { ...(input.include ?? {}), permissions: true }
+      where: { id },
+      select: view === 'option' ? ROLE_OPTION_SELECT : view === 'detail' ? ROLE_DETAIL_SELECT : ROLE_SAFE_SELECT
     });
   } catch {
     throw new TRPCError({
@@ -179,9 +170,9 @@ export const upsertRoleService = async (db: PrismaClient, input: RoleInput) => {
   }
 };
 
-export const deleteRoleService = async (db: PrismaClient, input: { id: string }) => {
+export const deleteRoleService = async (db: PrismaClient, id: string) => {
   const deleted = await db.role.delete({
-    where: { id: input.id }
+    where: { id }
   });
   return {
     metaData: {

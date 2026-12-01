@@ -1,6 +1,7 @@
 import z from 'zod';
 
 export const viewPresetSchema = z.enum(['option', 'table', 'detail']).default('table');
+export const viewPreset1Schema = z.enum(['option', 'safe', 'detail']).default('safe');
 
 export const listInputSchema = z.object({
   page: z.number().int().min(1).default(1),

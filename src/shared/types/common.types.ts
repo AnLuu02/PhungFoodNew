@@ -2,9 +2,10 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { IconProps } from '@tabler/icons-react';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
 import z from 'zod';
-import { viewPresetSchema } from '../schema/common.schema';
+import { viewPreset1Schema, viewPresetSchema } from '../schema/common.schema';
 
 export type ViewPreset = z.infer<typeof viewPresetSchema>;
+export type ViewPreset1 = z.infer<typeof viewPreset1Schema>;
 
 export type MoneyValue = number | string | Prisma.Decimal | null | undefined;
 

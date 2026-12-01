@@ -1,13 +1,15 @@
 'use client';
 import { Box, Button, Flex, Group, Paper, Switch, Text } from '@mantine/core';
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
-import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { api } from '~/trpc/react';
 import FilterSection from '~/app/admin/role/components/sections/filter-section';
 import PermissionSection from '~/app/admin/role/components/sections/permission-section';
 import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
+import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
+import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { PermissionOption } from '~/server/modules/permission';
+import { RoleDetail } from '~/server/modules/role';
+import { api } from '~/trpc/react';
 
 export default function UpdatePermissionForRole({
   id,
@@ -22,10 +24,17 @@ export default function UpdatePermissionForRole({
     } | null>
   >;
 }) {
-  const { data: role, isLoading: isLoadingRole } = api.RolePermission.getOne.useQuery({ id }, { enabled: !!id });
-  const { data: permissions = [], isLoading } = api.RolePermission.getAllPermission.useQuery(undefined, {
-    enabled: !!id
-  });
+  const { data, isLoading: isLoadingRole } = api.Role.getById.useQuery({ id, view: 'detail' }, { enabled: !!id });
+  const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery(
+    { isAll: true, view: 'option' },
+    {
+      enabled: !!id
+    }
+  );
+
+  const role = data as RoleDetail;
+  const permissions = (fetchPermissions?.items ?? []) as PermissionOption[];
+
   const [loading, setLoading] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<FilterPermission>();
@@ -56,11 +65,11 @@ export default function UpdatePermissionForRole({
   }, [selectedPermissions]);
 
   const utils = api.useUtils();
-  const mutationUpdate = api.RolePermission.upsertRole.useMutation({
+  const mutationUpdate = api.Role.upsertRole.useMutation({
     onSuccess: () => {
       setOpened(null);
       NotifySuccess('Cập nhật quyền thành công');
-      utils.RolePermission.invalidate();
+      utils.Role.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

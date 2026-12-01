@@ -2,10 +2,11 @@
 import { Box, Paper, SimpleGrid, Switch, Text } from '@mantine/core';
 import { useSession } from 'next-auth/react';
 import { useMemo } from 'react';
+import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
 import LoadingSpiner from '~/components/loading/loading-spinner';
+import { PermissionOption } from '~/server/modules/permission';
 import { UserRole } from '~/shared/constants/user.constants';
 import { api } from '~/trpc/react';
-import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
 
 export default function PermissionSection({
   onSelectedPermissions,
@@ -21,8 +22,8 @@ export default function PermissionSection({
   onSelectedPermissions: (values: SelectedPermissions[]) => void;
 }) {
   const { data: user } = useSession();
-  const { data, isLoading } = api.RolePermission.getAllPermission.useQuery(undefined, {});
-  const permissions = data ?? [];
+  const { data, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option' });
+  const permissions = (data?.items ?? []) as PermissionOption[];
 
   const permissionsRender = useMemo(() => {
     let dataRender = [...permissions.map(({ id, name, description }) => ({ id, name, description }))];

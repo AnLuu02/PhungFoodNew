@@ -3,16 +3,16 @@ import { ActionIcon, Box, Card, Divider, Group, Highlight, Modal, Text, Title, T
 import { IconEdit, IconSettings, IconShield, IconTrash } from '@tabler/icons-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import Empty from '~/components/common/empty';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
-import CustomPagination from '~/components/common/pagination';
-import PageSizeSelector from '~/components/common/per-page';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { FindRole } from '~/shared/types/trpc/role-permission.types';
-import { api } from '~/trpc/react';
 import RoleUpsert from '~/app/admin/role/components/forms/role-upsert';
 import UpdatePermissionForRole from '~/app/admin/role/components/forms/update-permission-for-role';
+import Empty from '~/components/common/empty';
+import CustomPagination from '~/components/common/pagination';
+import PageSizeSelector from '~/components/common/per-page';
+import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { RoleDetail } from '~/server/modules/role';
+import { api } from '~/trpc/react';
 
 const getRoleTier = (count: number) => {
   if (count > 20) {
@@ -42,21 +42,23 @@ const getRoleTier = (count: number) => {
 export const RoleSection = () => {
   const searchParams = useSearchParams();
 
-  const s = searchParams.get('s') || '';
+  const s = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data, isLoading } = api.RolePermission.find.useQuery({ page: +page, limit: +limit, s });
+  const { data, isLoading } = api.Role.list.useQuery({ page: +page, limit: +limit, search: s, view: 'detail' });
 
   const [selectedRole, setSelectedRole] = useState<{
     mode: 'update:role' | 'update:permissionForRole';
-    data: FindRole['roles'][number];
+    data: RoleDetail;
   } | null>(null);
-  const currentItems = data?.roles || [];
+
+  const currentItems = (data?.items || []) as RoleDetail[];
   const utils = api.useUtils();
-  const mutationDeleteRole = api.RolePermission.deleteRole.useMutation({
+  const mutationDeleteRole = api.Role.deleteRole.useMutation({
     onSuccess: () => {
-      utils.RolePermission.invalidate();
+      utils.Role.list.invalidate();
+      utils.Role.admin.getRoleSummary.invalidate();
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
     },
     onError: e => {
@@ -66,7 +68,7 @@ export const RoleSection = () => {
 
   useEffect(() => {
     if (data?.pagination.hasNext) {
-      void utils.RolePermission.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Role.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
     }
   }, [page]);
 
@@ -79,8 +81,8 @@ export const RoleSection = () => {
       ) : (
         <>
           <Box mt={'md'} className='grid gap-4 md:grid-cols-3'>
-            {currentItems.map((item: FindRole['roles'][number], index: number) => {
-              const permCount = item?.permissions?.length || 0;
+            {currentItems.map((item: RoleDetail, index: number) => {
+              const permCount = item._count.permissions ?? 0;
               const tier = getRoleTier(permCount);
               return (
                 <Card
@@ -100,7 +102,7 @@ export const RoleSection = () => {
                         </Box>
                         <Box>
                           <div className='flex items-center gap-2'>
-                            <Highlight highlight={s} size='sm' fw={700} className='leading-tight text-slate-900'>
+                            <Highlight highlight={s ?? ''} size='sm' fw={700} className='leading-tight text-slate-900'>
                               {item?.viName || 'Đang cập nhật'}
                             </Highlight>
                           </div>
@@ -149,7 +151,7 @@ export const RoleSection = () => {
                                   type: 'delete',
                                   customProps: {
                                     onConfirm: async () => {
-                                      await mutationDeleteRole.mutateAsync({ id: item.id });
+                                      await mutationDeleteRole.mutateAsync(item.id);
                                     }
                                   }
                                 });
@@ -164,18 +166,16 @@ export const RoleSection = () => {
                     <Divider className='my-3 border-slate-100' />
 
                     <Box className='scrollbar-thin max-h-36 overflow-y-auto pr-1'>
-                      {item?.permissions && item.permissions.length > 0 ? (
+                      {item._count.permissions > 0 ? (
                         <div className='flex flex-wrap gap-1.5'>
-                          {item.permissions
-                            .slice(0, 6)
-                            .map((permission: FindRole['roles'][number]['permissions'][number], pIndex: number) => (
-                              <span
-                                key={permission.id || pIndex}
-                                className='inline-flex items-center rounded-md border border-slate-200/60 bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700'
-                              >
-                                {permission?.viName || 'Đang cập nhật'}
-                              </span>
-                            ))}
+                          {item.permissions.slice(0, 6).map((permission, pIndex: number) => (
+                            <span
+                              key={permission.id || pIndex}
+                              className='inline-flex items-center rounded-md border border-slate-200/60 bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700'
+                            >
+                              {permission?.viName || 'Đang cập nhật'}
+                            </span>
+                          ))}
 
                           {item.permissions.length > 6 && (
                             <span className='inline-flex items-center rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-xs font-medium text-blue-600'>

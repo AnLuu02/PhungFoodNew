@@ -1,7 +1,7 @@
 import { Box, Divider, Flex, Stack, Text, Title } from '@mantine/core';
 import { Metadata } from 'next';
-import { api, HydrateClient } from '~/trpc/server';
 import RoleClient from '~/app/admin/role/components/page-client';
+import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
   title: 'Quản lý phân quyền'
@@ -16,13 +16,16 @@ export default async function RoleManagementPage({
     limit?: string;
   };
 }) {
-  const s = searchParams?.s || '';
+  const s = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
-    api.RolePermission.getAllRole.prefetch(),
-    api.RolePermission.find.prefetch({ page: +page, limit: +limit, s }),
-    api.RolePermission.findPermission.prefetch({ page: +page, limit: +limit, s })
+    api.Role.list.prefetch({
+      isAll: true,
+      view: 'detail'
+    }),
+    api.Role.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail' }),
+    api.Permission.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail' })
   ]);
 
   return (

@@ -1,61 +1,67 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
+import { ListPaginationResult, ViewPreset1 } from '~/shared';
 import { PermissionInput } from '~/shared/schema/permission.schema';
-export const getOnePermissionService = async (
-  db: PrismaClient,
-  input: { id: string; include?: Prisma.PermissionInclude }
-) => {
-  const { id, include } = input;
+import { ListPermissionInput } from './permission.schema';
+import { PERMISSION_DETAIL_SELECT, PERMISSION_OPTION_SELECT, PERMISSION_SAFE_SELECT } from './permission.select';
+import { PermissionDetail, PermissionOption, PermissionSafe } from './permission.types';
+export const getPermissionById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+  const { id, view } = input;
   return await db.permission.findUnique({
     where: { id },
-    include: { ...(include ?? {}), roles: true }
+    select:
+      view === 'option'
+        ? PERMISSION_OPTION_SELECT
+        : view === 'detail'
+          ? PERMISSION_DETAIL_SELECT
+          : PERMISSION_SAFE_SELECT
   });
 };
 
-export const findPermissionService = async (
+export const listPermissionService = async (
   db: PrismaClient,
-  input: { page: number; limit: number; s?: string; include?: Prisma.PermissionInclude }
-) => {
-  const { page, limit, s } = input;
-  const searchQuery = s?.trim();
-  const where: Prisma.PermissionWhereInput = {
-    OR: [
-      { id: { contains: searchQuery, mode: 'insensitive' } },
-      { name: { contains: searchQuery, mode: 'insensitive' } },
-      { viName: { contains: searchQuery, mode: 'insensitive' } },
-      { description: { contains: searchQuery, mode: 'insensitive' } }
-    ]
-  };
+  input: ListPermissionInput
+): Promise<ListPaginationResult<PermissionOption | PermissionSafe | PermissionDetail>> => {
+  const { page, limit, sortBy, sortOrder, view, isAll, search } = input;
+  const where: Prisma.PermissionWhereInput | undefined = search
+    ? {
+        OR: [
+          { id: { contains: search, mode: 'insensitive' } },
+          { name: { contains: search, mode: 'insensitive' } },
+          { viName: { contains: search, mode: 'insensitive' } },
+          { description: { contains: search, mode: 'insensitive' } }
+        ]
+      }
+    : undefined;
   const [totalPermissions, totalPermissionsQuery, permissions] = await db.$transaction([
     db.permission.count(),
     db.permission.count({
       where
     }),
     db.permission.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      include: {
-        ...(input?.include ?? {}),
-        roles: {
-          select: {
-            id: true,
-            name: true,
-            viName: true
-          }
-        }
-      }
+      orderBy: {
+        [sortBy]: sortOrder
+      },
+      select:
+        view === 'option'
+          ? PERMISSION_OPTION_SELECT
+          : view === 'detail'
+            ? PERMISSION_DETAIL_SELECT
+            : PERMISSION_SAFE_SELECT
     })
   ]);
 
   const totalPages = Math.ceil(
-    searchQuery ? (totalPermissionsQuery === 0 ? 1 : totalPermissionsQuery / limit) : totalPermissions / limit
+    search ? (totalPermissionsQuery === 0 ? 1 : totalPermissionsQuery / limit) : totalPermissions / limit
   );
 
   return {
-    permissions,
+    items: permissions,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalPermissions,
       totalPages
     }
   };
@@ -108,9 +114,9 @@ export const upsertPermissionService = async (db: PrismaClient, input: Permissio
     });
   }
 };
-export const deletePermissionService = async (db: PrismaClient, input: { id: string }) => {
+export const deletePermissionService = async (db: PrismaClient, id: string) => {
   const deleted = await db.permission.delete({
-    where: { id: input.id || '' }
+    where: { id }
   });
   return {
     metaData: {
@@ -119,20 +125,7 @@ export const deletePermissionService = async (db: PrismaClient, input: { id: str
     }
   };
 };
-export const getAllPermissionService = async (
-  db: PrismaClient,
-  input?: {
-    include?: Prisma.PermissionInclude;
-  }
-) => {
-  let permissions = await db.permission.findMany({
-    include: {
-      ...(input?.include ? input.include : {}),
-      roles: true
-    }
-  });
-  return permissions;
-};
+
 export const updateUserPermissionsService = async (
   db: PrismaClient,
   input: {

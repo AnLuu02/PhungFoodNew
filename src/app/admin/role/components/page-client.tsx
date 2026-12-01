@@ -1,6 +1,6 @@
 'use client';
 import { ActionIcon, Box, Card, Divider, Flex, Group, Paper, Select, SimpleGrid, Tabs, Title } from '@mantine/core';
-import { IconCategory, IconCategoryPlus, IconCircleCheck } from '@tabler/icons-react';
+import { IconCategory, IconCircleCheck } from '@tabler/icons-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
 import {
@@ -13,8 +13,7 @@ import { RoleSection } from '~/app/admin/role/components/sections/role-section';
 import TablePermission from '~/app/admin/role/components/sections/table-permissions';
 import { useHashTabs } from '~/components/hooks/use-hash-tabs';
 import { SearchInput } from '~/components/search/search-input';
-import { UserRole } from '~/shared/constants/user.constants';
-import { GetAllRole } from '~/shared/types/trpc/role-permission.types';
+import { UserRole } from '~/shared';
 import { api } from '~/trpc/react';
 
 const TABS: Record<string, { value: string; label: string }> = {
@@ -29,55 +28,41 @@ export default function RoleClient() {
 
   const { activeTab, changeTab } = useHashTabs(Object.keys(TABS), DEFAULT_TAB);
 
-  const { data: roles } = api.RolePermission.getAllRole.useQuery(undefined);
-  const { data: permissions } = api.RolePermission.getAllPermission.useQuery(undefined);
+  const { data: summary } = api.Role.admin.getRoleSummary.useQuery();
 
   const dataFilter = useMemo(() => {
-    if (!roles) return [];
-    const summary = roles.reduce(
-      (acc: { totalRole: number; customers: number; staff: number }, item: GetAllRole[number]) => {
-        acc.totalRole += 1;
-        item?.users?.forEach((user: GetAllRole[number]['users'][number]) => {
-          if (user.role?.name === UserRole.CUSTOMER) {
-            acc.customers += 1;
-          } else if (user.role?.name === UserRole.STAFF) {
-            acc.staff += 1;
-          }
-        });
+    if (!summary) return [];
 
-        return acc;
-      },
-      { totalRole: 0, customers: 0, staff: 0 }
-    );
+    const summaryRoleMap = new Map(summary.byRole.map(b => [b.role, b]));
 
     return [
       {
         label: 'Tổng số vai trò',
-        value: summary.totalRole,
+        value: summary.total,
         icon: IconCategory,
         color: '#446DAE'
       },
 
-      {
-        label: 'Tổng số các quyền',
-        value: (permissions ?? []).length,
-        icon: IconCategoryPlus,
-        color: '#C0A453'
-      },
+      // {
+      //   label: 'Tổng số các quyền',
+      //   value: (permissions ?? []).length,
+      //   icon: IconCategoryPlus,
+      //   color: '#C0A453'
+      // },
       {
         label: 'Tổng số khách hàng',
-        value: summary.customers,
+        value: summaryRoleMap.get(UserRole.CUSTOMER)?.count ?? 0,
         icon: IconCircleCheck,
         color: '#499764'
       },
       {
         label: 'Số nhân viên',
-        value: summary.staff,
+        value: summaryRoleMap.get(UserRole.STAFF)?.count ?? 0,
         icon: IconCircleCheck,
         color: '#CA041D'
       }
     ];
-  }, [roles, permissions]);
+  }, [summary]);
 
   return (
     <>

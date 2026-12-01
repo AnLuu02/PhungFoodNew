@@ -3,14 +3,15 @@
 import { ActionIcon, Box, Button, FileButton, Group, Modal, ScrollAreaAutosize, Table, Title } from '@mantine/core';
 import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { formatDataExcel } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { RoleInput } from '~/shared/schema/role.schema';
-import { GetAllPermission, GetAllRole } from '~/shared/types/trpc/role-permission.types';
-import { api } from '~/trpc/react';
-import RoleUpsert from '~/app/admin/role/components/forms/role-upsert';
 import PermissionUpsert from '~/app/admin/role/components/forms/permission/permission-upsert';
+import RoleUpsert from '~/app/admin/role/components/forms/role-upsert';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatDataExcel } from '~/lib/utils/format';
+import { PermissionOption } from '~/server/modules/permission';
+import { RoleSafe } from '~/server/modules/role';
+import { RoleInput } from '~/shared/schema/role.schema';
+import { api } from '~/trpc/react';
 const mapFieldsRole: Record<string, string> = {
   'Vai trò': 'name',
   'Phiên âm': 'viName',
@@ -27,10 +28,10 @@ export function CreateManyRoleButton() {
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInput) fileInput.value = '';
   };
-  const importMutation = api.RolePermission.createManyRole.useMutation({
+  const importMutation = api.Role.createManyRole.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
-      utils.RolePermission.invalidate();
+      utils.Role.list.invalidate();
       setOpened(false);
       setData([]);
       setLoading(false);
@@ -104,14 +105,15 @@ export function CreateManyRoleButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const fetchRole = api.RolePermission.getAllRole.useQuery();
+  const { data: fetchRole } = api.Role.list.useQuery({ isAll: true, view: 'safe' });
+  const roles = (fetchRole?.items ?? []) as RoleSafe[];
   const handleExport = async () => {
-    if (!fetchRole.data || fetchRole.data.length === 0) {
+    if (roles.length === 0) {
       return NotifyError('Không có dữ liệu để xuất.');
     }
     const XLSX = await import('xlsx');
 
-    const exportData = fetchRole.data.map((item: GetAllRole[number]) => ({
+    const exportData = roles.map((item: RoleSafe) => ({
       ID: item.id,
       'Vai trò': item.name
     }));
@@ -133,7 +135,7 @@ export function CreateManyRoleButton() {
             </Button>
           )}
         </FileButton>
-        <Button variant='danger' onClick={handleExport} disabled={fetchRole?.data?.length === 0}>
+        <Button variant='danger' onClick={handleExport} disabled={roles.length === 0}>
           Export Excel
         </Button>
       </Group>
@@ -226,10 +228,10 @@ export function CreateRoleButton() {
 
 export function DeleteRoleButton({ id }: { id: string }) {
   const utils = api.useUtils();
-  const mutationDelete = api.RolePermission.deleteRole.useMutation({
+  const mutationDelete = api.Role.deleteRole.useMutation({
     onSuccess: () => {
-      utils.RolePermission.findPermission.invalidate();
-      utils.RolePermission.find.invalidate();
+      utils.Permission.list.invalidate();
+      utils.Role.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);
@@ -246,7 +248,7 @@ export function DeleteRoleButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });
@@ -273,10 +275,10 @@ export function CreateManyPermissionButton() {
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInput) fileInput.value = '';
   };
-  const importMutation = api.RolePermission.createManyPermission.useMutation({
+  const importMutation = api.Permission.createManyPermission.useMutation({
     onSuccess: data => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
-      utils.RolePermission.invalidate();
+      utils.Permission.list.invalidate();
       setOpened(false);
       setData([]);
       setLoading(false);
@@ -331,14 +333,15 @@ export function CreateManyPermissionButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const fetchPermission = api.RolePermission.getAllPermission.useQuery();
+  const { data: fetchPermission } = api.Permission.list.useQuery({ isAll: true, view: 'option' });
+  const permissions = (fetchPermission?.items ?? []) as PermissionOption[];
   const handleExport = async () => {
-    if (!fetchPermission.data || fetchPermission.data.length === 0) {
+    if (permissions.length === 0) {
       return NotifyError('Không có dữ liệu để xuất.');
     }
 
     const XLSX = await import('xlsx');
-    const exportData = fetchPermission.data.map((item: GetAllPermission[number]) => ({
+    const exportData = permissions.map((item: PermissionOption) => ({
       ID: item.id,
       Quyền: item.name,
       'Mô tả': item.description || ''
@@ -476,10 +479,10 @@ export function UpdatePermissionButton({ id }: { id: string }) {
 
 export function DeletePermissionButton({ id }: { id: string }) {
   const utils = api.useUtils();
-  const mutationDelete = api.RolePermission.deletePermission.useMutation({
+  const mutationDelete = api.Permission.deletePermission.useMutation({
     onSuccess: () => {
-      utils.RolePermission.findPermission.invalidate();
-      utils.RolePermission.find.invalidate();
+      utils.Permission.list.invalidate();
+      utils.Role.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);
@@ -496,7 +499,7 @@ export function DeletePermissionButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });

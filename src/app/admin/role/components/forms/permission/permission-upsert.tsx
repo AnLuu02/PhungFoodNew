@@ -4,6 +4,7 @@ import { Button, Grid, Textarea, TextInput } from '@mantine/core';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { PermissionOption } from '~/server/modules/permission';
 import { basePermissionSchema, PermissionInput } from '~/shared/schema/permission.schema';
 import { api } from '~/trpc/react';
 
@@ -25,15 +26,18 @@ export default function PermissionUpsert({
   });
 
   const utils = api.useUtils();
-  const { data: permissionData } = api.RolePermission.getOnePermission.useQuery(
-    { id: permissionId || '' },
+  const { data } = api.Permission.getById.useQuery(
+    { id: permissionId || '', view: 'option' },
     { enabled: !!permissionId }
   );
-  const mutation = api.RolePermission.upsertPermission.useMutation({
+
+  const permissionData = data as PermissionOption;
+
+  const mutation = api.Permission.upsertPermission.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
       setOpened(false);
-      utils.RolePermission.findPermission.invalidate();
+      utils.Permission.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

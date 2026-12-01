@@ -7,8 +7,8 @@ import { imagesRouter } from '~/server/modules/image/image.router';
 import { invoiceRouter } from '~/server/modules/invoice/invoice.router';
 import { materialRouter } from '~/server/modules/material/material.router';
 import { newsRouter } from '~/server/modules/news/news.router';
-import { notificationRouter } from '~/server/modules/notification/notification.router';
 import { notificationTemplateRouter } from '~/server/modules/notification/notification-template.router';
+import { notificationRouter } from '~/server/modules/notification/notification.router';
 import { orderRouter } from '~/server/modules/order/order.router';
 import { pageRouter } from '~/server/modules/page/page.router';
 import { paymentRouter } from '~/server/modules/payment/payment.router';
@@ -16,12 +16,13 @@ import { productRouter } from '~/server/modules/product/product.router';
 import { restaurantRouter } from '~/server/modules/restaurant/restaurant.router';
 import { revenueRouter } from '~/server/modules/revenue/revenue.router';
 import { reviewRouter } from '~/server/modules/review/review.router';
-import { rolePermissionRouter } from '~/server/modules/role-permission/role-permission.router';
 import { searchRouter } from '~/server/modules/search/search.router';
 import { subCategoryRouter } from '~/server/modules/sub-category/sub-category.router';
 import { userRouter } from '~/server/modules/user/user.router';
-import { voucherRouter } from '~/server/modules/voucher/voucher.router';
 import { voucherUsageRouter } from '~/server/modules/voucher-usage/voucher-usage.router';
+import { voucherRouter } from '~/server/modules/voucher/voucher.router';
+import { permissionRouter } from '../modules/permission';
+import { roleRouter } from '../modules/role';
 import { createCallerFactory, createTRPCRouter } from './trpc';
 
 export const appRouter = createTRPCRouter({
@@ -43,7 +44,8 @@ export const appRouter = createTRPCRouter({
   VoucherUsage: voucherUsageRouter,
   News: newsRouter,
   Material: materialRouter,
-  RolePermission: rolePermissionRouter,
+  Role: roleRouter,
+  Permission: permissionRouter,
   Restaurant: restaurantRouter,
   Notification: notificationRouter,
   NotificationTemplate: notificationTemplateRouter,

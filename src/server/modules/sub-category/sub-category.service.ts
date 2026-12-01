@@ -33,27 +33,31 @@ export const listSafeSubCategoryService = async (
                 }
               }
             : {}),
-          OR: [
-            {
-              name: { contains: search, mode: 'insensitive' }
-            },
-            {
-              tag: { contains: search, mode: 'insensitive' }
-            },
-            {
-              description: { contains: search, mode: 'insensitive' }
-            },
-            {
-              category: {
+          ...(search
+            ? {
                 OR: [
-                  { tag: { contains: search, mode: 'insensitive' } },
                   {
                     name: { contains: search, mode: 'insensitive' }
+                  },
+                  {
+                    tag: { contains: search, mode: 'insensitive' }
+                  },
+                  {
+                    description: { contains: search, mode: 'insensitive' }
+                  },
+                  {
+                    category: {
+                      OR: [
+                        { tag: { contains: search, mode: 'insensitive' } },
+                        {
+                          name: { contains: search, mode: 'insensitive' }
+                        }
+                      ]
+                    }
                   }
                 ]
               }
-            }
-          ]
+            : {})
         }
       : {})
   };
@@ -111,27 +115,31 @@ export const listDetailSubCategoryService = async (
                 }
               }
             : {}),
-          OR: [
-            {
-              name: { contains: search, mode: 'insensitive' }
-            },
-            {
-              tag: { contains: search, mode: 'insensitive' }
-            },
-            {
-              description: { contains: search, mode: 'insensitive' }
-            },
-            {
-              category: {
+          ...(search
+            ? {
                 OR: [
-                  { tag: { contains: search, mode: 'insensitive' } },
                   {
                     name: { contains: search, mode: 'insensitive' }
+                  },
+                  {
+                    tag: { contains: search, mode: 'insensitive' }
+                  },
+                  {
+                    description: { contains: search, mode: 'insensitive' }
+                  },
+                  {
+                    category: {
+                      OR: [
+                        { tag: { contains: search, mode: 'insensitive' } },
+                        {
+                          name: { contains: search, mode: 'insensitive' }
+                        }
+                      ]
+                    }
                   }
                 ]
               }
-            }
-          ]
+            : {})
         }
       : {})
   };
