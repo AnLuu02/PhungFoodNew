@@ -42,7 +42,7 @@ export const PromotionSection = () => {
   const utils = api.useUtils();
 
   useEffect(() => {
-    if (data?.pagination.hasNext) {
+    if (data?.pagination?.hasNext) {
       void utils.Product.list.prefetch({
         page: page + 1,
         limit: perPage,

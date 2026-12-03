@@ -19,7 +19,7 @@ export default function TableCategory() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (data?.pagination.hasNext) {
+    if (data?.pagination?.hasNext) {
       void utils.Category.listSafe.prefetch({ page: +page + 1, limit: +limit, search: s });
     }
   }, [page]);
@@ -99,7 +99,7 @@ export default function TableCategory() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={data?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={data?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

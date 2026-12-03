@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import { memo, useCallback, useMemo } from 'react';
 import { useFavorite } from '~/components/hooks/use-favorite';
 import { NotifyError } from '~/lib/helpers/ui/toast';
-import { ProductSafe } from '~/shared';
+import { FavouriteFoodSafe, ProductSafe } from '~/shared';
 import { useFavoriteStore } from '~/stores/favorite.store';
 import { api } from '~/trpc/react';
 const ButtonToggleLike = ({ product, isLiked }: { product: ProductSafe; isLiked?: boolean }) => {
@@ -20,7 +20,9 @@ const ButtonToggleLike = ({ product, isLiked }: { product: ProductSafe; isLiked?
 
   const queryInput = useMemo(
     () => ({
-      keys: userId ? [userId] : []
+      keys: userId ? [userId] : [],
+      isAll: true,
+      view: 'safe' as const
     }),
     [userId]
   );
@@ -28,15 +30,18 @@ const ButtonToggleLike = ({ product, isLiked }: { product: ProductSafe; isLiked?
   const mutationToggleLike = api.FavouriteFood.toggle.useMutation({
     onMutate: async newState => {
       toggle(newState.productId);
-      await utils.FavouriteFood.getFilter.cancel(queryInput);
+      await utils.FavouriteFood.list.cancel(queryInput);
 
-      utils.FavouriteFood.getFilter.setData(queryInput, oldState => {
-        const newProductLiked = { productId, userId, product } as any;
-        if (!oldState) return [newProductLiked];
-        const isExisted = oldState.some(({ productId }) => productId === newState.productId);
+      utils.FavouriteFood.list.setData(queryInput, oldState => {
+        const newProductLiked = { product } as FavouriteFoodSafe;
+
+        if (!oldState) return { items: [newProductLiked] };
+
+        const isExisted = oldState.items.some(({ product }) => product.id === newState.productId);
+
         return isExisted
-          ? oldState.filter(({ productId }) => productId !== newState.productId)
-          : [...oldState, newProductLiked];
+          ? { items: oldState.items.filter(({ product }) => product.id !== newState.productId) }
+          : { items: [...oldState.items, newProductLiked] };
       });
 
       return { queryInput, productId: newState.productId };
@@ -48,7 +53,7 @@ const ButtonToggleLike = ({ product, isLiked }: { product: ProductSafe; isLiked?
     },
     onSettled: (data, error, variables, context) => {
       if (context?.queryInput) {
-        utils.FavouriteFood.getFilter.invalidate(context?.queryInput);
+        utils.FavouriteFood.list.invalidate(context?.queryInput);
       }
     }
   });

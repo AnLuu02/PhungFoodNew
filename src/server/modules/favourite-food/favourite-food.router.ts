@@ -6,7 +6,6 @@ import {
   createFavouriteFoodService,
   deleteFavouriteFoodService,
   getFilterFavouriteFoodIdsService,
-  getFilterFavouriteFoodService,
   getProductOwnerService,
   listFavouriteFoodService,
   syncFavouriteFoodService,
@@ -50,16 +49,6 @@ export const favouriteFoodRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => await deleteFavouriteFoodService(ctx.db, input)),
-
-  getFilter: protectedProcedure
-    .input(
-      z.object({
-        s: z.string().optional(),
-        sort: z.array(z.string()).optional(),
-        keys: z.array(z.string())
-      })
-    )
-    .query(async ({ ctx, input }) => await getFilterFavouriteFoodService(ctx.db, input)),
 
   list: protectedProcedure
     .input(FavouriteFoodSearchParamSchema.extend({ keys: z.array(z.string()).default([]) }))

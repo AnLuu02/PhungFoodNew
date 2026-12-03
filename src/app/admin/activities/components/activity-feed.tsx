@@ -93,7 +93,7 @@ export const ActivityFeed = ({
       ))}
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={data?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={data?.pagination?.totalPages || 1} />
       </Group>
     </Stack>
   );

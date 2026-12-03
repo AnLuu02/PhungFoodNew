@@ -4,21 +4,24 @@ import { useSession } from 'next-auth/react';
 import Empty from '~/components/common/empty';
 import ProductCardCarouselVertical from '~/components/web/cards/card-product-carousel-vertical';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
+import { FavouriteFoodSafe, ProductSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function FavouritePageClient() {
   const { data: session } = useSession();
   const userId = session?.user?.id;
-  const { data, isLoading } = api.FavouriteFood.getFilter.useQuery(
+  const { data, isLoading } = api.FavouriteFood.list.useQuery(
     {
-      keys: userId ? [userId] : []
+      keys: userId ? [userId] : [],
+      isAll: true,
+      view: 'safe'
     },
     {
       enabled: !!userId
     }
   );
 
-  const dataRender = data ?? [];
+  const dataRender = (data?.items ?? []) as FavouriteFoodSafe[];
 
   if (!isLoading && dataRender.length === 0) {
     return (
@@ -51,7 +54,7 @@ export default function FavouritePageClient() {
                 className='animate-fadeUp'
                 style={{ animationDuration: `${index * 0.05 + 0.5}s` }}
               >
-                <ProductCardCarouselVertical data={item?.product as any} />
+                <ProductCardCarouselVertical data={item?.product as ProductSafe} />
               </GridCol>
             ))}
       </Grid>

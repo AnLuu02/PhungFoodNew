@@ -22,7 +22,7 @@ export default function TablePermission() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (data?.pagination.hasNext) {
+    if (data?.pagination?.hasNext) {
       void utils.Permission.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
     }
   }, [page]);
@@ -115,7 +115,7 @@ export default function TablePermission() {
       </Box>
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={data?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={data?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

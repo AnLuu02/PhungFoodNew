@@ -75,7 +75,7 @@ export default function TableContact() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (dataClient?.pagination.hasNext) {
+    if (dataClient?.pagination?.hasNext) {
       void utils.Contact.list.prefetch({ page: +page + 1, limit: +limit, search });
     }
   }, [page]);
@@ -217,7 +217,7 @@ export default function TableContact() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={dataClient?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={dataClient?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

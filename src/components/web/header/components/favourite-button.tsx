@@ -17,8 +17,10 @@ const LikeButton = () => {
   const userId = session?.user?.id;
 
   const handlePrefetch = useCallback(() => {
-    void utils.FavouriteFood.getFilter.prefetch({
-      keys: userId ? [userId] : []
+    void utils.FavouriteFood.list.prefetch({
+      keys: userId ? [userId] : [],
+      isAll: true,
+      view: 'safe'
     });
   }, [userId]);
 

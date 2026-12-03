@@ -8,6 +8,7 @@ import { HeaderClient } from '~/components/web/header/sections/header-first';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import { FavoriteProvider } from '~/providers/favorite-provider';
 import { getServerAuthSession } from '~/server/auth';
+import { FavouriteFoodSafe, ListPaginationResult } from '~/shared';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
 import { api } from '~/trpc/server';
 
@@ -18,7 +19,9 @@ const getInitRestaurant = async () => {
 const Layout = async ({ children }: { children: React.ReactNode }) => {
   const [restaurant, session] = await Promise.all([getInitRestaurant(), getServerAuthSession()]);
   const userId = session?.user?.id;
-  const favourites = userId ? await api.FavouriteFood.getFilter({ keys: [userId] }) : undefined;
+  const favourites = (
+    userId ? await api.FavouriteFood.list({ keys: [userId], isAll: true, view: 'safe' }) : undefined
+  ) as ListPaginationResult<FavouriteFoodSafe> | undefined;
 
   return (
     <>

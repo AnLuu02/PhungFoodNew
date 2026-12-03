@@ -21,15 +21,15 @@ import { UserLevel } from '@prisma/client';
 import { IconAlertTriangle, IconCircleCheck, IconForbid2, IconUserPlus } from '@tabler/icons-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
-import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import { DeleteUserButton, UpdatePermissions, UpdateUserButton } from '~/app/admin/user/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
+import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
 import { formatDateViVN } from '~/lib/utils/format';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { FindUser } from '~/shared/types/trpc/user.types';
 import { api } from '~/trpc/react';
-import { DeleteUserButton, UpdatePermissions, UpdateUserButton } from '~/app/admin/user/components/button';
 export default function TableUser() {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
@@ -101,7 +101,7 @@ export default function TableUser() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (dataClient?.pagination.hasNext) {
+    if (dataClient?.pagination?.hasNext) {
       void utils.User.find.prefetch({ page: +page + 1, limit: +limit, s });
     }
   }, [page]);
@@ -329,7 +329,7 @@ export default function TableUser() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={dataClient?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={dataClient?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

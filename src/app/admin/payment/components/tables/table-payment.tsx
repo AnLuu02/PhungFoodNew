@@ -22,7 +22,7 @@ export default function TablePayment() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (dataClient?.pagination.hasNext) {
+    if (dataClient?.pagination?.hasNext) {
       void utils.Payment.list.prefetch({ page: +page + 1, limit: +limit, search });
     }
   }, [page]);
@@ -97,7 +97,7 @@ export default function TablePayment() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={dataClient?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={dataClient?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

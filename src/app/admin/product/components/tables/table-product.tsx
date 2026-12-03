@@ -71,7 +71,7 @@ export default function TableProduct() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (dataClient?.pagination.hasNext) {
+    if (dataClient?.pagination?.hasNext) {
       void utils.Product.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
     }
   }, [page]);
@@ -283,7 +283,7 @@ export default function TableProduct() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={dataClient?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={dataClient?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

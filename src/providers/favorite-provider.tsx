@@ -2,26 +2,27 @@
 
 import { useSession } from 'next-auth/react';
 import { useEffect } from 'react';
-import { GetFilterFavouriteFood } from '~/shared/types/trpc/favourite-food.types';
+import { FavouriteFoodSafe, ListPaginationResult } from '~/shared';
 import { useFavoriteStore } from '~/stores/favorite.store';
 import { api } from '~/trpc/react';
 
-export function FavoriteProvider({ favourites }: { favourites?: GetFilterFavouriteFood }) {
+export function FavoriteProvider({ favourites }: { favourites?: ListPaginationResult<FavouriteFoodSafe> }) {
   const { data: session } = useSession();
 
   const userId = session?.user?.id;
 
   const hydrate = useFavoriteStore(state => state.hydrate);
 
-  const { data } = api.FavouriteFood.getFilterIds.useQuery(
-    {
-      keys: userId ? [userId] : []
-    },
-    {
-      enabled: !!userId,
-      initialData: favourites ? favourites : undefined
-    }
-  );
+  const queryInput = {
+    keys: userId ? [userId] : [],
+    isAll: true,
+    view: 'safe' as const
+  };
+
+  const { data } = api.FavouriteFood.list.useQuery(queryInput, {
+    enabled: !!userId,
+    ...(favourites ? { initialData: favourites } : {})
+  });
 
   const utils = api.useUtils();
 
@@ -29,11 +30,11 @@ export function FavoriteProvider({ favourites }: { favourites?: GetFilterFavouri
     if (!userId) return;
     if (!data) return;
 
-    hydrate(data.map(item => item.productId));
+    const ff = (data?.items ?? []) as FavouriteFoodSafe[];
 
-    void utils.FavouriteFood.getFilter.prefetch({
-      keys: userId ? [userId] : []
-    });
+    hydrate(ff.map(item => item.product?.id));
+
+    void utils.FavouriteFood.list.prefetch(queryInput);
   }, [data, userId]);
 
   return null;

@@ -1,10 +1,10 @@
 import { Center, Grid, GridCol } from '@mantine/core';
 import { Metadata } from 'next';
+import { NewsFeed } from '~/app/(web)/tin-tuc/components/news-feed';
+import { NewsList } from '~/app/(web)/tin-tuc/components/news-list';
 import CustomPagination from '~/components/common/pagination';
 import { TOP_POSITION_STICKY } from '~/shared/constants/common.constants';
 import { api } from '~/trpc/server';
-import { NewsFeed } from '~/app/(web)/tin-tuc/components/news-feed';
-import { NewsList } from '~/app/(web)/tin-tuc/components/news-list';
 export const dynamic = 'force-static';
 export const metadata: Metadata = {
   title: 'Tin tức - Món ngon miền Tây',
@@ -32,7 +32,7 @@ const News = async () => {
       >
         <NewsList initData={news} />
         <Center mt={'xl'}>
-          <CustomPagination totalPages={news.pagination.totalPage} />
+          <CustomPagination totalPages={news?.pagination?.totalPage} />
         </Center>
       </GridCol>
       <GridCol

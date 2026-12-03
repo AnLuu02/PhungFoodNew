@@ -75,7 +75,7 @@ export type RecentControlType = {
 
 export type ListPaginationResult<T> = {
   items: T[];
-  pagination: {
+  pagination?: {
     hasNext: boolean;
     total: number;
     totalFilter?: number;

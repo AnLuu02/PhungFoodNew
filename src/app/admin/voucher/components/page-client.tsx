@@ -80,7 +80,7 @@ export default function VoucherClient() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (data?.pagination.hasNext) {
+    if (data?.pagination?.hasNext) {
       void utils.Voucher.find.prefetch({
         page: +page + 1,
         limit: +limit,
@@ -181,7 +181,7 @@ export default function VoucherClient() {
       )}
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={data?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={data?.pagination?.totalPages || 1} />
       </Group>
       <ViewVoucherModal selectedPromotion={selectedPromotion} setSelectedPromotion={setSelectedPromotion} />
       <UpdateVoucherModal selectedPromotion={selectedPromotion} setSelectedPromotion={setSelectedPromotion} />

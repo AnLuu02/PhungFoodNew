@@ -75,7 +75,7 @@ export default function TableInvoice() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (dataClient?.pagination.hasNext) {
+    if (dataClient?.pagination?.hasNext) {
       void utils.Invoice.find.prefetch({ page: +page + 1, limit: +limit, s });
     }
   }, [page]);
@@ -212,7 +212,7 @@ export default function TableInvoice() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={dataClient?.pagination.totalPages || 1} />
+        <CustomPagination totalPages={dataClient?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

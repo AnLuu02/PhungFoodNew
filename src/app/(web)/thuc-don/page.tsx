@@ -13,7 +13,7 @@ export default function MenuSection() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (data?.pagination.hasNext) {
+    if (data?.pagination?.hasNext) {
       void utils.Product.list.prefetch({ ...queryParams, page: Number(queryParams?.page || 1) + 1 });
     }
   }, [queryParams.page]);
