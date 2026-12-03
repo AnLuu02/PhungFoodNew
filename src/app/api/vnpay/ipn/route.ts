@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { moneyToNumber } from '~/lib/utils/format';
 import { VNPAY_CONFIG, assertVnpayConfig } from '~/lib/integrations/vnpay/config';
 import { extractVnpayParamsFromUrl, verifyVnpaySignature } from '~/lib/integrations/vnpay/utils';
+import { toNumber } from '~/lib/utils/number';
 import { db } from '~/server/db';
-import { confirmVoucherUsageService, releaseVoucherUsageService } from '~/server/modules/voucher-usage/voucher-usage.service';
+import {
+  confirmVoucherUsageService,
+  releaseVoucherUsageService
+} from '~/server/modules/voucher-usage/voucher-usage.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +55,7 @@ export async function GET(req: NextRequest) {
       return vnpayJson('01', 'Order not found');
     }
 
-    const orderAmountForVnpay = Math.round(moneyToNumber(order.finalAmount) * 100);
+    const orderAmountForVnpay = Math.round(toNumber(order.finalAmount, 0) * 100);
 
     if (orderAmountForVnpay !== vnpAmount) {
       return vnpayJson('04', 'Invalid amount');

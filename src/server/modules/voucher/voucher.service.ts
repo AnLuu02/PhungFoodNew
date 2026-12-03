@@ -1,6 +1,6 @@
 import { Prisma, PrismaClient, VoucherType } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { moneyToNumber } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { STATUS_VOUCHER } from '~/shared/constants/voucher.constants';
 import { VoucherInput } from '~/shared/schema/voucher.schema';
 
@@ -83,9 +83,9 @@ export const findVoucherService = async (
   return {
     vouchers: vouchers.map(v => ({
       ...v,
-      minOrderPrice: moneyToNumber(v.minOrderPrice),
-      discountValue: moneyToNumber(v.discountValue),
-      maxDiscount: moneyToNumber(v.maxDiscount)
+      minOrderPrice: toNumber(v.minOrderPrice),
+      discountValue: toNumber(v.discountValue),
+      maxDiscount: toNumber(v.maxDiscount)
     })),
     pagination: {
       hasNext: Boolean(totalPages > page),
@@ -103,9 +103,9 @@ export const deleteVoucherService = async (db: PrismaClient, input: { id: string
       before: deleted
         ? {
             ...deleted,
-            discountValue: moneyToNumber(deleted.discountValue),
-            maxDiscount: moneyToNumber(deleted.maxDiscount),
-            minOrderPrice: moneyToNumber(deleted.minOrderPrice)
+            discountValue: toNumber(deleted.discountValue),
+            maxDiscount: toNumber(deleted.maxDiscount),
+            minOrderPrice: toNumber(deleted.minOrderPrice)
           }
         : {},
       after: {}
@@ -117,9 +117,9 @@ export const getVoucherAppliedAllService = async (db: PrismaClient, input?: { in
   const vouhcers = await db.voucher.findMany({ where: { applyAll: true }, include: input?.include });
   return vouhcers.map(v => ({
     ...v,
-    maxDiscount: moneyToNumber(v.maxDiscount),
-    minOrderPrice: moneyToNumber(v.minOrderPrice),
-    discountValue: moneyToNumber(v.discountValue)
+    maxDiscount: toNumber(v.maxDiscount),
+    minOrderPrice: toNumber(v.minOrderPrice),
+    discountValue: toNumber(v.discountValue)
   }));
 };
 
@@ -136,9 +136,9 @@ export const getOneVoucherService = async (
   if (!voucher) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như voucher không tồn tại.' });
   return {
     ...voucher,
-    maxDiscount: moneyToNumber(voucher.maxDiscount),
-    minOrderPrice: moneyToNumber(voucher.minOrderPrice),
-    discountValue: moneyToNumber(voucher.discountValue)
+    maxDiscount: toNumber(voucher.maxDiscount),
+    minOrderPrice: toNumber(voucher.minOrderPrice),
+    discountValue: toNumber(voucher.discountValue)
   };
 };
 export const getVoucherForUserService = async (
@@ -193,9 +193,9 @@ export const getVoucherForUserService = async (
   });
   return vouchers.map(v => ({
     ...v,
-    maxDiscount: moneyToNumber(v.maxDiscount),
-    minOrderPrice: moneyToNumber(v.minOrderPrice),
-    discountValue: moneyToNumber(v.discountValue)
+    maxDiscount: toNumber(v.maxDiscount),
+    minOrderPrice: toNumber(v.minOrderPrice),
+    discountValue: toNumber(v.discountValue)
   }));
 };
 export const getVoucherForUserByUniqueService = async (
@@ -240,9 +240,9 @@ export const getVoucherForUserByUniqueService = async (
 
   return {
     ...validValue,
-    maxDiscount: moneyToNumber(validValue.maxDiscount),
-    minOrderPrice: moneyToNumber(validValue.minOrderPrice),
-    discountValue: moneyToNumber(validValue.discountValue)
+    maxDiscount: toNumber(validValue.maxDiscount),
+    minOrderPrice: toNumber(validValue.minOrderPrice),
+    discountValue: toNumber(validValue.discountValue)
   };
 };
 export const upsertVoucherService = async (
@@ -264,16 +264,16 @@ export const upsertVoucherService = async (
           before: existed
             ? {
                 ...existed,
-                maxDiscount: moneyToNumber(existed.maxDiscount),
-                minOrderPrice: moneyToNumber(existed.minOrderPrice),
-                discountValue: moneyToNumber(existed.discountValue)
+                maxDiscount: toNumber(existed.maxDiscount),
+                minOrderPrice: toNumber(existed.minOrderPrice),
+                discountValue: toNumber(existed.discountValue)
               }
             : {},
           after: {
             ...updateVoucher,
-            maxDiscount: moneyToNumber(updateVoucher.maxDiscount),
-            minOrderPrice: moneyToNumber(updateVoucher.minOrderPrice),
-            discountValue: moneyToNumber(updateVoucher.discountValue)
+            maxDiscount: toNumber(updateVoucher.maxDiscount),
+            minOrderPrice: toNumber(updateVoucher.minOrderPrice),
+            discountValue: toNumber(updateVoucher.discountValue)
           }
         }
       };
@@ -309,16 +309,16 @@ export const updateVoucherService = async (
           before: existed
             ? {
                 ...existed,
-                maxDiscount: moneyToNumber(existed.maxDiscount),
-                minOrderPrice: moneyToNumber(existed.minOrderPrice),
-                discountValue: moneyToNumber(existed.discountValue)
+                maxDiscount: toNumber(existed.maxDiscount),
+                minOrderPrice: toNumber(existed.minOrderPrice),
+                discountValue: toNumber(existed.discountValue)
               }
             : {},
           after: {
             ...updateVoucher,
-            maxDiscount: moneyToNumber(updateVoucher.maxDiscount),
-            minOrderPrice: moneyToNumber(updateVoucher.minOrderPrice),
-            discountValue: moneyToNumber(updateVoucher.discountValue)
+            maxDiscount: toNumber(updateVoucher.maxDiscount),
+            minOrderPrice: toNumber(updateVoucher.minOrderPrice),
+            discountValue: toNumber(updateVoucher.discountValue)
           }
         }
       };
@@ -345,9 +345,9 @@ export const createVoucherService = async (db: PrismaClient, input: VoucherInput
       before: {},
       after: {
         ...result,
-        maxDiscount: moneyToNumber(result.maxDiscount),
-        minOrderPrice: moneyToNumber(result.minOrderPrice),
-        discountValue: moneyToNumber(result.discountValue)
+        maxDiscount: toNumber(result.maxDiscount),
+        minOrderPrice: toNumber(result.minOrderPrice),
+        discountValue: toNumber(result.discountValue)
       }
     }
   };

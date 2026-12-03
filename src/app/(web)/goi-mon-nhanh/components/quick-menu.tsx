@@ -10,9 +10,8 @@ import { QuickMenuItem } from '~/app/(web)/goi-mon-nhanh/components/quick-menu-i
 import { QuickMenuItemSkeleton } from '~/app/(web)/goi-mon-nhanh/components/quick-menu-item-skeleton';
 import Empty from '~/components/common/empty';
 import { SearchInput } from '~/components/search/search-input';
-import { CategorySafe } from '~/shared';
+import { CategorySafe, ProductSafe } from '~/shared';
 import { breakpoints } from '~/shared/constants/common.constants';
-import { FindInfiniteProduct } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
 const LIMIT_VISIBLE_CATEGORY = 2;
@@ -23,7 +22,7 @@ export const QuickMenu = ({
 }: {
   categories: CategorySafe[];
   LIMIT_DATA: number;
-  initData: FindInfiniteProduct;
+  initData: { items: ProductSafe[]; nextCursor?: string | number };
 }) => {
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.xs}px)`);
   const utils = api.useUtils();
@@ -48,13 +47,11 @@ export const QuickMenu = ({
   );
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, error } =
-    api.Product.findInfiniteProduct.useInfiniteQuery(
+    api.Product.listInfiniteProduct.useInfiniteQuery(
       {
         limit: LIMIT_DATA,
-        filters: {
-          'danh-muc': currentCategory ?? null,
-          search: searchQuery ?? ''
-        }
+        'danh-muc': currentCategory ?? undefined,
+        search: searchQuery ?? undefined
       },
       {
         initialData: !searchQuery
@@ -82,12 +79,10 @@ export const QuickMenu = ({
 
   const handlePrefetch = useCallback(
     (danhMuc: string) => {
-      void utils.Product.findInfiniteProduct.prefetchInfinite({
+      void utils.Product.listInfiniteProduct.prefetchInfinite({
         limit: LIMIT_DATA,
-        filters: {
-          'danh-muc': danhMuc,
-          search: searchQuery ?? ''
-        }
+        'danh-muc': danhMuc ?? undefined,
+        search: searchQuery ?? undefined
       });
     },
     [LIMIT_DATA, utils]
@@ -95,7 +90,7 @@ export const QuickMenu = ({
 
   const products = useMemo(() => {
     return data?.pages.flatMap(p => p.items) || [];
-  }, [data]);
+  }, [data]) as ProductSafe[];
 
   const currentCategoryName = useMemo(() => {
     if (!currentCategory) return null;

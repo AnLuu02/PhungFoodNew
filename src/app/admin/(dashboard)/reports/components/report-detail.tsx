@@ -12,7 +12,7 @@ import {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import TimelineRecentActivity from '~/components/domain/timeline-recent-activity';
-import { toNumber } from '~/lib/utils/format';
+import { toNullableNumber } from '~/lib/utils/number';
 
 const navReportDetails = [
   {
@@ -59,8 +59,8 @@ const navReportDetails = [
 
 export default function ReportDetailPageClient() {
   const searchParams = useSearchParams();
-  const startTimeToNum = toNumber(searchParams?.get('startTime') ?? undefined);
-  const endTimeToNum = toNumber(searchParams?.get('endTime') ?? undefined);
+  const startTimeToNum = toNullableNumber(searchParams?.get('startTime')) ?? undefined;
+  const endTimeToNum = toNullableNumber(searchParams?.get('endTime')) ?? undefined;
   return (
     <Stack>
       <Card withBorder shadow='sm' className='dark:bg-transparent'>

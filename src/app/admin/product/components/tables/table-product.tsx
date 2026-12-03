@@ -12,9 +12,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { SearchInput } from '~/components/search/search-input';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
+import { toNumber } from '~/lib/utils/number';
 import { randomColorHex } from '~/lib/utils/random-color-hex';
-import { UserRole } from '~/shared/constants/user.constants';
-import { FindProduct } from '~/shared/types/trpc/product.types';
+import { ProductDetail } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
 export default function TableProduct() {
@@ -25,18 +25,18 @@ export default function TableProduct() {
   const s = searchParams.get('s') || '';
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
-  const filter = searchParams?.get('filter');
+  const status = (searchParams?.get('status') ?? undefined) as 'active' | 'inactive' | undefined;
 
   const { data: categoryData, isLoading } = api.Category.listSafe.useQuery({ isAll: true });
-  const { data: dataClient, isLoading: isLoadingProduct } = api.Product.find.useQuery({
+  const { data: dataClient, isLoading: isLoadingProduct } = api.Product.list.useQuery({
     page: +page,
     limit: +limit,
-    s,
-    userRole: UserRole.ADMIN,
-    filter: filter ? filter + '@#@$@@' : undefined
+    search: s,
+    view: 'detail',
+    status
   });
   const { data: summary } = api.Product.admin.getSummary.useQuery();
-  const currentItems = dataClient?.products || [];
+  const currentItems = (dataClient?.items || []) as ProductDetail[];
   const categories = categoryData?.items ?? [];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
@@ -72,7 +72,7 @@ export default function TableProduct() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination.hasNext) {
-      void utils.Product.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Product.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
     }
   }, [page]);
 
@@ -110,7 +110,7 @@ export default function TableProduct() {
               onChange={value => {
                 if (value === 'all') params.delete('filter');
                 else {
-                  params.set('filter', value as string);
+                  params.set('status', value as string);
                   params.delete('page');
                 }
                 const url = `${location.pathname}?${params.toString()}`;
@@ -148,7 +148,7 @@ export default function TableProduct() {
         {isLoadingProduct ? (
           [0, 0, 0, 0, 0, 0].map((_, index) => <CardSkeleton key={index} />)
         ) : currentItems.length > 0 ? (
-          currentItems.map((item: FindProduct['products'][number]) => (
+          currentItems.map(item => (
             <Paper
               key={item.id}
               withBorder
@@ -171,7 +171,7 @@ export default function TableProduct() {
                     </Highlight>
 
                     <Text size='sm' fw={700} c='primary'>
-                      {formatPriceLocaleVi(item.price)}
+                      {formatPriceLocaleVi(toNumber(item.price, 0))}
                     </Text>
 
                     <Text size='xs' c='dimmed'>
@@ -238,7 +238,7 @@ export default function TableProduct() {
 
                   <Group gap={6}>
                     {item?.materials?.length > 0 ? (
-                      item?.materials?.map((i: FindProduct['products'][number]['materials'][number], index: number) => (
+                      item?.materials?.map((i, index: number) => (
                         <Tooltip label={i?.name} key={index}>
                           <Badge bg={randomColorHex(index + 20)}>{i?.name}</Badge>
                         </Tooltip>

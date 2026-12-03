@@ -1,8 +1,6 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';
 
-export type FindProduct = RouterOutputs['Product']['find'];
-export type getProductsOnly = RouterOutputs['Product']['getProductsOnly'];
-export type FindInfiniteProduct = RouterOutputs['Product']['findInfiniteProduct'];
-
-//
-export type ProductBase = RouterOutputs['Product']['getBase'];
+export type ProductOption = Prisma.ProductGetPayload<{ select: typeof PRODUCT_OPTION_SELECT }>;
+export type ProductSafe = Prisma.ProductGetPayload<{ select: typeof PRODUCT_SAFE_SELECT }>;
+export type ProductDetail = Prisma.ProductGetPayload<{ select: typeof PRODUCT_DETAIL_SELECT }>;

@@ -2,6 +2,7 @@ import { Box, Grid, GridCol } from '@mantine/core';
 import { Metadata } from 'next';
 import { QuickMenu } from '~/app/(web)/goi-mon-nhanh/components/quick-menu';
 import { RecapCart } from '~/components/domain/recap-cart';
+import { ProductSafe } from '~/shared';
 import { api } from '~/trpc/server';
 
 export const revalidate = 60 * 60;
@@ -15,26 +16,24 @@ export const metadata: Metadata = {
 async function FastMenuPage() {
   const LIMIT_DATA = 10;
 
-  const filters = {
-    'danh-muc': null,
-    search: ''
-  };
-
   const [categoriesData, initFindInfiniteProduct] = await Promise.all([
     api.Category.listDetail({ isAll: true }),
-    api.Product.findInfiniteProduct({
+    api.Product.listInfiniteProduct({
       limit: LIMIT_DATA,
-      filters
+      view: 'safe'
     })
   ]);
 
   const categories = categoriesData.items || [];
 
+  const items = (initFindInfiniteProduct?.items ?? []) as ProductSafe[];
+  const nextCursor = initFindInfiniteProduct?.nextCursor;
+
   return (
     <Box className='mx-auto w-full max-w-[1500px]'>
       <Grid gutter='lg' align='flex-start'>
         <GridCol order={{ base: 2, lg: 1 }} span={{ base: 12, lg: 8 }} h={'fit'}>
-          <QuickMenu categories={categories} LIMIT_DATA={LIMIT_DATA} initData={initFindInfiniteProduct} />
+          <QuickMenu categories={categories} LIMIT_DATA={LIMIT_DATA} initData={{ items, nextCursor }} />
         </GridCol>
 
         <GridCol order={{ base: 1, lg: 2 }} span={{ base: 12, lg: 4 }} h={'fit'} className='lg:sticky lg:top-[4.3rem]'>

@@ -2,18 +2,22 @@
 
 import { Box, Divider, Grid, GridCol } from '@mantine/core';
 import { notFound } from 'next/navigation';
+import RatingStatistics from '~/app/(web)/san-pham/[slug]/components/client/rating-statistics';
 import Comments from '~/components/comments/comments';
 import ProductCardCarouselVertical from '~/components/web/cards/card-product-carousel-vertical';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
+import { ProductSafe } from '~/shared';
 import { TOP_POSITION_STICKY } from '~/shared/constants/common.constants';
 import { api } from '~/trpc/react';
-import RatingStatistics from '~/app/(web)/san-pham/[slug]/components/client/rating-statistics';
 
 export default function ProductPage({ params }: { params: { slug: string } }) {
   const productTag = params.slug;
-  const { data: product, isLoading } = api.Product.getBase.useQuery({
-    key: productTag
+  const { data, isLoading } = api.Product.getByIdOrTag.useQuery({
+    key: productTag,
+    view: 'safe'
   });
+
+  const product = data as ProductSafe;
 
   if (isLoading)
     return (

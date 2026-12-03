@@ -2,15 +2,14 @@ import { ManageTagVi } from '~/lib/utils/create-tag-vi';
 
 import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
-import { moneyToNumber } from '~/lib/utils/format';
-import { buildSortFilter } from '~/lib/helpers/prisma';
-import { PRODUCT_KEY } from '~/shared/constants/redis-keys';
+import { Session } from 'next-auth';
+import { toNumber } from '~/lib/utils/number';
+import { ListPaginationResult, ProductDetail, ProductOption, ProductSafe, ViewPreset1 } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
-import { FilterProductOptions } from '~/shared/schema/product.filter.schema';
 import { ProductFromDb } from '~/shared/schema/product.schema';
-import { TUserRole } from '~/shared/types/trpc/user.types';
+import { DirectProductSortField, ProductSearchParam } from './product.schema';
+import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';
 
 const BASE_SELECT = {
   id: true,
@@ -44,41 +43,13 @@ const BASE_SELECT = {
   }
 };
 
-const buildFilter = (input: FilterProductOptions) => {
-  const {
-    s,
-    filter,
-    rating,
-    'nguyen-lieu': nguyenLieu,
-    minPrice,
-    maxPrice,
-    loai,
-    'danh-muc': danhMuc,
-    'loai-san-pham': loaiSanPham,
-    userRole
-  } = input;
-  const search = s?.trim();
-  return [
-    userRole && userRole != UserRole.CUSTOMER
-      ? undefined
-      : {
-          isActive: true
-        },
-    loaiSanPham || danhMuc
-      ? {
-          subCategory: {
-            tag: {
-              equals: loaiSanPham
-            },
-            category: {
-              tag: {
-                equals: danhMuc
-              }
-            }
-          }
-        }
-      : undefined,
-    search
+const buildWhereProduct = (input: ProductSearchParam, isManager?: boolean): Prisma.ProductWhereInput => {
+  const { loai, rating, 'nguyen-lieu': nguyenLieu, price, status, search, excludes } = input;
+
+  const where: Prisma.ProductWhereInput = {
+    ...(isManager ? { isActive: ['active', 'inactive'].includes(status) } : { isActive: true }),
+    ...(excludes && excludes.length > 0 ? { id: { notIn: excludes } } : {}),
+    ...(search
       ? {
           OR: [
             {
@@ -112,16 +83,29 @@ const buildFilter = (input: FilterProductOptions) => {
             {
               region: { contains: search, mode: 'insensitive' }
             }
-          ],
-          isActive: filter === 'ACTIVE@#@$@@' ? true : filter === 'INACTIVE@#@$@@' ? false : undefined
+          ]
         }
-      : undefined,
-    loai == 'san-pham-giam-gia' ? { discount: { gt: 0 } } : undefined,
-    loai == 'san-pham-ban-chay' ? { soldQuantity: { gt: 20 } } : undefined,
-    loai == 'san-pham-moi' ? { updatedAt: { gte: new Date(new Date().setDate(new Date().getDate() - 7)) } } : undefined,
-    loai == 'san-pham-hot' ? { rating: { gte: 4 } } : undefined,
-    rating ? { rating: { gte: rating } } : undefined,
-    nguyenLieu && nguyenLieu?.length > 0
+      : {}),
+    ...(input?.['loai-san-pham'] || input?.['danh-muc']
+      ? {
+          subCategory: {
+            tag: {
+              equals: input?.['loai-san-pham']
+            },
+            category: {
+              tag: {
+                equals: input?.['danh-muc']
+              }
+            }
+          }
+        }
+      : {}),
+    ...(loai == 'san-pham-giam-gia' ? { discount: { gt: 0 } } : {}),
+    ...(loai == 'san-pham-ban-chay' ? { soldQuantity: { gt: 20 } } : {}),
+    ...(loai == 'san-pham-moi' ? { updatedAt: { gte: new Date(new Date().setDate(new Date().getDate() - 7)) } } : {}),
+    ...(loai == 'san-pham-hot' ? { rating: { gte: 4 } } : {}),
+    ...(rating ? { rating: { gte: rating } } : {}),
+    ...(nguyenLieu && nguyenLieu?.length > 0
       ? {
           materials: {
             some: {
@@ -140,49 +124,52 @@ const buildFilter = (input: FilterProductOptions) => {
             }
           }
         }
-      : undefined,
-    minPrice || maxPrice
+      : {}),
+    ...(price?.min || price?.max
       ? {
           price: {
-            gte: minPrice ?? 0,
-            lte: maxPrice
+            gte: price?.min ?? 0,
+            lte: price?.max
           }
         }
-      : undefined
-  ].filter(Boolean);
+      : undefined)
+  };
+
+  return where;
 };
 
-export const findProductService = async (db: PrismaClient, input: FilterProductOptions) => {
-  const { page, limit, sort } = input;
+const buildSortProduct = (
+  sortObjs?: { by: DirectProductSortField; order: 'asc' | 'desc' }[]
+): Prisma.ProductOrderByWithRelationInput[] | undefined => {
+  if (!sortObjs) return undefined;
+  return sortObjs.map(s => ({ [s.by]: s.order })) satisfies Prisma.ProductOrderByWithRelationInput[];
+};
 
-  const filterParams = buildFilter(input);
-  const where: Prisma.ProductWhereInput = {
-    AND: filterParams.length > 0 ? filterParams : undefined
-  } as any;
+export const listProductService = async (
+  db: PrismaClient,
+  input: ProductSearchParam,
+  session?: Session | null
+): Promise<ListPaginationResult<ProductDetail | ProductSafe | ProductOption>> => {
+  const { page, limit, sort, isAll, view } = input;
+
+  const isManager =
+    [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.id) ||
+    session?.user?.permissions?.includes('view:product:all');
+
+  const where = buildWhereProduct(input, isManager);
+  const orderBy = buildSortProduct(sort);
+
   const [totalProducts, totalProductsQuery, products] = await db.$transaction([
-    db.product.count(),
+    db.product.count({ ...(isManager ? {} : { where: { isActive: true } }) }),
     db.product.count({
       where
     }),
     db.product.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      select: {
-        ...BASE_SELECT,
-        materials: {
-          select: {
-            id: true,
-            name: true
-          }
-        },
-        isActive: true,
-        createdAt: true
-      },
-      orderBy:
-        sort && sort?.length > 0
-          ? buildSortFilter(sort, ['rating', 'updatedAt', 'soldQuantity', 'price', 'name'])
-          : { createdAt: 'desc' }
+      select:
+        view === 'detail' ? PRODUCT_DETAIL_SELECT : view === 'option' ? PRODUCT_OPTION_SELECT : PRODUCT_SAFE_SELECT,
+      orderBy
     })
   ]);
   const totalPages = Math.ceil(
@@ -194,11 +181,11 @@ export const findProductService = async (db: PrismaClient, input: FilterProductO
   );
 
   return {
-    products: products.map(p => ({ ...p, discount: moneyToNumber(p.discount), price: moneyToNumber(p.price) })),
+    items: products,
     pagination: {
-      currentPage: page,
+      total: totalProducts,
+      totalFilter: totalProductsQuery,
       totalPages,
-      totalProducts: totalProductsQuery,
       hasNext: Boolean(totalPages > page)
     }
   };
@@ -222,42 +209,10 @@ export const getGroupedByCategoriesService = async (
       });
       return {
         categoryId: id,
-        products: products.map(p => ({ ...p, discount: moneyToNumber(p.discount), price: moneyToNumber(p.price) }))
+        products: products.map(p => ({ ...p, discount: toNumber(p.discount), price: toNumber(p.price) }))
       };
     })
   );
-};
-
-export const findProductMinimalService = async (db: PrismaClient, input: FilterProductOptions) => {
-  const { page, limit, sort } = input;
-
-  const filterParams = buildFilter(input);
-  const where: Prisma.ProductWhereInput = {
-    AND: filterParams.length > 0 ? filterParams : undefined
-  } as any;
-
-  const products = await db.product.findMany({
-    skip: (page - 1) * limit,
-    take: limit,
-    where,
-    select: BASE_SELECT,
-    orderBy:
-      sort && sort?.length > 0
-        ? buildSortFilter(sort, ['rating', 'updatedAt', 'soldQuantity', 'price', 'name'])
-        : { createdAt: 'desc' }
-  });
-
-  const totalPages = Math.ceil(products.length / limit);
-
-  return {
-    products: products.map(p => ({ ...p, discount: moneyToNumber(p.discount), price: moneyToNumber(p.price) })),
-    pagination: {
-      currentPage: page,
-      totalPages,
-      totalProducts: products.length,
-      hasNext: Boolean(totalPages > page)
-    }
-  };
 };
 
 export const softDeleteProductService = async (db: PrismaClient, input: { id: string }) => {
@@ -272,8 +227,8 @@ export const softDeleteProductService = async (db: PrismaClient, input: { id: st
       before: productDeleted
         ? {
             ...productDeleted,
-            discount: moneyToNumber(productDeleted.discount),
-            price: moneyToNumber(productDeleted.price)
+            discount: toNumber(productDeleted.discount),
+            price: toNumber(productDeleted.price)
           }
         : {},
       after: {}
@@ -285,13 +240,16 @@ export const getFilterProductService = async (
   input: {
     s?: string;
     keys: string[];
-    userRole?: TUserRole;
     excludes?: string[];
-    include?: Prisma.ProductInclude;
-  }
-) => {
-  const { s, excludes, userRole } = input;
-  const keys = input?.keys;
+    view: ViewPreset1;
+  },
+  session?: Session | null
+): Promise<ProductSafe[] | ProductOption[] | ProductDetail[]> => {
+  const { s, excludes, view, keys } = input;
+  const isManager =
+    [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.id) ||
+    session?.user?.permissions?.includes('view:product:all');
+
   const search = s?.trim();
   const products = await db.product.findMany({
     where: {
@@ -335,7 +293,7 @@ export const getFilterProductService = async (
           }
         }
       ],
-      ...(userRole && userRole != UserRole.CUSTOMER
+      ...(isManager
         ? {}
         : {
             isActive: true
@@ -388,106 +346,32 @@ export const getFilterProductService = async (
           }
         : {})
     },
-    select: BASE_SELECT
+    select: view === 'option' ? PRODUCT_OPTION_SELECT : view === 'detail' ? PRODUCT_DETAIL_SELECT : PRODUCT_SAFE_SELECT
   });
 
-  return products.map(p => ({ ...p, discount: moneyToNumber(p.discount), price: moneyToNumber(p.price) }));
+  return products;
 };
-export const getOneProductService = async (
+
+export const getProductByIdOrTagService = async (
   db: PrismaClient,
   input: {
     key: string;
-    userRole?: TUserRole;
-  }
-) => {
-  const { key, userRole } = input;
+    view: ViewPreset1;
+  },
+  session?: Session | null
+): Promise<ProductDetail | ProductOption | ProductSafe> => {
+  const { key, view } = input;
 
   const product = await db.product.findFirst({
     where: {
-      ...(userRole && userRole != UserRole.CUSTOMER
-        ? {}
-        : {
-            isActive: true
-          }),
-
       OR: [{ id: key }, { tag: key }]
     },
-    include: {
-      imageForEntities: {
-        select: { type: true, image: { select: { url: true } } }
-      },
-      materials: true,
-      subCategory: {
-        select: {
-          name: true,
-          tag: true,
-          image: {
-            select: { type: true, url: true }
-          },
-          categoryId: true
-        }
-      }
-    }
+    select: view === 'detail' ? PRODUCT_DETAIL_SELECT : view === 'option' ? PRODUCT_OPTION_SELECT : PRODUCT_SAFE_SELECT
   });
+
   if (!product) throw new TRPCError({ code: 'NOT_FOUND', message: 'Opps! Có vẻ như sản phẩm không tồn tại.' });
 
-  return {
-    ...product,
-    price: moneyToNumber(product.price),
-    discount: moneyToNumber(product.discount)
-  };
-};
-
-export const getBaseProductService = async (
-  db: PrismaClient,
-  input: {
-    key: string;
-    userRole?: TUserRole;
-  }
-) => {
-  const { key, userRole } = input;
-
-  const product = await db.product.findFirst({
-    where: {
-      ...(userRole && userRole != UserRole.CUSTOMER
-        ? {}
-        : {
-            isActive: true
-          }),
-
-      OR: [{ id: key }, { tag: key }]
-    },
-    select: BASE_SELECT
-  });
-  if (!product) throw new TRPCError({ code: 'NOT_FOUND', message: 'Opps! Có vẻ như sản phẩm không tồn tại.' });
-
-  const redisKey = PRODUCT_KEY.detail(product.tag);
-  return await withRedisCache(
-    redisKey,
-    async () => {
-      return {
-        ...product,
-        price: moneyToNumber(product.price),
-        discount: moneyToNumber(product.discount)
-      };
-    },
-    60 * 60 * 2
-  );
-};
-
-export const getProductsOnlyService = async (
-  db: PrismaClient,
-  input: {
-    userRole?: TUserRole;
-  }
-) => {
-  const { userRole } = input;
-  const products = await db.product.findMany({
-    where: {
-      ...(userRole && userRole != UserRole.CUSTOMER ? {} : { isActive: true })
-    }
-  });
-  return products.map(p => ({ ...p, discount: moneyToNumber(p.discount), price: moneyToNumber(p.price) }));
+  return product;
 };
 
 export const upsertProductService = async (db: PrismaClient, input1: ProductFromDb) => {
@@ -622,14 +506,14 @@ export const upsertProductService = async (db: PrismaClient, input1: ProductFrom
       before: existed
         ? {
             ...existed,
-            price: moneyToNumber(existed.price),
-            discount: moneyToNumber(existed.discount)
+            price: toNumber(existed.price),
+            discount: toNumber(existed.discount)
           }
         : {},
       after: {
         ...upserted,
-        discount: moneyToNumber(upserted.discount),
-        price: moneyToNumber(upserted.price)
+        discount: toNumber(upserted.discount),
+        price: toNumber(upserted.price)
       }
     }
   };
@@ -767,75 +651,39 @@ export const createProductService = async (db: PrismaClient, input1: ProductFrom
       before: existed
         ? {
             ...existed,
-            price: moneyToNumber(existed.price),
-            discount: moneyToNumber(existed.discount)
+            price: toNumber(existed.price),
+            discount: toNumber(existed.discount)
           }
         : {},
       after: {
         ...upserted,
-        discount: moneyToNumber(upserted.discount),
-        price: moneyToNumber(upserted.price)
+        discount: toNumber(upserted.discount),
+        price: toNumber(upserted.price)
       }
     }
   };
 };
 
-export const findInfiniteProductService = async (
+export const listInfiniteProductService = async (
   db: PrismaClient,
-  input: {
-    limit?: number | null;
-    cursor?: string | null;
-    filters?: {
-      search?: string;
-      'danh-muc'?: string | null;
-    };
-  }
-) => {
-  const danhMuc = input.filters?.['danh-muc'];
-  const search = input.filters?.search?.trim() ?? '';
-  const limit = input.limit ?? 50;
+  input: ProductSearchParam & { cursor?: string },
+  session?: Session | null
+): Promise<{ items: ProductSafe[] | ProductDetail[] | ProductOption[]; nextCursor: string | number | undefined }> => {
+  const { limit, sort, view } = input;
+
+  const isManager =
+    [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.id) ||
+    session?.user?.permissions?.includes('view:product:all');
+
+  const where = buildWhereProduct(input, isManager);
+  const orderBy = buildSortProduct(sort);
   const { cursor } = input;
   const items = await db.product.findMany({
     take: limit + 1,
-    where: {
-      ...(danhMuc
-        ? {
-            subCategory: {
-              OR: [
-                {
-                  tag: danhMuc
-                },
-                {
-                  category: {
-                    tag: danhMuc
-                  }
-                }
-              ]
-            }
-          }
-        : {}),
-      ...(search
-        ? {
-            OR: [
-              {
-                name: {
-                  contains: search,
-                  mode: 'insensitive'
-                },
-                description: {
-                  contains: search,
-                  mode: 'insensitive'
-                }
-              }
-            ]
-          }
-        : {})
-    },
+    where,
     cursor: cursor ? { id: cursor } : undefined,
-    select: BASE_SELECT,
-    orderBy: {
-      createdAt: 'asc'
-    }
+    select: view === 'detail' ? PRODUCT_DETAIL_SELECT : view === 'option' ? PRODUCT_OPTION_SELECT : PRODUCT_SAFE_SELECT,
+    orderBy
   });
   let nextCursor: typeof cursor | undefined = undefined;
   if (items.length > limit) {
@@ -844,7 +692,7 @@ export const findInfiniteProductService = async (
   }
 
   return {
-    items: items.map(p => ({ ...p, price: moneyToNumber(p.price), discount: moneyToNumber(p.discount) })),
+    items,
     nextCursor
   };
 };

@@ -1,15 +1,17 @@
 import dayjs from '~/lib/config/dayjs';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { db } from '~/server/db';
 import { listCategoryService } from '~/server/modules/category/category.service';
 import { listContactService } from '~/server/modules/contact/contact.service';
 import { findMaterialService } from '~/server/modules/material/material.service';
 import { findOrderService } from '~/server/modules/order/order.service';
-import { findProductService } from '~/server/modules/product/product.service';
+import { listProductService } from '~/server/modules/product/product.service';
 import { findReviewService } from '~/server/modules/review/review.service';
 import { listSafeSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
 import { findVoucherService } from '~/server/modules/voucher/voucher.service';
+import { ProductDetail } from '~/shared';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
   const data = await findUserService(db, {
@@ -49,20 +51,25 @@ export async function getOrderData({ limit, page, s }: { limit: number; page: nu
   }));
 }
 export async function getProductData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findProductService(db, {
+  const data = await listProductService(db, {
     limit,
     page,
-    s,
+    search: s,
     sort: [],
+    view: 'detail',
+    status: 'active',
     'nguyen-lieu': []
   });
-  return data.products.map(item => ({
+
+  const products = (data?.items ?? []) as ProductDetail[];
+
+  return products.map(item => ({
     ID: item.id,
     'Tên sản phẩm': item.name,
     'Mô tả': item.description,
-    'Giá sản phẩm': formatPriceLocaleVi(item.price),
+    'Giá sản phẩm': formatPriceLocaleVi(toNumber(item.price, 0)),
     'Đánh giá': item.rating + ' sao',
-    'Giảm giá': formatPriceLocaleVi(item.discount),
+    'Giảm giá': formatPriceLocaleVi(toNumber(item.discount, 0)),
     'Số lương khả dụng': item.availableQuantity,
     'Đã bán': item.soldQuantity,
     'Nguyên liệu': item.materials.map((m, index) => (index === item.materials.length - 1 ? m.name : m.name + ', ')),

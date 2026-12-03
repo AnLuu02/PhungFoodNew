@@ -1,12 +1,12 @@
 import { AddressType, OrderStatus, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import dayjs from '~/lib/config/dayjs';
-import { moneyToNumber } from '~/lib/utils/format';
 import { generateInvoiceNumber } from '~/lib/helpers/order/generate-invoice-number';
 import { buildSortFilter, updatepointUser, updateRevenue, updateSales } from '~/lib/helpers/prisma';
-import { OrderInput } from '~/shared/schema/order.schema';
+import { toNumber } from '~/lib/utils/number';
 import { upsertInvoiceService } from '~/server/modules/invoice/invoice.service';
 import { reserveVoucherService } from '~/server/modules/voucher-usage/voucher-usage.service';
+import { OrderInput } from '~/shared/schema/order.schema';
 
 export const findOrderService = async (
   db: PrismaClient,
@@ -135,23 +135,23 @@ export const findOrderService = async (
   return {
     orders: orders.map(item => ({
       ...item,
-      discountAmount: moneyToNumber(item?.discountAmount),
-      finalAmount: moneyToNumber(item?.finalAmount),
-      originalAmount: moneyToNumber(item?.originalAmount),
-      taxAmount: moneyToNumber(item?.taxAmount),
-      shippingAmount: moneyToNumber(item?.shippingAmount),
+      discountAmount: toNumber(item?.discountAmount),
+      finalAmount: toNumber(item?.finalAmount),
+      originalAmount: toNumber(item?.originalAmount),
+      taxAmount: toNumber(item?.taxAmount),
+      shippingAmount: toNumber(item?.shippingAmount),
       orderItems: item.orderItems.map(orItem => ({
         ...orItem,
-        unitPrice: moneyToNumber(orItem.unitPrice),
-        discount: moneyToNumber(orItem.discount),
-        totalPrice: moneyToNumber(orItem.totalPrice),
+        unitPrice: toNumber(orItem.unitPrice),
+        discount: toNumber(orItem.discount),
+        totalPrice: toNumber(orItem.totalPrice),
         product: {
           ...orItem.product,
-          price: moneyToNumber(orItem.product.price),
-          discount: moneyToNumber(orItem.product.discount)
+          price: toNumber(orItem.product.price),
+          discount: toNumber(orItem.product.discount)
         }
       })),
-      voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: moneyToNumber(vs.discount) }))
+      voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) }))
     })),
     pagination: {
       hasNext: Boolean(totalPages > page),
@@ -277,30 +277,30 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
     return {
       oldData: oldData && {
         ...oldData,
-        discountAmount: moneyToNumber(oldData?.discountAmount),
-        finalAmount: moneyToNumber(oldData?.finalAmount),
-        originalAmount: moneyToNumber(oldData?.originalAmount),
-        taxAmount: moneyToNumber(oldData?.taxAmount),
-        shippingAmount: moneyToNumber(oldData?.shippingAmount),
+        discountAmount: toNumber(oldData?.discountAmount),
+        finalAmount: toNumber(oldData?.finalAmount),
+        originalAmount: toNumber(oldData?.originalAmount),
+        taxAmount: toNumber(oldData?.taxAmount),
+        shippingAmount: toNumber(oldData?.shippingAmount),
         orderItems: oldData?.orderItems.map(orItem => ({
           ...orItem,
-          unitPrice: moneyToNumber(orItem.unitPrice),
-          discount: moneyToNumber(orItem.discount),
-          totalPrice: moneyToNumber(orItem.totalPrice)
+          unitPrice: toNumber(orItem.unitPrice),
+          discount: toNumber(orItem.discount),
+          totalPrice: toNumber(orItem.totalPrice)
         }))
       },
       newData: {
         ...newData,
-        discountAmount: moneyToNumber(newData?.discountAmount),
-        finalAmount: moneyToNumber(newData?.finalAmount),
-        originalAmount: moneyToNumber(newData?.originalAmount),
-        taxAmount: moneyToNumber(newData?.taxAmount),
-        shippingAmount: moneyToNumber(newData?.shippingAmount),
+        discountAmount: toNumber(newData?.discountAmount),
+        finalAmount: toNumber(newData?.finalAmount),
+        originalAmount: toNumber(newData?.originalAmount),
+        taxAmount: toNumber(newData?.taxAmount),
+        shippingAmount: toNumber(newData?.shippingAmount),
         orderItems: newData?.orderItems.map(orItem => ({
           ...orItem,
-          unitPrice: moneyToNumber(orItem.unitPrice),
-          discount: moneyToNumber(orItem.discount),
-          totalPrice: moneyToNumber(orItem.totalPrice)
+          unitPrice: toNumber(orItem.unitPrice),
+          discount: toNumber(orItem.discount),
+          totalPrice: toNumber(orItem.totalPrice)
         }))
       }
     };
@@ -316,9 +316,9 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
   if (result?.newData && result.newData.status === OrderStatus.COMPLETED) {
     updatepointUser(db, input.userId, Number(input.finalAmount) || 0);
     updateRevenue(db, result.newData.status, input.userId, {
-      originalAmount: moneyToNumber(result.newData?.originalAmount),
-      discountAmount: moneyToNumber(result.newData?.discountAmount),
-      finalAmount: moneyToNumber(result.newData?.finalAmount),
+      originalAmount: toNumber(result.newData?.originalAmount),
+      discountAmount: toNumber(result.newData?.discountAmount),
+      finalAmount: toNumber(result.newData?.finalAmount),
       createdAt: data?.createdAt
     });
     await Promise.all(
@@ -351,12 +351,12 @@ export const updateOrderService = async (
 
   if (order && order.status === OrderStatus.COMPLETED && order.userId) {
     updateRevenue(db, order.status, order.userId, {
-      originalAmount: moneyToNumber(order?.originalAmount),
-      discountAmount: moneyToNumber(order?.discountAmount),
-      finalAmount: moneyToNumber(order?.finalAmount),
+      originalAmount: toNumber(order?.originalAmount),
+      discountAmount: toNumber(order?.discountAmount),
+      finalAmount: toNumber(order?.finalAmount),
       createdAt: order?.createdAt
     });
-    updatepointUser(db, order.userId, moneyToNumber(order.finalAmount));
+    updatepointUser(db, order.userId, toNumber(order.finalAmount));
     await Promise.all(
       order?.orderItems?.map(orderItem => {
         return updateSales(db, order.status, orderItem.productId, orderItem?.quantity);
@@ -367,15 +367,15 @@ export const updateOrderService = async (
     ...order,
     orderItems: order.orderItems.map(orItem => ({
       ...orItem,
-      unitPrice: moneyToNumber(orItem.unitPrice),
-      discount: moneyToNumber(orItem.discount),
-      totalPrice: moneyToNumber(orItem.totalPrice)
+      unitPrice: toNumber(orItem.unitPrice),
+      discount: toNumber(orItem.discount),
+      totalPrice: toNumber(orItem.totalPrice)
     })),
-    discountAmount: moneyToNumber(order?.discountAmount),
-    finalAmount: moneyToNumber(order?.finalAmount),
-    originalAmount: moneyToNumber(order?.originalAmount),
-    taxAmount: moneyToNumber(order?.taxAmount),
-    shippingAmount: moneyToNumber(order?.shippingAmount)
+    discountAmount: toNumber(order?.discountAmount),
+    finalAmount: toNumber(order?.finalAmount),
+    originalAmount: toNumber(order?.originalAmount),
+    taxAmount: toNumber(order?.taxAmount),
+    shippingAmount: toNumber(order?.shippingAmount)
   };
 };
 export const deleteOrderService = async (db: PrismaClient, input: { id: string }) => {
@@ -417,10 +417,10 @@ export const deleteOrderService = async (db: PrismaClient, input: { id: string }
           buyerPhone: deleted?.user?.phone ?? null,
           buyerAddress: deleted?.user?.address?.fullAddress ?? 'Đang cập nhật',
           buyerTaxCode: '13254',
-          subTotal: moneyToNumber(deleted.finalAmount),
-          taxAmount: moneyToNumber(deleted?.taxAmount),
-          discountAmount: moneyToNumber(deleted?.discountAmount),
-          totalAmount: moneyToNumber(deleted.originalAmount),
+          subTotal: toNumber(deleted.finalAmount),
+          taxAmount: toNumber(deleted?.taxAmount),
+          discountAmount: toNumber(deleted?.discountAmount),
+          totalAmount: toNumber(deleted.originalAmount),
           currency: 'VND',
           paymentMethod: deleted.payment?.name ?? null,
           pdfUrl: '',
@@ -512,21 +512,21 @@ export const getFilterOrderService = async (
     ...item,
     orderItems: item.orderItems.map(orItem => ({
       ...orItem,
-      unitPrice: moneyToNumber(orItem.unitPrice),
-      discount: moneyToNumber(orItem.discount),
-      totalPrice: moneyToNumber(orItem.totalPrice),
+      unitPrice: toNumber(orItem.unitPrice),
+      discount: toNumber(orItem.discount),
+      totalPrice: toNumber(orItem.totalPrice),
       product: {
         ...orItem.product,
-        price: moneyToNumber(orItem.product.price),
-        discount: moneyToNumber(orItem.product.discount)
+        price: toNumber(orItem.product.price),
+        discount: toNumber(orItem.product.discount)
       }
     })),
-    voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: moneyToNumber(vs.discount) })),
-    discountAmount: moneyToNumber(item?.discountAmount),
-    finalAmount: moneyToNumber(item?.finalAmount),
-    originalAmount: moneyToNumber(item?.originalAmount),
-    taxAmount: moneyToNumber(item?.taxAmount),
-    shippingAmount: moneyToNumber(item?.shippingAmount)
+    voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) })),
+    discountAmount: toNumber(item?.discountAmount),
+    finalAmount: toNumber(item?.finalAmount),
+    originalAmount: toNumber(item?.originalAmount),
+    taxAmount: toNumber(item?.taxAmount),
+    shippingAmount: toNumber(item?.shippingAmount)
   }));
 };
 export const getOneOrderService = async (db: PrismaClient, input: { key: string; include?: Prisma.OrderInclude }) => {
@@ -570,21 +570,21 @@ export const getOneOrderService = async (db: PrismaClient, input: { key: string;
     ...order,
     orderItems: order.orderItems.map(orItem => ({
       ...orItem,
-      unitPrice: moneyToNumber(orItem.unitPrice),
-      discount: moneyToNumber(orItem.discount),
-      totalPrice: moneyToNumber(orItem.totalPrice),
+      unitPrice: toNumber(orItem.unitPrice),
+      discount: toNumber(orItem.discount),
+      totalPrice: toNumber(orItem.totalPrice),
       product: {
         ...orItem.product,
-        price: moneyToNumber(orItem.product.price),
-        discount: moneyToNumber(orItem.product.discount)
+        price: toNumber(orItem.product.price),
+        discount: toNumber(orItem.product.discount)
       }
     })),
-    voucherUsages: order.voucherUsages.map(vs => ({ ...vs, discount: moneyToNumber(vs.discount) })),
-    discountAmount: moneyToNumber(order?.discountAmount),
-    finalAmount: moneyToNumber(order?.finalAmount),
-    originalAmount: moneyToNumber(order?.originalAmount),
-    taxAmount: moneyToNumber(order?.taxAmount),
-    shippingAmount: moneyToNumber(order?.shippingAmount)
+    voucherUsages: order.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) })),
+    discountAmount: toNumber(order?.discountAmount),
+    finalAmount: toNumber(order?.finalAmount),
+    originalAmount: toNumber(order?.originalAmount),
+    taxAmount: toNumber(order?.taxAmount),
+    shippingAmount: toNumber(order?.shippingAmount)
   };
 };
 export const getAllOrderService = async (
@@ -622,20 +622,20 @@ export const getAllOrderService = async (
     ...item,
     orderItems: item.orderItems.map(orItem => ({
       ...orItem,
-      unitPrice: moneyToNumber(orItem.unitPrice),
-      discount: moneyToNumber(orItem.discount),
-      totalPrice: moneyToNumber(orItem.totalPrice),
+      unitPrice: toNumber(orItem.unitPrice),
+      discount: toNumber(orItem.discount),
+      totalPrice: toNumber(orItem.totalPrice),
       product: {
         ...orItem.product,
-        price: moneyToNumber(orItem.product.price),
-        discount: moneyToNumber(orItem.product.discount)
+        price: toNumber(orItem.product.price),
+        discount: toNumber(orItem.product.discount)
       }
     })),
-    voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: moneyToNumber(vs.discount) })),
-    discountAmount: moneyToNumber(item?.discountAmount),
-    finalAmount: moneyToNumber(item?.finalAmount),
-    originalAmount: moneyToNumber(item?.originalAmount),
-    taxAmount: moneyToNumber(item?.taxAmount),
-    shippingAmount: moneyToNumber(item?.shippingAmount)
+    voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) })),
+    discountAmount: toNumber(item?.discountAmount),
+    finalAmount: toNumber(item?.finalAmount),
+    originalAmount: toNumber(item?.originalAmount),
+    taxAmount: toNumber(item?.taxAmount),
+    shippingAmount: toNumber(item?.shippingAmount)
   }));
 };

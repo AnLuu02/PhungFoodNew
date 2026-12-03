@@ -6,15 +6,16 @@ import Link from 'next/link';
 import { useState } from 'react';
 import ButtonToggleLike from '~/components/buttons/toggle-like-button';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared/types/trpc/product.types';
 import { useCartStore } from '~/stores/cart.store';
 
-export const QuickMenuItem = ({ product, index }: { product: ProductBase; index: number }) => {
+export const QuickMenuItem = ({ product, index }: { product: ProductSafe; index: number }) => {
   const [quantity, setQuantity] = useState<number | string>(1);
   const addCart = useCartStore(s => s.addCart);
 
-  const price = Number(product?.price || 0);
-  const discount = Number(product?.discount || 0);
+  const price = toNumber(product?.price, 0);
+  const discount = toNumber(product?.discount, 0);
   const finalPrice = discount > 0 ? price - discount : price;
 
   const thumbnail = product?.thumbnailUrl || '/images/jpg/food-placeholder.jpg';
@@ -99,8 +100,8 @@ export const QuickMenuItem = ({ product, index }: { product: ProductBase; index:
                   product: {
                     id: product.id,
                     name: product.name,
-                    discount: product?.discount ?? 0,
-                    price: product?.price ?? 0,
+                    discount,
+                    price,
                     thumbnail
                   },
                   note: undefined,
@@ -124,8 +125,8 @@ export const QuickMenuItem = ({ product, index }: { product: ProductBase; index:
                 product: {
                   id: product.id,
                   name: product.name,
-                  discount: product?.discount ?? 0,
-                  price: product?.price ?? 0,
+                  discount,
+                  price,
                   thumbnail
                 },
                 note: undefined,

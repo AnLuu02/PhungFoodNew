@@ -6,14 +6,14 @@ import { ButtonAddToCart } from '~/components/buttons/add-to-cart-button';
 import { useDebouncedValue } from '@mantine/hooks';
 import { memo, useEffect, useState } from 'react';
 import ViewingUser from '~/components/common/user-viewing';
-import { toNumber } from '~/lib/utils/format';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared/types/trpc/product.types';
 import { useCartStore } from '~/stores/cart.store';
 
 const PurchaseAction = ({
   product
 }: {
-  product: Pick<ProductBase, 'id' | 'discount' | 'price' | 'name' | 'description' | 'availableQuantity'> & {
+  product: Pick<ProductSafe, 'id' | 'discount' | 'price' | 'name' | 'description' | 'availableQuantity'> & {
     thumbnail: string;
   };
 }) => {
@@ -81,7 +81,7 @@ const PurchaseAction = ({
               onChange={setQuantity}
               thousandSeparator=','
               min={1}
-              max={toNumber(product?.availableQuantity) ?? 100}
+              max={toNumber(product?.availableQuantity, 100)}
               clampBehavior='strict'
               className='w-[80px]'
             />
@@ -104,13 +104,13 @@ const PurchaseAction = ({
           item={{
             product: {
               id: product?.id,
-              price: product?.price ?? 0,
-              discount: product?.discount ?? 0,
+              price: toNumber(product?.price),
+              discount: toNumber(product?.discount),
               name: product?.name,
               thumbnail: product.thumbnail
             },
             note: debouncedValueNote,
-            quantity: toNumber(debouncedValueQuantity) ?? 0
+            quantity: toNumber(debouncedValueQuantity)
           }}
           notifySuccess={{
             title: 'Cập nhật giỏ hàng thành công',

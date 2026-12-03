@@ -2,9 +2,9 @@
 
 import { Badge, Box, Flex, Group, Image, Text, ThemeIcon, UnstyledButton } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
-import { Product } from '~/components/chat/chatbox';
+import { ProductFromChat } from './chat.type';
 
-export function FoodCard({ product }: { product: Product }) {
+export function FoodCard({ product }: { product: ProductFromChat }) {
   const hasDiscount = !!product.discount && product.discount > 0;
 
   return (
@@ -16,7 +16,7 @@ export function FoodCard({ product }: { product: Product }) {
     >
       <Flex gap='sm' p='xs'>
         <Image
-          src={product.image}
+          src={product.thumbnailUrl}
           alt={product.name}
           w={86}
           h={86}

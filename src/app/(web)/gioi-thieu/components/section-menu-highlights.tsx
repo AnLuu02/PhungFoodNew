@@ -2,33 +2,12 @@ import { Box, Button, Group, SimpleGrid } from '@mantine/core';
 import { IconArrowRight } from '@tabler/icons-react';
 import Link from 'next/link';
 import Reveal from '~/components/common/reveal';
-import { CardFeaturedOffer } from '~/components/web/cards/card-featured-offer';
-import { GetInitAboutUs } from '~/shared/types/trpc/page.types';
 import { SectionHeading } from '~/components/common/section-heading';
-const menuHighlights = [
-  {
-    name: 'Burger bò sốt tiêu miền Tây',
-    desc: 'Bò mềm, sốt tiêu đậm vị, rau tươi và bánh nóng.',
-    image: '/images/png/delicious-burger-fries.png'
-  },
-  {
-    name: 'Gà giòn mật ong cay',
-    desc: 'Lớp vỏ giòn, sốt mật ong cay nhẹ, rất hợp ăn cùng khoai.',
-    image: '/images/jpg/cooking-1.jpg'
-  },
-  {
-    name: 'Combo gia đình',
-    desc: 'Phần ăn đầy đủ, tiết kiệm, phù hợp cho nhóm bạn hoặc gia đình.',
-    image: '/images/jpg/cooking-2.jpg'
-  }
-];
+import { CardFeaturedOffer } from '~/components/web/cards/card-featured-offer';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared';
 
-export const SectionMenuHighlights = ({
-  productsPagination
-}: {
-  productsPagination: GetInitAboutUs['productBestSaler'];
-}) => {
-  const products = productsPagination.products || [];
+export const SectionMenuHighlights = ({ products }: { products: ProductSafe[] }) => {
   return (
     <Reveal z={40}>
       <Box>
@@ -46,20 +25,24 @@ export const SectionMenuHighlights = ({
 
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing='xl'>
           {products &&
-            products.slice(0, 2).map(item => (
-              <CardFeaturedOffer
-                key={item?.id}
-                bestDeal={{
-                  id: item.id,
-                  image: item.thumbnailUrl || '/images/jpg/empty-300x240.jpg',
-                  name: item.name ?? 'Đang cập nhật',
-                  price: (item?.price || 0) - (item?.discount || 0),
-                  oldPrice: item?.price ?? 0,
-                  sold: item?.soldQuantity ?? 0,
-                  tag: item?.tag ?? 'Đang cập nhật'
-                }}
-              />
-            ))}
+            products.slice(0, 2).map(item => {
+              const price = toNumber(item?.price, 0);
+              const discount = toNumber(item?.discount, 0);
+              return (
+                <CardFeaturedOffer
+                  key={item?.id}
+                  bestDeal={{
+                    id: item.id,
+                    image: item.thumbnailUrl || '/images/jpg/empty-300x240.jpg',
+                    name: item.name ?? 'Đang cập nhật',
+                    price: price - discount,
+                    oldPrice: price,
+                    sold: item?.soldQuantity ?? 0,
+                    tag: item?.tag ?? 'Đang cập nhật'
+                  }}
+                />
+              );
+            })}
         </SimpleGrid>
       </Box>
     </Reveal>

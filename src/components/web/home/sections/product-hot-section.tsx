@@ -1,10 +1,11 @@
-import { api } from '~/trpc/server';
 import ProductCardCarouselVertical from '~/components/web/cards/card-product-carousel-vertical';
 import { CarouselListBase } from '~/components/web/home/components/carousel-list-base';
+import { ProductSafe } from '~/shared';
+import { api } from '~/trpc/server';
 
 export const ProductHotSection = async () => {
-  const data = await api.Product.find({ page: 1, limit: 6, loai: 'san-pham-hot' });
-  const products = data?.products ?? [];
+  const data = await api.Product.list({ page: 1, limit: 6, loai: 'san-pham-hot', view: 'safe' });
+  const products = (data?.items ?? []) as ProductSafe[];
   if (products.length === 0) return null;
 
   return (

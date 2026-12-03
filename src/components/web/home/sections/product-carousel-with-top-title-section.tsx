@@ -2,8 +2,9 @@
 import { Box, Card, Flex, Grid, GridCol, Paper, Tabs, TabsList, TabsPanel, TabsTab, Text, Title } from '@mantine/core';
 import Image from 'next/image';
 import { useCallback, useState } from 'react';
-import { api } from '~/trpc/react';
 import TabsPanelCarousel from '~/components/web/home/components/carousel-section';
+import { ProductSafe } from '~/shared';
+import { api } from '~/trpc/react';
 
 type Props = {
   title?: string;
@@ -18,18 +19,18 @@ type Props = {
 export const ProductCarouselWithTopTitleSection = ({ title, imgaePositon = 'left', categories }: Props) => {
   const [active, setActive] = useState<string>(categories?.[0]?.tag ?? '');
 
-  const { data, isLoading, isFetching } = api.Product.find.useQuery(
-    { page: 1, limit: 6, 'nguyen-lieu': [active] },
+  const { data, isLoading, isFetching } = api.Product.list.useQuery(
+    { page: 1, limit: 6, 'nguyen-lieu': [active], view: 'safe' },
     { enabled: !!active, placeholderData: previousData => previousData }
   );
 
-  const products = data?.products ?? [];
+  const products = (data?.items ?? []) as ProductSafe[];
 
   const utils = api.useUtils();
 
   const handlePrefetch = useCallback((material: string) => {
     if (active === material) return;
-    void utils.Product.find.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material] });
+    void utils.Product.list.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material], view: 'safe' });
   }, []);
 
   return (

@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import {
@@ -8,17 +7,15 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { productFilterSchema } from '~/shared/schema/product.filter.schema';
+import { viewPreset1Schema } from '~/shared';
 import { productFromDbSchema } from '~/shared/schema/product.schema';
-import { TUserRole } from '~/shared/types/trpc/user.types';
+import { productSearchParamSchema } from './product.schema';
 import {
-  findInfiniteProductService,
-  findProductService,
-  getBaseProductService,
   getFilterProductService,
   getGroupedByCategoriesService,
-  getOneProductService,
-  getProductsOnlyService,
+  getProductByIdOrTagService,
+  listInfiniteProductService,
+  listProductService,
   softDeleteProductService,
   upsertProductService
 } from './product.service';
@@ -39,9 +36,13 @@ const adminProductRouter = createTRPCRouter({
 export const productRouter = createTRPCRouter({
   admin: adminProductRouter,
 
-  find: publicProcedure
-    .input(productFilterSchema.extend({ include: z.custom<Prisma.ProductInclude>().optional() }))
-    .query(async ({ ctx, input }) => await findProductService(ctx.db, input)),
+  list: publicProcedure
+    .input(productSearchParamSchema)
+    .query(async ({ ctx, input }) => await listProductService(ctx.db, input)),
+
+  listInfiniteProduct: publicProcedure
+    .input(productSearchParamSchema.extend({ cursor: z.any().optional() }))
+    .query(async ({ ctx, input }) => await listInfiniteProductService(ctx.db, input)),
 
   getGroupedByCategories: publicProcedure
     .input(
@@ -68,53 +69,24 @@ export const productRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => await softDeleteProductService(ctx.db, input)),
-  getOne: publicProcedure
+
+  getByIdOrTag: publicProcedure
     .input(
       z.object({
         key: z.string(),
-        userRole: z.custom<TUserRole>().optional()
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await getOneProductService(ctx.db, input)),
-  getBase: publicProcedure
-    .input(
-      z.object({
-        key: z.string(),
-        userRole: z.custom<TUserRole>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getBaseProductService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await getProductByIdOrTagService(ctx.db, input, ctx.session)),
+
   getFilter: publicProcedure
     .input(
       z.object({
         keys: z.array(z.string()),
         s: z.string().optional(),
         excludes: z.array(z.string()).optional(),
-        userRole: z.custom<TUserRole>().optional()
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await getFilterProductService(ctx.db, input)),
-
-  getProductsOnly: publicProcedure
-    .input(
-      z.object({
-        userRole: z.custom<TUserRole>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getProductsOnlyService(ctx.db, input)),
-
-  findInfiniteProduct: publicProcedure
-    .input(
-      z.object({
-        limit: z.number().min(1).max(100).nullish(),
-        cursor: z.string().nullish(),
-        filters: z
-          .object({
-            search: z.string().optional(),
-            'danh-muc': z.string().nullish()
-          })
-          .optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findInfiniteProductService(ctx.db, input))
+    .query(async ({ ctx, input }) => await getFilterProductService(ctx.db, input, ctx.session))
 });

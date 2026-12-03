@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
-import { moneyToNumber } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { MaterialInput } from '~/shared/schema/material.schema';
 
 export const findMaterialService = async (
@@ -54,7 +54,7 @@ export const findMaterialService = async (
   return {
     materials: materials.map(m => ({
       ...m,
-      products: m.products.map(p => ({ ...p, price: moneyToNumber(p.price), discount: moneyToNumber(p.discount) }))
+      products: m.products.map(p => ({ ...p, price: toNumber(p.price), discount: toNumber(p.discount) }))
     })),
     pagination: {
       hasNext: Boolean(totalPages > page),
@@ -129,7 +129,7 @@ export const getAllMaterialService = async (db: PrismaClient, input?: { include?
   if (!materials) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như nguyên liệu không tồn tại.' });
   return materials.map(m => ({
     ...m,
-    products: m.products.map(p => ({ ...p, price: moneyToNumber(p.price), discount: moneyToNumber(p.discount) }))
+    products: m.products.map(p => ({ ...p, price: toNumber(p.price), discount: toNumber(p.discount) }))
   }));
 };
 

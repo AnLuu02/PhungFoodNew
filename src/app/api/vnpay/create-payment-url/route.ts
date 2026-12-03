@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 import { NextRequest, NextResponse } from 'next/server';
-import { moneyToNumber } from '~/lib/utils/format';
 
 import { VNPAY_CONFIG, assertVnpayConfig } from '~/lib/integrations/vnpay/config';
 import {
@@ -10,6 +9,7 @@ import {
   sanitizeVnpayOrderInfo,
   toVnpayAmount
 } from '~/lib/integrations/vnpay/utils';
+import { toNumber } from '~/lib/utils/number';
 
 import { db } from '~/server/db';
 
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const amount = moneyToNumber(order.finalAmount);
+    const amount = toNumber(order.finalAmount, 0);
 
     if (!Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json(

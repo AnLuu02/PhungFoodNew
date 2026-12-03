@@ -10,18 +10,19 @@ import {
 } from '@tabler/icons-react';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
+import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytics-metric-card';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
-import { formatDateViVN, formatMoneyShort, toNumber } from '~/lib/utils/format';
 import { buildChangeRateData } from '~/lib/helpers/statistics';
+import { formatDateViVN, formatMoneyShort } from '~/lib/utils/format';
+import { toNullableNumber } from '~/lib/utils/number';
 import { Period } from '~/shared/types';
 import { api } from '~/trpc/react';
-import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytics-metric-card';
 
 export const ReportStatistics = () => {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
-  const startTimeToNum = toNumber(params.get('startTime') ?? undefined);
-  const endTimeToNum = toNumber(params.get('endTime') ?? undefined);
+  const startTimeToNum = toNullableNumber(params.get('startTime')) ?? undefined;
+  const endTimeToNum = toNullableNumber(params.get('endTime')) ?? undefined;
   const period = params.get('period') ?? '_all';
   const { data: overview, isLoading } = api.Revenue.getOverview.useQuery({
     startTime: startTimeToNum,

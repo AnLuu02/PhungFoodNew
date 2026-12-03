@@ -1,27 +1,19 @@
 import { z } from 'zod';
 
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
+import { FavouriteFoodSearchParamSchema } from './favourite-food.schema';
 import {
   createFavouriteFoodService,
   deleteFavouriteFoodService,
   getFilterFavouriteFoodIdsService,
   getFilterFavouriteFoodService,
   getProductOwnerService,
+  listFavouriteFoodService,
   syncFavouriteFoodService,
   toggleFavouriteFoodService
 } from './favourite-food.service';
 
 export const favouriteFoodRouter = createTRPCRouter({
-  list: publicProcedure
-    .input(
-      z.object({
-        search: z.string().optional(),
-        sort: z.array(z.string()).optional(),
-        filters: z.array(z.string()).optional()
-      })
-    )
-    .query(async ({ ctx }) => {}),
-
   create: publicProcedure
     .use(activityLogger)
     .input(
@@ -68,6 +60,11 @@ export const favouriteFoodRouter = createTRPCRouter({
       })
     )
     .query(async ({ ctx, input }) => await getFilterFavouriteFoodService(ctx.db, input)),
+
+  list: protectedProcedure
+    .input(FavouriteFoodSearchParamSchema.extend({ keys: z.array(z.string()).default([]) }))
+    .query(async ({ ctx, input }) => await listFavouriteFoodService(ctx.db, input)),
+
   getFilterIds: publicProcedure
     .input(
       z.object({

@@ -1,86 +1,162 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
 import { callOpenRouter, cleanJSON, parseProductFilter } from '~/lib/integrations/ai/chat';
+
+import { PRODUCT_FILTER_SYSTEM_PROMPT } from '~/lib/integrations/ai/prompts/product-filter.prompt';
+import { toNumber } from '~/lib/utils/number';
+
 import { db } from '~/server/db';
-import { findProductService } from '~/server/modules/product/product.service';
+import { ProductSearchParam, productSearchParamSchema } from '~/server/modules/product';
+import { listProductService } from '~/server/modules/product/product.service';
 import { api } from '~/trpc/server';
 
 export const runtime = 'nodejs';
 
+const PRODUCT_LIMIT = 4;
+
+const DEFAULT_REPLY = 'Em chưa hiểu rõ ý anh/chị, mình hỏi lại giúp em nhé.';
+
+const DEFAULT_ERROR_REPLY = 'Chatbox đang bận. Anh/chị thử lại sau nhé.';
+
+const answerSchema = z.object({
+  reply: z.string().default(DEFAULT_REPLY),
+  productIds: z.array(z.string()).default([]),
+  showMoreUrl: z.string().nullable().default(null)
+});
+
+function removeEmptyValues<T extends Record<string, any>>(obj: T): T {
+  return Object.fromEntries(
+    Object.entries(obj)
+      .filter(([, value]) => {
+        if (value === undefined || value === null) return false;
+
+        if (typeof value === 'string' && !value.trim()) return false;
+
+        if (Array.isArray(value) && value.length === 0) return false;
+
+        if (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0) return false;
+
+        return true;
+      })
+      .map(([key, value]) => [
+        key,
+        typeof value === 'object' && value !== null && !Array.isArray(value) ? removeEmptyValues(value) : value
+      ])
+  ) as T;
+}
+
+function normalizeFilter(input: unknown): ProductSearchParam {
+  const parsed = productSearchParamSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      sort: [],
+      page: 0,
+      limit: 0,
+      view: 'option',
+      status: 'active',
+      'nguyen-lieu': []
+    };
+  }
+
+  return removeEmptyValues(parsed.data);
+}
+
+async function generateProductFilter(message: string): Promise<ProductSearchParam> {
+  try {
+    const localResult = parseProductFilter(message);
+
+    const localFilter = normalizeFilter(localResult);
+
+    if (Object.keys(localFilter).length > 0) {
+      return localFilter;
+    }
+  } catch (error) {
+    console.warn('[ProductFilter] Local parser failed:', error);
+  }
+
+  try {
+    const response = await callOpenRouter(
+      `${PRODUCT_FILTER_SYSTEM_PROMPT}
+        USER REQUEST:
+        <user_message>
+        ${message}
+        </user_message>`
+    );
+
+    const content = response.choices?.[0]?.message?.content || '{}';
+
+    const parsedJSON = JSON.parse(cleanJSON(content));
+
+    return normalizeFilter(parsedJSON);
+  } catch (error) {
+    console.error('[ProductFilter] AI parser failed:', error);
+
+    return {
+      sort: [],
+      page: 0,
+      limit: 0,
+      view: 'option',
+      status: 'active',
+      'nguyen-lieu': []
+    };
+  }
+}
+
+function getShowMoreUrl(baseUrl: string, filter: ProductSearchParam): string | null {
+  const type = filter?.loai;
+
+  const typeUrls: Record<string, string> = {
+    'san-pham-moi': 'san-pham-moi',
+    'san-pham-giam-gia': 'san-pham-giam-gia',
+    'san-pham-hot': 'san-pham-hot',
+    'san-pham-ban-chay': 'san-pham-ban-chay'
+  };
+
+  if (type) {
+    return `${baseUrl}/thuc-don?loai=${typeUrls[type]}`;
+  }
+
+  if (filter.isAll) {
+    return `${baseUrl}/thuc-don`;
+  }
+
+  return null;
+}
+
 export async function POST(req: Request) {
   try {
-    const { messages } = await req.json();
+    const body = await req.json();
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL_DEPLOY;
+    const messages = Array.isArray(body.messages) ? body.messages : [];
 
-    const lastUserMessage = [...messages].reverse().find(message => message.role === 'user')?.content || '';
+    const lastUserMessage = [...messages].reverse().find(message => message?.role === 'user')?.content;
+
+    if (typeof lastUserMessage !== 'string' || !lastUserMessage.trim()) {
+      return NextResponse.json(
+        {
+          reply: DEFAULT_REPLY,
+          productIds: [],
+          showMoreUrl: null,
+          products: []
+        },
+        { status: 400 }
+      );
+    }
+
+    const baseUrl = (process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL_DEPLOY || '').replace(
+      /\/$/,
+      ''
+    );
+
+    const keywords = await generateProductFilter(lastUserMessage);
 
     const restaurant = await api.Restaurant.getBaseActiveClient();
 
-    let keywords: Record<string, any> = {};
+    const today = new Date().getDay();
 
-    try {
-      keywords = parseProductFilter(lastUserMessage);
-      if (!Boolean(Object.keys(keywords).length)) {
-        const filterPrompt = `
-                            Đây là câu hỏi của khách hàng: ${lastUserMessage}
-
-                            Hãy phân tích câu hỏi và trả về JSON filter sản phẩm.
-
-                            Các thuộc tính hợp lệ:
-
-                            {
-                              "s": string,
-                              "discount": boolean,
-                              "bestSaler": boolean,
-                              "newProduct": boolean,
-                              "hotProduct": boolean,
-                              "price": {
-                                "min": number,
-                                "max": number
-                              },
-                              "sort": string[],
-                              "nguyen-lieu": string[]
-                            }
-
-                            Quy tắc:
-                            - s là tên món ăn hoặc tên danh mục.
-                            - discount = true nếu hỏi khuyến mãi/giảm giá.
-                            - bestSaler = true nếu hỏi bán chạy.
-                            - newProduct = true nếu hỏi món mới.
-                            - hotProduct = true nếu hỏi món hot.
-                            - price dùng khi khách nhắc giá, ví dụ 10k = 10000.
-                            - sort có thể là: name-asc, name-desc, price-asc, price-desc, old, new, best-seller.
-                            - nguyen-lieu là danh sách nguyên liệu khách nhắc tới.
-
-                            Chỉ trả về JSON thuần.
-                            Nếu không có filter nào thì trả về {}.
-                        `;
-        const response = await callOpenRouter(filterPrompt);
-        const content = response.choices?.[0]?.message?.content || '{}';
-
-        keywords = JSON.parse(cleanJSON(content));
-      }
-    } catch {
-      keywords = {};
-    }
-
-    const productsResult = await findProductService(db, { ...(keywords as any), page: 1, limit: 4 });
-
-    const products =
-      productsResult?.products?.map(product => ({
-        id: product.id,
-        name: product.name,
-        tag: product.tag,
-        price: product.price,
-        discount: product.discount,
-        finalPrice: product.discount ? product.price - product.discount : product.price,
-        image: product?.thumbnailUrl,
-        url: `${baseUrl}/san-pham/${product.tag}`
-      })) || [];
-
-    const timeIndex = new Date().getDay();
-
-    const todayOpeningHour = restaurant?.openingHours?.find((item: any) => item?.dayOfWeek === timeIndex.toString());
+    const todayOpeningHour = restaurant?.openingHours?.find(item => item.dayOfWeek === String(today));
 
     const restaurantInfo = {
       name: restaurant?.name || 'Phụng Food',
@@ -91,68 +167,124 @@ export async function POST(req: Request) {
       closeTime: todayOpeningHour?.closeTime || 'Đang cập nhật'
     };
 
-    const answerPrompt = `
-                          Bạn là trợ lý bán hàng chuyên nghiệp của cửa hàng Phụng Food.
-                          Cửa hàng chỉ bán online.
+    const productsResult = await listProductService(db, {
+      ...keywords,
+      page: 1,
+      limit: PRODUCT_LIMIT
+    });
 
-                          Câu hỏi mới nhất của khách:
+    const products = (productsResult?.items || []).map(product => ({
+      id: product.id,
+      name: product.name,
+      tag: product.tag,
+      price: product.price,
+      discount: product.discount,
+      finalPrice: product.discount ? toNumber(product.price, 0) - toNumber(product.discount, 0) : product.price,
+      thumbnailUrl: product.thumbnailUrl,
+      url: `${baseUrl}/san-pham/${product.tag}`
+    }));
+
+    const history = messages.slice(-10).map((message: any) => ({
+      role: message.role,
+      content: message.content
+    }));
+
+    const answerPrompt = `
+                          You are a professional sales assistant for Phụng Food.
+
+                          The store operates online only.
+
+                          ## CUSTOMER MESSAGE
                           ${lastUserMessage}
 
-                          Lịch sử chat:
-                          ${JSON.stringify(messages, null, 2)}
+                          ## CONVERSATION HISTORY
+                          ${JSON.stringify(history)}
 
-                          Thông tin cửa hàng:
-                          ${JSON.stringify(restaurantInfo, null, 2)}
+                          ## RESTAURANT INFORMATION
+                          ${JSON.stringify(restaurantInfo)}
 
-                          Danh sách sản phẩm tìm được:
-                          ${JSON.stringify(products, null, 2)}
+                          ## FILTER APPLIED
+                          ${JSON.stringify(keywords)}
 
-                          Yêu cầu trả lời:
-                          - Trả lời bằng tiếng Việt.
-                          - Thân thiện, ngắn gọn, tự nhiên.
-                          - Nếu có sản phẩm phù hợp, hãy tư vấn dựa trên danh sách sản phẩm.
-                          - Nếu khách hỏi thông tin cửa hàng, trả lời bằng thông tin cửa hàng.
-                          - Nếu không có sản phẩm phù hợp, nói nhẹ nhàng rằng hiện chưa tìm thấy món phù hợp.
-                          - Không trả HTML.
-                          - Không markdown.
+                          ## AVAILABLE PRODUCTS
+                          ${JSON.stringify(products)}
 
-                          Bắt buộc trả về JSON thuần theo format:
+                          ## RESPONSE RULES
+
+                          - Always reply in Vietnamese.
+                          - Be friendly, natural and concise.
+                          - Use only the supplied product information.
+                          - Never invent product names, prices, discounts or URLs.
+                          - If matching products exist, recommend relevant products.
+                          - If no matching products exist, politely explain that no suitable products were found.
+                          - For restaurant questions, use the supplied restaurant information.
+                          - Do not return HTML.
+                          - Do not use Markdown.
+
+                          ## OUTPUT FORMAT
+
+                          Return valid JSON only:
 
                           {
-                            "reply": "Nội dung trả lời cho khách",
-                            "productIds": ["id sản phẩm liên quan"],
-                            "showMoreUrl": "url xem thêm hoặc null"
+                            "reply": "Customer-facing response",
+                            "productIds": [],
+                            "showMoreUrl": null
                           }
 
-                          Quy tắc productIds:
-                          - Chỉ dùng id có trong danh sách sản phẩm tìm được.
-                          - Nếu không cần hiển thị card sản phẩm thì productIds = [].
+                          ## PRODUCT IDS
 
-                          Quy tắc showMoreUrl:
-                          - Nếu khách hỏi bán chạy: "${baseUrl}/thuc-don?loai=san-pham-ban-chay"
-                          - Nếu khách hỏi giảm giá: "${baseUrl}/thuc-don?loai=san-pham-giam-gia"
-                          - Nếu khách hỏi món mới: "${baseUrl}/thuc-don?loai=san-pham-moi"
-                          - Nếu khách hỏi món hot: "${baseUrl}/thuc-don?loai=san-pham-hot"
-                          - Nếu chỉ hỏi thực đơn chung: "${baseUrl}/thuc-don"
-                          - Nếu không cần xem thêm: null
-                          `;
+                          - Only use IDs from AVAILABLE PRODUCTS.
+                          - Return IDs of products relevant to the customer's request.
+                          - If no product card is needed, return an empty array.
+
+                          ## SHOW MORE URL
+
+                          Use only these URLs:
+
+                          ${baseUrl}/thuc-don
+                          ${baseUrl}/thuc-don?loai=san-pham-moi
+                          ${baseUrl}/thuc-don?loai=san-pham-giam-gia
+                          ${baseUrl}/thuc-don?loai=san-pham-hot
+                          ${baseUrl}/thuc-don?loai=san-pham-ban-chay
+
+                          Choose the appropriate URL based on the customer's intent.
+                          If no additional browsing is needed, return null.
+
+                          Never generate other URLs.
+`;
 
     const response = await callOpenRouter(answerPrompt);
+
     const content = response.choices?.[0]?.message?.content || '{}';
 
-    const answer = JSON.parse(cleanJSON(content));
+    const rawAnswer = JSON.parse(cleanJSON(content));
+
+    const validatedAnswer = answerSchema.safeParse(rawAnswer);
+
+    const answer = validatedAnswer.success
+      ? validatedAnswer.data
+      : {
+          reply: DEFAULT_REPLY,
+          productIds: [],
+          showMoreUrl: null
+        };
+
+    const availableIds = new Set(products.map(product => product.id));
+
+    const productIds = [...new Set(answer.productIds.filter(id => availableIds.has(id)))];
+
     return NextResponse.json({
-      reply: answer.reply || 'Em chưa hiểu rõ ý anh/chị, mình hỏi lại giúp em nhé.',
-      productIds: Array.isArray(answer.productIds) ? answer.productIds : [],
-      showMoreUrl: answer.showMoreUrl || null,
+      reply: answer.reply || DEFAULT_REPLY,
+      productIds,
+      showMoreUrl: getShowMoreUrl(baseUrl, keywords),
       products
     });
   } catch (error) {
-    console.error('OpenRouter chat error:', error);
+    console.error('[Chat API] Error:', error);
 
     return NextResponse.json(
       {
-        reply: 'Chatbox đang bận. Anh/chị thử lại sau nhé.',
+        reply: DEFAULT_ERROR_REPLY,
         productIds: [],
         showMoreUrl: null,
         products: []

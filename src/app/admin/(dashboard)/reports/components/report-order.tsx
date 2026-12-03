@@ -4,7 +4,8 @@ import { LineChart, PieChart } from '@mantine/charts';
 import { Card, Grid, GridCol, Paper, Title } from '@mantine/core';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { formatPriceLocaleVi, toNumber } from '~/lib/utils/format';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNullableNumber } from '~/lib/utils/number';
 import { GetOverview } from '~/shared';
 
 const orderStatusData = [
@@ -17,8 +18,8 @@ const orderStatusData = [
 export default function ReportOrderPageClient({ overviews }: { overviews: GetOverview }) {
   const revenues = overviews.revenues || [];
   const searchParams = useSearchParams();
-  const startTimeToNum = toNumber(searchParams.get('startTime') ?? undefined) ?? new Date().getTime();
-  const endTimeToNum = toNumber(searchParams.get('endTime') ?? undefined) ?? new Date().getTime();
+  const startTimeToNum = toNullableNumber(searchParams.get('startTime')) ?? new Date().getTime();
+  const endTimeToNum = toNullableNumber(searchParams.get('endTime')) ?? new Date().getTime();
   const period = !(endTimeToNum - startTimeToNum) ? 1 : (endTimeToNum - startTimeToNum) / (24 * 60 * 60 * 1000) + 1;
 
   const dataOverviewChart = useMemo(() => {

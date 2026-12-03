@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { moneyToNumber } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 
 export const searchService = async (db: PrismaClient, input: { s?: string }) => {
   const { s } = input;
@@ -43,7 +43,7 @@ export const searchService = async (db: PrismaClient, input: { s?: string }) => 
   ]);
 
   return {
-    products: products.map(p => ({ ...p, price: moneyToNumber(p.price), discount: moneyToNumber(p.discount) })),
+    products: products.map(p => ({ ...p, price: toNumber(p.price), discount: toNumber(p.discount) })),
     categories,
     subCategories
   };

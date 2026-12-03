@@ -25,7 +25,8 @@ import { TiptapEditor } from '~/components/tiptap/tiptap-editor';
 import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/lib/config/cloudinary/client';
 import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { UserRole } from '~/shared/constants/user.constants';
+import { toNumber } from '~/lib/utils/number';
+import { ProductDetail } from '~/shared';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
@@ -43,11 +44,12 @@ export default function ProductUpsert({
   const [imageDeleted, setImageDeleted] = useState<string[]>([]);
   const { data: subCategoryData } = api.SubCategory.listDetail.useQuery({ isAll: true });
   const { data: materials } = api.Material.getAll.useQuery();
-  const { data, isLoading } = api.Product.getOne.useQuery(
-    { key: productId || '', userRole: UserRole.ADMIN },
+  const { data, isLoading } = api.Product.getByIdOrTag.useQuery(
+    { key: productId || '', view: 'detail' },
     { enabled: !!productId }
   );
   const subCategories = subCategoryData?.items ?? [];
+  const product = data as ProductDetail;
 
   const formFields = useForm<ProductInput>({
     resolver: zodResolver(productInputSchema),
@@ -76,32 +78,32 @@ export default function ProductUpsert({
   });
 
   useEffect(() => {
-    if (data) {
+    if (product) {
       formFields.reset({
-        id: data?.id,
-        name: data?.name,
-        tag: data?.tag,
-        description: data?.description || '',
-        price: data?.price,
-        discount: data?.discount,
-        region: data?.region,
-        tags: data?.tags,
-        availableQuantity: data?.availableQuantity || 0,
-        soldQuantity: data?.soldQuantity || 0,
-        isActive: data?.isActive || false,
-        subCategoryId: data?.subCategoryId as string,
-        materials: Array.isArray(data?.materials) ? data.materials.map((material: any) => material.id) : [],
-        descriptionDetailJson: data?.descriptionDetailJson || {},
-        descriptionDetailHtml: data?.descriptionDetailHtml || '<p>Đang cập nhật</p>',
-        thumbnailUrl: data?.thumbnailUrl ?? undefined,
-        thumbnailAlt: data?.thumbnailAlt ?? undefined,
+        id: product?.id,
+        name: product?.name,
+        tag: product?.tag,
+        description: product?.description || '',
+        price: toNumber(product?.price, 0),
+        discount: toNumber(product?.discount, 0),
+        region: product?.region,
+        tags: product?.tags,
+        availableQuantity: product?.availableQuantity || 0,
+        soldQuantity: product?.soldQuantity || 0,
+        isActive: product?.isActive || false,
+        subCategoryId: product?.subCategory?.id,
+        materials: Array.isArray(product?.materials) ? product.materials.map((material: any) => material.id) : [],
+        descriptionDetailJson: product?.descriptionDetailJson || {},
+        descriptionDetailHtml: product?.descriptionDetailHtml || '<p>Đang cập nhật</p>',
+        thumbnailUrl: product?.thumbnailUrl ?? undefined,
+        thumbnailAlt: product?.thumbnailAlt ?? undefined,
         thumbnail:
-          data?.imageForEntities?.length > 0
-            ? (data?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL) as any)
+          product?.imageForEntities?.length > 0
+            ? (product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL) as any)
             : undefined,
         gallery:
-          data?.imageForEntities?.length > 0
-            ? (data?.imageForEntities?.filter(item => item?.type === ImageType.GALLERY) as any)
+          product?.imageForEntities?.length > 0
+            ? (product?.imageForEntities?.filter(item => item?.type === ImageType.GALLERY) as any)
             : []
       });
     }
@@ -134,8 +136,7 @@ export default function ProductUpsert({
           })
         : [];
 
-    const thumbnailItem = data?.imageForEntities?.find((item: any) => item?.type === ImageType.THUMBNAIL);
-    const thumbnailFromDb: any = thumbnailItem ? { ...thumbnailItem } : {};
+    const thumbnailItem = product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL);
 
     const formDataWithImageUrlAsString = {
       ...formData,
@@ -145,8 +146,8 @@ export default function ProductUpsert({
         ...(thumbnailToSave
           ? [
               {
-                altText: thumbnailFromDb?.altText || 'Ảnh chính của sản phẩm ' + data?.name,
-                type: thumbnailFromDb?.type || ImageType.THUMBNAIL,
+                altText: thumbnailItem?.altText || 'Ảnh chính của sản phẩm ' + data?.name,
+                type: thumbnailItem?.type || ImageType.THUMBNAIL,
                 status: StatusImage.NEW,
                 image: {
                   ...thumbnailToSave,
@@ -155,19 +156,19 @@ export default function ProductUpsert({
                   type: formData?.thumbnail?.type || ImageType.THUMBNAIL
                 }
               },
-              ...(thumbnailFromDb?.image?.publicId
+              ...(thumbnailItem?.image?.publicId
                 ? [
                     {
-                      id: thumbnailFromDb?.id,
+                      id: thumbnailItem?.id,
                       status: StatusImage.DELETED
                     }
                   ]
                 : [])
             ]
-          : thumbnailFromDb?.id && !thumbnailPublicId
+          : thumbnailItem?.id && !thumbnailPublicId
             ? [
                 {
-                  id: thumbnailFromDb?.id,
+                  id: thumbnailItem?.id,
                   type: ImageType.THUMBNAIL,
                   status: StatusImage.DELETED
                 }

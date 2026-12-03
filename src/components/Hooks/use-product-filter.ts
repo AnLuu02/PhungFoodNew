@@ -1,79 +1,54 @@
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { defaultProductFilters, productFilterSchema } from '~/shared/schema/product.filter.schema';
-const parseSearchParams = (searchParams: URLSearchParams, isArrayKey?: string[]) => {
-  const obj: Record<string, any> = {};
+import { getProductQueryInput } from '~/server/modules/product/helpers';
+const parseSearchParams = (searchParams: URLSearchParams, arrayKeys: string[] = []): Record<string, unknown> => {
+  const obj: Record<string, unknown> = {};
 
-  searchParams.forEach((value, key) => {
-    if (obj[key]) {
-      obj[key] = Array.isArray(obj[key]) ? [...obj[key], value] : [obj[key], value];
+  searchParams.forEach((rawValue, key) => {
+    let value: unknown = rawValue;
+    if ((rawValue.startsWith('{') && rawValue.endsWith('}')) || (rawValue.startsWith('[') && rawValue.endsWith(']'))) {
+      try {
+        value = JSON.parse(rawValue);
+      } catch {
+        value = rawValue;
+      }
+    }
+
+    const nestedMatch = key.match(/^([^\.\[\]]+)[\.\[]([^\.\[\]]+)\]?$/);
+    if (nestedMatch) {
+      const [, parentKey, childKey] = nestedMatch;
+
+      if (parentKey) {
+        const currentParent =
+          parentKey && typeof obj[parentKey] === 'object' && obj[parentKey] !== null
+            ? (obj[parentKey] as Record<string, unknown>)
+            : {};
+
+        obj[parentKey] = {
+          ...currentParent,
+          ...(childKey ? { [childKey]: value } : {})
+        };
+      }
+      return;
+    }
+
+    if (obj[key] !== undefined) {
+      obj[key] = Array.isArray(obj[key]) ? [...(obj[key] as unknown[]), value] : [obj[key], value];
+    } else if (arrayKeys.includes(key)) {
+      obj[key] = Array.isArray(value) ? value : [value];
     } else {
-      obj[key] = isArrayKey && isArrayKey.includes(key) ? [value] : value;
+      obj[key] = value;
     }
   });
 
   return obj;
 };
 
-export const useProductFilters = () => {
+export const useProductSearchParams = () => {
   const searchParams = useSearchParams();
 
   return useMemo(() => {
     const raw = parseSearchParams(searchParams, ['sort', 'nguyen-lieu']);
-
-    const parsed = productFilterSchema.safeParse({
-      ...defaultProductFilters,
-      ...raw
-    });
-
-    if (!parsed.success) {
-      return defaultProductFilters;
-    }
-
-    const data = parsed.data;
-
-    return {
-      page: data.page,
-      limit: data.limit,
-
-      sort: data.sort,
-
-      'nguyen-lieu': data['nguyen-lieu'],
-
-      ...(data.tag || data.s ? { s: data.tag || data.s } : {}),
-
-      ...(data['danh-muc']
-        ? {
-            'danh-muc': data['danh-muc']
-          }
-        : {}),
-      ...(data['loai-san-pham']
-        ? {
-            'loai-san-pham': data['loai-san-pham']
-          }
-        : {}),
-      ...(data['loai']
-        ? {
-            loai: data['loai']
-          }
-        : {}),
-
-      ...(data.minPrice
-        ? {
-            minPrice: data?.minPrice
-          }
-        : {}),
-      ...(data.maxPrice
-        ? {
-            maxPrice: data?.maxPrice
-          }
-        : {}),
-
-      ...(data.rating
-        ? {
-            rating: data.rating
-          }
-        : {})
-    };
+    return getProductQueryInput(raw);
   }, [searchParams.toString()]);
 };

@@ -51,7 +51,7 @@ export default function FavouritePageClient() {
                 className='animate-fadeUp'
                 style={{ animationDuration: `${index * 0.05 + 0.5}s` }}
               >
-                <ProductCardCarouselVertical data={item?.product} />
+                <ProductCardCarouselVertical data={item?.product as any} />
               </GridCol>
             ))}
       </Grid>

@@ -1,6 +1,6 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { moneyToNumber } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { InvoiceInput } from '~/shared/schema/invoice.schema';
 
 export const findInvoiceService = async (
@@ -86,26 +86,26 @@ export const findInvoiceService = async (
   return {
     invoices: invoices.map(item => ({
       ...item,
-      discountAmount: moneyToNumber(item.discountAmount),
-      subTotal: moneyToNumber(item.subTotal),
-      totalAmount: moneyToNumber(item.totalAmount),
-      taxAmount: moneyToNumber(item.taxAmount),
+      discountAmount: toNumber(item.discountAmount),
+      subTotal: toNumber(item.subTotal),
+      totalAmount: toNumber(item.totalAmount),
+      taxAmount: toNumber(item.taxAmount),
       order: {
         ...item.order,
-        discountAmount: moneyToNumber(item.order?.discountAmount),
-        finalAmount: moneyToNumber(item.order?.finalAmount),
-        originalAmount: moneyToNumber(item.order?.originalAmount),
-        taxAmount: moneyToNumber(item.order?.taxAmount),
-        shippingAmount: moneyToNumber(item.order?.shippingAmount),
+        discountAmount: toNumber(item.order?.discountAmount),
+        finalAmount: toNumber(item.order?.finalAmount),
+        originalAmount: toNumber(item.order?.originalAmount),
+        taxAmount: toNumber(item.order?.taxAmount),
+        shippingAmount: toNumber(item.order?.shippingAmount),
         orderItems: item.order?.orderItems.map(orItem => ({
           ...orItem,
-          unitPrice: moneyToNumber(orItem.unitPrice),
-          discount: moneyToNumber(orItem.discount),
-          totalPrice: moneyToNumber(orItem.totalPrice),
+          unitPrice: toNumber(orItem.unitPrice),
+          discount: toNumber(orItem.discount),
+          totalPrice: toNumber(orItem.totalPrice),
           product: {
             ...orItem.product,
-            price: moneyToNumber(orItem.product.price),
-            discount: moneyToNumber(orItem.product.discount)
+            price: toNumber(orItem.product.price),
+            discount: toNumber(orItem.product.discount)
           }
         }))
       }
@@ -125,10 +125,10 @@ export const deleteInvoiceService = async (db: PrismaClient, input: { id: string
       before: deleted
         ? {
             ...deleted,
-            discountAmount: moneyToNumber(deleted.discountAmount),
-            subTotal: moneyToNumber(deleted.subTotal),
-            totalAmount: moneyToNumber(deleted.totalAmount),
-            taxAmount: moneyToNumber(deleted.taxAmount)
+            discountAmount: toNumber(deleted.discountAmount),
+            subTotal: toNumber(deleted.subTotal),
+            totalAmount: toNumber(deleted.totalAmount),
+            taxAmount: toNumber(deleted.taxAmount)
           }
         : {},
       after: {}
@@ -157,10 +157,10 @@ export const getOneInvoiceService = async (
     }
     return {
       ...invoice,
-      discountAmount: moneyToNumber(invoice.discountAmount),
-      subTotal: moneyToNumber(invoice.subTotal),
-      totalAmount: moneyToNumber(invoice.totalAmount),
-      taxAmount: moneyToNumber(invoice.taxAmount)
+      discountAmount: toNumber(invoice.discountAmount),
+      subTotal: toNumber(invoice.subTotal),
+      totalAmount: toNumber(invoice.totalAmount),
+      taxAmount: toNumber(invoice.taxAmount)
     };
   } catch {
     throw new TRPCError({
@@ -175,10 +175,10 @@ export const getAllInvoiceService = async (db: PrismaClient, input?: { include?:
   });
   return invoices.map(item => ({
     ...item,
-    discountAmount: moneyToNumber(item.discountAmount),
-    subTotal: moneyToNumber(item.subTotal),
-    totalAmount: moneyToNumber(item.totalAmount),
-    taxAmount: moneyToNumber(item.taxAmount)
+    discountAmount: toNumber(item.discountAmount),
+    subTotal: toNumber(item.subTotal),
+    totalAmount: toNumber(item.totalAmount),
+    taxAmount: toNumber(item.taxAmount)
   }));
 };
 
@@ -201,19 +201,19 @@ export const upsertInvoiceService = async (
       oldData: oldData
         ? {
             ...oldData,
-            discountAmount: moneyToNumber(oldData.discountAmount),
-            subTotal: moneyToNumber(oldData.subTotal),
-            totalAmount: moneyToNumber(oldData.totalAmount),
-            taxAmount: moneyToNumber(oldData.taxAmount)
+            discountAmount: toNumber(oldData.discountAmount),
+            subTotal: toNumber(oldData.subTotal),
+            totalAmount: toNumber(oldData.totalAmount),
+            taxAmount: toNumber(oldData.taxAmount)
           }
         : {},
       newData: newData
         ? {
             ...newData,
-            discountAmount: moneyToNumber(newData.discountAmount),
-            subTotal: moneyToNumber(newData.subTotal),
-            totalAmount: moneyToNumber(newData.totalAmount),
-            taxAmount: moneyToNumber(newData.taxAmount)
+            discountAmount: toNumber(newData.discountAmount),
+            subTotal: toNumber(newData.subTotal),
+            totalAmount: toNumber(newData.totalAmount),
+            taxAmount: toNumber(newData.taxAmount)
           }
         : {}
     };

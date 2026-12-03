@@ -2,17 +2,17 @@ import { Grid, GridCol, Stack } from '@mantine/core';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache, Suspense } from 'react';
-import { AppSkeleton } from '~/components/loading/app-skeleton';
-import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
-import { db } from '~/server/db';
-import { PRODUCT_KEY } from '~/shared/constants/redis-keys';
-import { ProductBase } from '~/shared/types/trpc/product.types';
-import { api } from '~/trpc/server';
 import { ProductInsights } from '~/app/(web)/san-pham/[slug]/components/client/product-insights';
 import DiscountCodes from '~/app/(web)/san-pham/[slug]/components/discount-codes';
 import { ProductOverview } from '~/app/(web)/san-pham/[slug]/components/product-overview';
 import RelatedProducts from '~/app/(web)/san-pham/[slug]/components/related-products';
 import SuggestionProducts from '~/app/(web)/san-pham/[slug]/components/suggestion-products';
+import { AppSkeleton } from '~/components/loading/app-skeleton';
+import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
+import { db } from '~/server/db';
+import { PRODUCT_KEY } from '~/shared/constants/redis-keys';
+import { type ProductDetail } from '~/shared/types/trpc/product.types';
+import { api } from '~/trpc/server';
 
 export const revalidate = 60 * 60;
 
@@ -21,12 +21,13 @@ export async function generateStaticParams() {
   return products.map(p => ({ slug: p.tag.toString() }));
 }
 
-const getProduct = cache(async (slug: string) => {
+const getProduct = cache(async (slug: string): Promise<ProductDetail> => {
   const redisKey = PRODUCT_KEY.detail(slug);
   return await withRedisCache(
     redisKey,
     async () => {
-      return api.Product.getBase({ key: slug });
+      const product = (await api.Product.getByIdOrTag({ key: slug, view: 'detail' })) as ProductDetail;
+      return product;
     },
     60 * 60 * 2
   );
@@ -41,9 +42,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     };
   }
 
-  const imageUrl = (product?.imageForEntities ?? []).flatMap(
-    (item: NonNullable<ProductBase>['imageForEntities'][number]) => (item?.image?.url ? [item?.image?.url] : [])
-  );
+  const imageUrl = (product?.imageForEntities ?? []).flatMap(item => (item?.image?.url ? [item?.image?.url] : []));
 
   return {
     title: `${product.name} - Phụng Food`,
@@ -63,7 +62,7 @@ async function ProductDetail({ params }: { params: { slug: string } }) {
 
   const productId = product?.id;
   const subCateTag = product?.subCategory?.tag;
-  const categoryId = product?.subCategory?.categoryId;
+  const categoryId = product?.subCategory?.category?.id;
 
   return (
     <>

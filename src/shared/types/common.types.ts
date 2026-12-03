@@ -78,6 +78,7 @@ export type ListPaginationResult<T> = {
   pagination: {
     hasNext: boolean;
     total: number;
+    totalFilter?: number;
     totalPages: number;
   };
 };

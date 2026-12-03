@@ -4,17 +4,17 @@ import { Divider, Grid, GridCol, Paper, SimpleGrid, Stack, Title } from '@mantin
 import { OrderStatus } from '@prisma/client';
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
-import { toNumber } from '~/lib/utils/format';
-import { getStatusInfo } from '~/lib/helpers/order/status-order';
-import { api } from '~/trpc/react';
 import { PieChartBase } from '~/app/admin/(dashboard)/reports/components/pie-chart-base';
 import { TopProductTable } from '~/app/admin/(dashboard)/reports/components/top-product-table';
 import { TopUserTable } from '~/app/admin/(dashboard)/reports/components/top-user-table';
+import { getStatusInfo } from '~/lib/helpers/order/status-order';
+import { toNullableNumber } from '~/lib/utils/number';
+import { api } from '~/trpc/react';
 const colors = ['blue.6', 'green.6', 'orange.6', 'red.6', 'gray.6'];
 export default function ReportRevenuePageClient() {
   const searchParams = useSearchParams();
-  const startTimeToNum = toNumber(searchParams?.get('startTime') ?? undefined);
-  const endTimeToNum = toNumber(searchParams?.get('endTime') ?? undefined);
+  const startTimeToNum = toNullableNumber(searchParams?.get('startTime')) ?? undefined;
+  const endTimeToNum = toNullableNumber(searchParams?.get('endTime')) ?? undefined;
   const { data: revenueByCategories, isLoading } = api.Revenue.getRevenueByCategory.useQuery({
     startTime: startTimeToNum,
     endTime: endTimeToNum

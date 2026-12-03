@@ -5,27 +5,29 @@ import { IconBolt } from '@tabler/icons-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import PaginationLocal from '~/components/common/pagination-local';
 import Reveal from '~/components/common/reveal';
-import { toNumber } from '~/lib/utils/format';
-import { api } from '~/trpc/react';
 import ProductCardCarouselHorizontal from '~/components/web/cards/card-product-carousel-horizontal';
 import { CardProductHorizontalSkeleton } from '~/components/web/cards/card-product-horizontal-skeleton';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared';
+import { api } from '~/trpc/react';
 
 export const PromotionSection = () => {
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(6);
 
-  const { data, isLoading, isFetching } = api.Product.find.useQuery(
+  const { data, isLoading, isFetching } = api.Product.list.useQuery(
     {
       page: page,
       limit: perPage,
-      loai: 'san-pham-giam-gia'
+      loai: 'san-pham-giam-gia',
+      view: 'safe'
     },
     {
       placeholderData: previousData => previousData
     }
   );
 
-  const products = data?.products ?? [];
+  const products = (data?.items ?? []) as ProductSafe[];
 
   const totalPages = data?.pagination?.totalPages ?? 0;
 
@@ -34,17 +36,18 @@ export const PromotionSection = () => {
   }, []);
 
   const onSetPerpage = useCallback((value: string) => {
-    setPerPage(toNumber(value) ?? 4);
+    setPerPage(toNumber(value, 4));
   }, []);
 
   const utils = api.useUtils();
 
   useEffect(() => {
     if (data?.pagination.hasNext) {
-      void utils.Product.find.prefetch({
+      void utils.Product.list.prefetch({
         page: page + 1,
         limit: perPage,
-        loai: 'san-pham-giam-gia'
+        loai: 'san-pham-giam-gia',
+        view: 'safe'
       });
     }
   }, [page]);

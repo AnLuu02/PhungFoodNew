@@ -1,8 +1,8 @@
 import { OrderStatus, PrismaClient } from '@prisma/client';
 import dayjs from '~/lib/config/dayjs';
-import { moneyToNumber } from '~/lib/utils/format';
 import { getCompare } from '~/lib/helpers/prisma';
 import { getDatesObjBetween } from '~/lib/helpers/statistics';
+import { toNumber } from '~/lib/utils/number';
 import { defaultValueCompareReturn } from '~/shared/constants/statistics.constants';
 import { Period } from '~/shared/types';
 
@@ -66,7 +66,7 @@ export const getStatisticsSpentUserService = async (
     overviews: revenues.map((item: (typeof revenues)[number]) => {
       return {
         date: dayjs([item.year, item.month - 1, item.day]).format('DD-MM-YYYY'),
-        netRevenue: moneyToNumber(item._sum.netRevenue),
+        netRevenue: toNumber(item._sum.netRevenue),
         totalOrders: item._sum.totalOrders,
         createdAt: firstRevenue?.createdAt || dayjs().utc().toDate()
       };
@@ -107,7 +107,7 @@ export const getTopUsersService = async (
     const user = users.find((user: (typeof users)[number]) => user.id === item.userId);
     return {
       userId: item.userId,
-      totalSpent: moneyToNumber(item._sum.netRevenue),
+      totalSpent: toNumber(item._sum.netRevenue),
       totalOrders: item._sum.totalOrders,
       user: user
     };
@@ -150,13 +150,13 @@ export const getTopProductsService = async (db: PrismaClient, input: { startTime
         const existed = acc.find((it: (typeof acc)[number]) => it?.product?.id === item?.product?.id);
         if (!existed) {
           acc.push({
-            product: { ...item?.product, price: moneyToNumber(item?.product.price) },
+            product: { ...item?.product, price: toNumber(item?.product.price) },
             soldQuantity: item?.quantity,
-            profit: moneyToNumber(item?.totalPrice)
+            profit: toNumber(item?.totalPrice)
           });
         } else {
           existed.soldQuantity += item?.quantity || 0;
-          existed.profit += moneyToNumber(item?.totalPrice);
+          existed.profit += toNumber(item?.totalPrice);
         }
         return acc;
       },
@@ -233,11 +233,11 @@ export const getRevenueOrderStatusService = async (
         acc.push({
           status: item?.status,
           totalOrders: 1,
-          profit: moneyToNumber(item?.finalAmount || 0)
+          profit: toNumber(item?.finalAmount || 0)
         });
       } else {
         existed.totalOrders += 1;
-        existed.profit += moneyToNumber(item?.finalAmount || 0);
+        existed.profit += toNumber(item?.finalAmount || 0);
       }
       return acc;
     },
@@ -264,7 +264,7 @@ export const getRevenueByCategoryService = async (
 
   const revenueByCategory = data.reduce((acc: any, item: (typeof data)[number]) => {
     const categoryName = item?.product?.subCategory?.name || 'Khác';
-    const total = moneyToNumber(item.totalPrice);
+    const total = toNumber(item.totalPrice);
     if (!acc[categoryName]) {
       acc[categoryName] = 0;
     }
@@ -365,7 +365,7 @@ export const getOverviewRevenueService = async (
               day: item.day,
               month: item.month,
               year: item.year,
-              netRevenue: moneyToNumber(item._sum.netRevenue),
+              netRevenue: toNumber(item._sum.netRevenue),
               totalOrders: item._sum.totalOrders,
               createdAt: firstRevenue?.createdAt || dayjs().utc().toDate()
             };
@@ -380,11 +380,11 @@ export const getOverviewRevenueService = async (
       orders.status === 'fulfilled'
         ? orders.value.map(item => ({
             ...item,
-            discountAmount: moneyToNumber(item?.discountAmount),
-            finalAmount: moneyToNumber(item?.finalAmount),
-            originalAmount: moneyToNumber(item?.originalAmount),
-            taxAmount: moneyToNumber(item?.taxAmount),
-            shippingAmount: moneyToNumber(item?.shippingAmount)
+            discountAmount: toNumber(item?.discountAmount),
+            finalAmount: toNumber(item?.finalAmount),
+            originalAmount: toNumber(item?.originalAmount),
+            taxAmount: toNumber(item?.taxAmount),
+            shippingAmount: toNumber(item?.shippingAmount)
           }))
         : []
   };
@@ -476,7 +476,7 @@ export const getOverviewDetailRevenueService = async (
       const year = +revenue.year;
       const key = `${day}/${month}/${year}`;
       if (labels.includes(key)) {
-        summaryRevenue[key]! += moneyToNumber(revenue._sum.netRevenue);
+        summaryRevenue[key]! += toNumber(revenue._sum.netRevenue);
       }
     });
 
@@ -485,7 +485,7 @@ export const getOverviewDetailRevenueService = async (
       ? categories.value.reduce(
           (acc: { category: string; revenue: number }[], item: (typeof categories.value)[number]) => {
             const categoryName = item?.product?.subCategory?.name || 'Khác';
-            const total = moneyToNumber(item.totalPrice);
+            const total = toNumber(item.totalPrice);
             const existed = acc.find((item: { category: string; revenue: number }) => item.category === categoryName);
             if (!existed) {
               acc.push({
@@ -521,7 +521,7 @@ export const getOverviewDetailRevenueService = async (
       revenueByUser.value.map(item => {
         const user = userData.find((user: (typeof userData)[number]) => user.id === item.userId);
         return {
-          netRevenue: moneyToNumber(item._sum.netRevenue),
+          netRevenue: toNumber(item._sum.netRevenue),
           totalOrders: item._sum.totalOrders,
           name: user?.name || 'Đang cập nhật'
         };
@@ -534,17 +534,17 @@ export const getOverviewDetailRevenueService = async (
     })),
     totalUsers: totalUsers.status === 'fulfilled' ? totalUsers.value._count.id : 0,
     totalOrders: totalOrders.status === 'fulfilled' ? totalOrders.value._count.id : 0,
-    totalFinalRevenue: totalFinal.status === 'fulfilled' ? moneyToNumber(totalFinal.value._sum.netRevenue) : 0,
+    totalFinalRevenue: totalFinal.status === 'fulfilled' ? toNumber(totalFinal.value._sum.netRevenue) : 0,
     recentUsers: users.status === 'fulfilled' ? users.value : [],
     recentOrders:
       orders.status === 'fulfilled'
         ? orders.value.map(item => ({
             ...item,
-            discountAmount: moneyToNumber(item?.discountAmount),
-            finalAmount: moneyToNumber(item?.finalAmount),
-            originalAmount: moneyToNumber(item?.originalAmount),
-            taxAmount: moneyToNumber(item?.taxAmount),
-            shippingAmount: moneyToNumber(item?.shippingAmount)
+            discountAmount: toNumber(item?.discountAmount),
+            finalAmount: toNumber(item?.finalAmount),
+            originalAmount: toNumber(item?.originalAmount),
+            taxAmount: toNumber(item?.taxAmount),
+            shippingAmount: toNumber(item?.shippingAmount)
           }))
         : [],
     revenueByCategory,

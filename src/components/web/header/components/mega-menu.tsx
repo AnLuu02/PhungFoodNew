@@ -23,27 +23,28 @@ import { useEffect, useMemo, useState } from 'react';
 import Empty from '~/components/common/empty';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { CategoryDetail } from '~/shared';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { toNumber } from '~/lib/utils/number';
+import { CategoryDetail, ProductSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function MegaMenu() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const { data: categoryData } = api.Category.listDetail.useQuery({ isAll: true });
-  const { data: productData, isLoading: isLoadingProduct } = api.Product.find.useQuery(
+  const { data: productData, isLoading: isLoadingProduct } = api.Product.list.useQuery(
     {
       page: 1,
       limit: 6,
       'danh-muc': activeTab ?? undefined,
-      loai: 'san-pham-ban-chay'
+      loai: 'san-pham-ban-chay',
+      view: 'safe'
     },
     {
       enabled: !!activeTab
     }
   );
 
-  const products = productData?.products ?? [];
+  const products = (productData?.items ?? []) as ProductSafe[];
   const categories = categoryData?.items ?? [];
 
   const subCategories = useMemo(() => {
@@ -200,7 +201,7 @@ export default function MegaMenu() {
                         <AppSkeleton />
                       </>
                     ) : products.length > 0 ? (
-                      products?.map((product: ProductBase, index: number) => (
+                      products?.map((product, index: number) => (
                         <GridCol
                           span={3}
                           key={product.id + product.tag}
@@ -233,7 +234,7 @@ export default function MegaMenu() {
                                   </Text>
                                 </Tooltip>
                                 <Text fw={700} size='sm' className='text-mainColor'>
-                                  {formatPriceLocaleVi(product?.price || 0)}
+                                  {formatPriceLocaleVi(toNumber(product?.price, 0))}
                                 </Text>
                               </Stack>
                             </Stack>

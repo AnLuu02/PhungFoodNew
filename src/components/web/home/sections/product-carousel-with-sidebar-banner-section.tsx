@@ -17,10 +17,11 @@ import {
 import { IconChevronRightFilled, IconShoppingCart } from '@tabler/icons-react';
 import Link from 'next/link';
 import { Fragment, useCallback, useState } from 'react';
+import TabsPanelCarousel from '~/components/web/home/components/carousel-section';
+import { ProductSafe } from '~/shared';
 import { _LOAI } from '~/shared/schema/product.filter.schema';
 import { CategoryProps } from '~/shared/types/trpc/category.types';
 import { api } from '~/trpc/react';
-import TabsPanelCarousel from '~/components/web/home/components/carousel-section';
 
 type Props = {
   title?: string;
@@ -41,18 +42,18 @@ export const ProductCarouselWithSidebarBannerSection = ({
 }: Props) => {
   const [active, setActive] = useState<string>(categories.init.tag);
 
-  const { data, isLoading, isFetching } = api.Product.find.useQuery(
-    { page: 1, limit: 6, loai, 'danh-muc': active },
+  const { data, isLoading, isFetching } = api.Product.list.useQuery(
+    { page: 1, limit: 6, loai, 'danh-muc': active, view: 'safe' },
     { enabled: !!active, placeholderData: previousData => previousData }
   );
 
-  const products = data?.products ?? [];
+  const products = (data?.items ?? []) as ProductSafe[];
 
   const utils = api.useUtils();
 
   const handlePrefetch = useCallback((categoryTag: string) => {
     if (active === categoryTag) return;
-    void utils.Product.find.prefetch({ page: 1, limit: 6, loai, 'danh-muc': categoryTag });
+    void utils.Product.list.prefetch({ page: 1, limit: 6, loai, 'danh-muc': categoryTag, view: 'safe' });
   }, []);
 
   return (

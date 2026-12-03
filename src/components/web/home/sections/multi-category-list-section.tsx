@@ -2,9 +2,9 @@ import { Box, Button, Divider, Flex, Grid, GridCol, Title } from '@mantine/core'
 import { IconArrowRight } from '@tabler/icons-react';
 import Link from 'next/link';
 import Reveal from '~/components/common/reveal';
+import ProductCardCarouselHorizontal from '~/components/web/cards/card-product-carousel-horizontal';
 import { CategoryProps } from '~/shared/types/trpc/category.types';
 import { api } from '~/trpc/server';
-import ProductCardCarouselHorizontal from '~/components/web/cards/card-product-carousel-horizontal';
 
 export const MultiCategoryListSection = async ({ categories }: { categories: CategoryProps }) => {
   const data = await api.Product.getGroupedByCategories({
@@ -62,7 +62,7 @@ export const MultiCategoryListSection = async ({ categories }: { categories: Cat
                 return (
                   <GridCol span={12} key={index}>
                     <Reveal y={(index + 1) * 2} delay={index * 0.01}>
-                      <ProductCardCarouselHorizontal key={index} data={item} />
+                      <ProductCardCarouselHorizontal key={index} data={item as any} />
                     </Reveal>
                   </GridCol>
                 );

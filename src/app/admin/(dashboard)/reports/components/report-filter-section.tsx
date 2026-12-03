@@ -5,18 +5,18 @@ import { IconReport } from '@tabler/icons-react';
 import { ManipulateType } from 'dayjs';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import dayjs from '~/lib/config/dayjs';
-import { toNumber } from '~/lib/utils/format';
-import { DATA_SELECT_PERIOD } from '~/shared/constants/filter.constants';
 import { ExportReports } from '~/app/admin/(dashboard)/reports/components/export-reports-btn';
+import dayjs from '~/lib/config/dayjs';
+import { toNullableNumber } from '~/lib/utils/number';
+import { DATA_SELECT_PERIOD } from '~/shared/constants/filter.constants';
 
 export const FilterSectionReport = () => {
   const [value, setValue] = useState<[Date | null, Date | null]>([null, null]);
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
-  const startTimeToNum = toNumber(params.get('startTime') ?? undefined);
-  const endTimeToNum = toNumber(params.get('endTime') ?? undefined);
+  const startTimeToNum = toNullableNumber(params.get('startTime')) ?? undefined;
+  const endTimeToNum = toNullableNumber(params.get('endTime')) ?? undefined;
   const period = params?.get('period') ?? '_all';
 
   const valueSelect = useMemo(() => {

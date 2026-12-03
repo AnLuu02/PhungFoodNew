@@ -15,6 +15,8 @@ export const RESTAURANT_KEY = {
 export const PRODUCT_KEY = {
   all: ['all'],
   detail: (slug: string) => `product:${slug}`,
+  safe: (slug: string) => `product:safe:${slug}`,
+  option: (slug: string) => `product:option:${slug}`,
   full: (slug: string) => `product:full:${slug}`
 };
 

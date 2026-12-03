@@ -1,12 +1,11 @@
 import { PrismaClient } from '@prisma/client';
 import { Session } from 'next-auth';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
-import { findProductService } from '~/server/modules/product/product.service';
+import { listProductService } from '~/server/modules/product/product.service';
 import { getOneBannerService } from '~/server/modules/restaurant/restaurant.banner.service';
 import { getBaseRestaurantActiveClientService } from '~/server/modules/restaurant/restaurant.service';
 import { findReviewService } from '~/server/modules/review/review.service';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
-import { UserRole } from '~/shared/constants/user.constants';
 import { listCategoryDetailService } from '../category';
 
 export const getInitPageService = async (db: PrismaClient, session: Session | null) => {
@@ -30,13 +29,14 @@ export const getInitPageService = async (db: PrismaClient, session: Session | nu
 export const getInitAboutUs = async (db: PrismaClient) => {
   const [restaurant, productBestSaler, topReviews] = await Promise.all([
     withRedisCache(RESTAURANT_KEY.active, () => getBaseRestaurantActiveClientService(db), 60 * 60 * 24),
-    findProductService(db, {
-      limit: 3,
+    listProductService(db, {
       page: 1,
+      limit: 3,
       loai: 'san-pham-ban-chay',
-      userRole: UserRole.CUSTOMER,
+      'nguyen-lieu': [],
       sort: [],
-      'nguyen-lieu': []
+      status: 'active',
+      view: 'safe'
     }),
     findReviewService(db, {
       page: 1,

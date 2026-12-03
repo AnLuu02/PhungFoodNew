@@ -6,20 +6,23 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { memo } from 'react';
+import { ButtonAddToCart } from '~/components/buttons/add-to-cart-button';
 import ButtonToggleLike from '~/components/buttons/toggle-like-button';
 import { ButtonViewProduct } from '~/components/buttons/view-product-button';
 import { useFavorite } from '~/components/hooks/use-favorite';
-import { breakpoints } from '~/shared/constants/common.constants';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { toNumber } from '~/lib/utils/number';
+import { breakpoints } from '~/shared/constants/common.constants';
+import { ProductSafe } from '~/shared/types/trpc/product.types';
 import { useModalStore } from '~/stores/modal.store';
-import { ButtonAddToCart } from '~/components/buttons/add-to-cart-button';
-const ProductCardCarouselVertical = ({ data }: { data: ProductBase }) => {
+const ProductCardCarouselVertical = ({ data }: { data: ProductSafe }) => {
   const router = useRouter();
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.xs}px)`);
   const openModal = useModalStore(s => s.open);
   const isLiked = useFavorite(data?.id);
   const thumbnail = data?.thumbnailUrl || '/images/jpg/empty-300x240.jpg';
+  const price = toNumber(data?.price, 0);
+  const discount = toNumber(data?.discount, 0);
 
   return (
     <Card
@@ -72,13 +75,13 @@ const ProductCardCarouselVertical = ({ data }: { data: ProductBase }) => {
             </Tooltip>
           </Link>
           <Group m={0}>
-            {data?.discount > 0 && (
+            {discount > 0 && (
               <Text size='sm' c={'dimmed'} fw={700} td='line-through'>
-                {data?.discount ? `${formatPriceLocaleVi(data?.price)}` : `180.000đ`}
+                {discount ? `${formatPriceLocaleVi(price)}` : `180.000đ`}
               </Text>
             )}
             <Text size='md' fw={700} className='text-mainColor'>
-              {data?.price ? `${formatPriceLocaleVi(data?.price - data?.discount)} ` : `180.000đ`}
+              {price ? `${formatPriceLocaleVi(price - discount)} ` : `180.000đ`}
             </Text>
           </Group>
           <Flex align={'center'} gap={10} justify={'space-between'}>
@@ -100,8 +103,8 @@ const ProductCardCarouselVertical = ({ data }: { data: ProductBase }) => {
               item={{
                 product: {
                   id: data?.id,
-                  price: data?.price ?? 0,
-                  discount: data?.discount ?? 0,
+                  price,
+                  discount,
                   name: data?.name,
                   thumbnail
                 },
@@ -127,9 +130,9 @@ const ProductCardCarouselVertical = ({ data }: { data: ProductBase }) => {
           </Text>
         </Badge>
       </Card.Section>
-      {data?.discount > 0 && (
+      {discount > 0 && (
         <Badge color='red' pos={'absolute'} top={0} left={-10} pl={20}>
-          Giảm {data?.discount ? ((data?.discount / data?.price) * 100).toFixed(0) + '%' : '20%'}
+          Giảm {discount ? ((discount / price) * 100).toFixed(0) + '%' : '20%'}
         </Badge>
       )}
       {isLiked && (

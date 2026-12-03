@@ -3,7 +3,6 @@ import { IconDownload } from '@tabler/icons-react';
 import { Metadata } from 'next';
 import { CreateProductButton } from '~/app/admin/product/components/button';
 import TableProduct from '~/app/admin/product/components/tables/table-product';
-import { UserRole } from '~/shared/constants/user.constants';
 import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
@@ -16,22 +15,21 @@ export default async function ProductManagementPage({
     s?: string;
     page?: string;
     limit?: string;
-    filter?: string;
+    status?: string;
   };
 }) {
   const s = searchParams?.s || '';
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
-  const filter = searchParams?.filter;
+  const status = searchParams?.status as 'active' | 'inactive' | undefined;
   await Promise.allSettled([
-    api.Product.getProductsOnly.prefetch({ userRole: UserRole.ADMIN }),
     api.Product.admin.getSummary.prefetch(),
-    api.Product.find.prefetch({
+    api.Product.list.prefetch({
       page: +page,
       limit: +limit,
-      userRole: UserRole.ADMIN,
-      s,
-      filter: filter ? filter + '@#@$@@' : undefined
+      search: s,
+      view: 'detail',
+      status
     })
   ]);
 

@@ -2,11 +2,12 @@
 import { Box, Button, Grid, NumberInput, Select, Text, TextInput } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
+import { NotifyError } from '~/lib/helpers/ui/toast';
 import { caculateAmount } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { NotifyError } from '~/lib/helpers/ui/toast';
+import { toNumber } from '~/lib/utils/number';
 import { OrderItemInput } from '~/shared/schema/order.schema';
-import { getProductsOnly } from '~/shared/types/trpc/product.types';
+import { ProductOption } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
 const OrderItemForm = ({ index }: { index: number }) => {
@@ -16,17 +17,18 @@ const OrderItemForm = ({ index }: { index: number }) => {
     name: 'orderItems'
   });
   const [productOrderItem, setProductOrderItem] = useState<any>({});
-  const { data: products } = api.Product.getProductsOnly.useQuery({});
+  const { data } = api.Product.list.useQuery({ isAll: true, view: 'option' });
 
+  const products = (data?.items ?? []) as ProductOption[];
   const orderItems = watch(`orderItems`) as OrderItemInput[];
   const orderItem = watch(`orderItems.${index}`) as OrderItemInput;
 
   useEffect(() => {
     if (orderItem?.productId) {
-      const p = products?.find((product: getProductsOnly[number]) => product.id === orderItem?.productId);
+      const p = products?.find(product => product.id === orderItem?.productId);
       if (p?.id) {
         const totalPrice =
-          (p?.price ?? 0) * (orderItem?.quantity ?? 1) - (p?.discount ?? 0) * (orderItem?.quantity ?? 1);
+          toNumber(p?.price, 0) * (orderItem?.quantity ?? 1) - toNumber(p?.discount, 0) * (orderItem?.quantity ?? 1);
         setProductOrderItem(p);
         setValue(`orderItems.${index}.unitPrice`, p?.price);
         setValue(`orderItems.${index}.discount`, p?.discount);
@@ -90,10 +92,10 @@ const OrderItemForm = ({ index }: { index: number }) => {
                 searchable
                 {...field}
                 placeholder='Select products'
-                data={products?.map((product: getProductsOnly[number]) => ({
+                data={products?.map(product => ({
                   value: product.id,
                   label: product.name,
-                  disabled: !product.availableQuantity || orderItems.some(item => item.productId === product.id)
+                  disabled: orderItems.some(item => item.productId === product.id)
                 }))}
                 error={error?.message}
               />

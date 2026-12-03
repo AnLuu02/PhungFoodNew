@@ -11,7 +11,7 @@ import {
   getUserData,
   getVoucherData
 } from '~/lib/helpers/export/export-data';
-import { moneyToNumber } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { getServerAuthSession } from '~/server/auth';
 
 export async function GET(request: NextRequest) {
@@ -31,39 +31,39 @@ export async function GET(request: NextRequest) {
 
     switch (type) {
       case 'products':
-        exportData = await getProductData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getProductData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Mặc hàng';
         break;
       case 'materials':
-        exportData = await getMaterialData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getMaterialData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Nguyên liệu';
         break;
       case 'contacts':
-        exportData = await getContactData({ limit: moneyToNumber(limit), page: moneyToNumber(page), search: s });
+        exportData = await getContactData({ limit: toNumber(limit), page: toNumber(page), search: s });
         sheetName = 'Liên hệ / hợp tác';
         break;
       case 'categories':
-        exportData = await getCategoriesData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getCategoriesData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Danh Mục';
         break;
       case 'subCategories':
-        exportData = await getSubCategoriesData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getSubCategoriesData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Danh Mục Con';
         break;
       case 'reviews':
-        exportData = await getReviewData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getReviewData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Đánh giá';
         break;
       case 'vouchers':
-        exportData = await getVoucherData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getVoucherData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Mã giảm giá';
         break;
       case 'orders':
-        exportData = await getOrderData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getOrderData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Đơn hàng';
         break;
       case 'users':
-        exportData = await getUserData({ limit: moneyToNumber(limit), page: moneyToNumber(page), s });
+        exportData = await getUserData({ limit: toNumber(limit), page: toNumber(page), s });
         sheetName = 'Người dùng';
         break;
       default:

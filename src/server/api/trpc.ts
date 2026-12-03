@@ -5,6 +5,7 @@ import { ZodError } from 'zod';
 import { logActivity } from '~/server/modules/activity/activity.service';
 import { getServerAuthSession } from '../auth';
 import { db } from '../db';
+import { SerializeDecimal, serializeDecimals } from '../utils/serialize-decimal';
 
 export const createTRPCContext = async (opts: { headers: Headers }) => {
   const session = await getServerAuthSession();
@@ -33,9 +34,23 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
-export const publicProcedure = t.procedure;
+// Middleware tự động serialize Decimal -> number và cập nhật Return Type
+const serializeDecimalMiddleware = t.middleware(async ({ next }) => {
+  const result = await next();
 
-export const protectedProcedure = t.procedure.use(({ ctx, next, path }) => {
+  if (result.ok) {
+    return {
+      ...result,
+      data: serializeDecimals(result.data) as SerializeDecimal<typeof result.data>
+    };
+  }
+
+  return result;
+});
+
+export const publicProcedure = t.procedure.use(serializeDecimalMiddleware);
+
+export const protectedProcedure = t.procedure.use(serializeDecimalMiddleware).use(({ ctx, next }) => {
   if (!ctx.session || !ctx.session.user) {
     throw new TRPCError({
       code: 'UNAUTHORIZED',

@@ -2,9 +2,9 @@
 import { Button, Tooltip } from '@mantine/core';
 import { IconEye } from '@tabler/icons-react';
 import Link from 'next/link';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { ProductSafe } from '~/shared';
 import { useModalStore } from '~/stores/modal.store';
-export const ButtonViewProduct = ({ data, isMobile }: { data: ProductBase; isMobile?: boolean }) => {
+export const ButtonViewProduct = ({ data, isMobile }: { data: ProductSafe; isMobile?: boolean }) => {
   const openModal = useModalStore(s => s.open);
   return (
     <Tooltip label='Xem nhanh' key={data?.tag}>

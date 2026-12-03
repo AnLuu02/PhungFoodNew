@@ -6,6 +6,8 @@ import { NavigationFixed } from '~/components/web/header/components/navigation-f
 import HeaderWeb from '~/components/web/header/header-web';
 import { HeaderClient } from '~/components/web/header/sections/header-first';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
+import { FavoriteProvider } from '~/providers/favorite-provider';
+import { getServerAuthSession } from '~/server/auth';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
 import { api } from '~/trpc/server';
 
@@ -14,9 +16,13 @@ const getInitRestaurant = async () => {
 };
 
 const Layout = async ({ children }: { children: React.ReactNode }) => {
-  const restaurant = await getInitRestaurant();
+  const [restaurant, session] = await Promise.all([getInitRestaurant(), getServerAuthSession()]);
+  const userId = session?.user?.id;
+  const favourites = userId ? await api.FavouriteFood.getFilter({ keys: [userId] }) : undefined;
+
   return (
     <>
+      <FavoriteProvider favourites={favourites} />
       <HeaderClient restaurant={restaurant} />
       <HeaderWeb />
       <Box className='relative w-full pb-[70px] sm:pb-0'>

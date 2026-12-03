@@ -3,12 +3,12 @@ import { Button, Tooltip } from '@mantine/core';
 import { IconHeart, IconHeartFilled } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { memo, useCallback, useMemo } from 'react';
+import { useFavorite } from '~/components/hooks/use-favorite';
 import { NotifyError } from '~/lib/helpers/ui/toast';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { ProductSafe } from '~/shared';
 import { useFavoriteStore } from '~/stores/favorite.store';
 import { api } from '~/trpc/react';
-import { useFavorite } from '~/components/hooks/use-favorite';
-const ButtonToggleLike = ({ product, isLiked }: { product: ProductBase; isLiked?: boolean }) => {
+const ButtonToggleLike = ({ product, isLiked }: { product: ProductSafe; isLiked?: boolean }) => {
   const { data: session } = useSession();
   const toggle = useFavoriteStore(state => state.toggle);
   const utils = api.useUtils();

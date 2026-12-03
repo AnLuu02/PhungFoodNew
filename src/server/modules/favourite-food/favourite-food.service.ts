@@ -1,6 +1,14 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { moneyToNumber } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { FavouriteFoodDetail, FavouriteFoodOption, FavouriteFoodSafe, ListPaginationResult } from '~/shared';
+import { FavouriteFoodSearchParam } from './favourite-food.schema';
+import {
+  FAVOURITE_FOOD_DETAIL_SELECT,
+  FAVOURITE_FOOD_OPTION_SELECT,
+  FAVOURITE_FOOD_SAFE_SELECT
+} from './favourite-food.select';
+
 export const toggleFavouriteFoodService = async (db: PrismaClient, input: { productId: string; userId: string }) => {
   const { userId, productId } = input;
   const favourite_food = await db.$transaction(async tx => {
@@ -156,10 +164,92 @@ export const getFilterFavouriteFoodService = async (db: PrismaClient, input: { s
     ...ff,
     product: {
       ...ff.product,
-      price: moneyToNumber(ff.product.price),
-      discount: moneyToNumber(ff.product.discount)
+      price: toNumber(ff.product.price),
+      discount: toNumber(ff.product.discount)
     }
   }));
+};
+
+export const listFavouriteFoodService = async (
+  db: PrismaClient,
+  input: FavouriteFoodSearchParam & { keys: string[] }
+): Promise<ListPaginationResult<FavouriteFoodDetail | FavouriteFoodSafe | FavouriteFoodOption>> => {
+  const { limit, page, sortBy, sortOrder, view, isAll, search, keys } = input;
+
+  const where: Prisma.FavouriteFoodWhereInput = {
+    OR: [
+      {
+        productId: {
+          in: keys
+        }
+      },
+      {
+        userId: {
+          in: keys
+        }
+      }
+    ],
+    ...(search
+      ? {
+          OR: [
+            { id: search },
+            {
+              product: {
+                OR: [
+                  {
+                    tag: search
+                  },
+                  {
+                    name: search
+                  }
+                ]
+              }
+            },
+            {
+              user: {
+                OR: [
+                  {
+                    email: search
+                  },
+                  {
+                    name: search
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      : {})
+  };
+  const [total, totalQuery, favourite_foods] = await db.$transaction([
+    db.favouriteFood.count(),
+    db.favouriteFood.count({ where }),
+    db.favouriteFood.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      orderBy: {
+        createdAt: 'desc'
+      },
+      select:
+        view === 'detail'
+          ? FAVOURITE_FOOD_DETAIL_SELECT
+          : view === 'option'
+            ? FAVOURITE_FOOD_OPTION_SELECT
+            : FAVOURITE_FOOD_SAFE_SELECT
+    })
+  ]);
+
+  const totalPages = Math.ceil((search ? totalQuery : total) / limit);
+
+  return {
+    items: favourite_foods,
+    pagination: {
+      hasNext: Boolean(totalPages > page),
+      total,
+      totalPages,
+      totalFilter: totalQuery
+    }
+  };
 };
 
 export const getProductOwnerService = async (db: PrismaClient, input: { userId: string; productId: string }) => {
@@ -201,8 +291,8 @@ export const getProductOwnerService = async (db: PrismaClient, input: { userId: 
     ...favouriteFood,
     product: {
       ...favouriteFood.product,
-      price: moneyToNumber(favouriteFood.product.price),
-      discount: moneyToNumber(favouriteFood.product.discount)
+      price: toNumber(favouriteFood.product.price),
+      discount: toNumber(favouriteFood.product.discount)
     }
   };
 };

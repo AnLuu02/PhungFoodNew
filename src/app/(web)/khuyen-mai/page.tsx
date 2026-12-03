@@ -16,16 +16,15 @@ import {
 import { IconArrowRight, IconGift } from '@tabler/icons-react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { PromotionTabLayout } from '~/components/domain/promotion-tabs-layout';
-import { CardFeaturedOffer } from '~/components/web/cards/card-featured-offer';
-import { benefitLevel } from '~/lib/data/promotion-level';
-import { api } from '~/trpc/server';
-import { SectionHeading } from '~/components/common/section-heading';
-import { TextTyping } from '~/components/common/text-typing';
 import FooterSection from '~/app/(web)/khuyen-mai/components/footer-section';
 import InfoLevelUser from '~/app/(web)/khuyen-mai/components/info-level-user';
 import PromotionsReviewBlock from '~/app/(web)/khuyen-mai/components/promotions-review-block';
 import { SectionPromotions } from '~/app/(web)/khuyen-mai/components/section-promotions';
+import { SectionHeading } from '~/components/common/section-heading';
+import { TextTyping } from '~/components/common/text-typing';
+import { PromotionTabLayout } from '~/components/domain/promotion-tabs-layout';
+import { CardFeaturedOffer } from '~/components/web/cards/card-featured-offer';
+import { benefitLevel } from '~/lib/data/promotion-level';
 
 export const dynamic = 'force-static';
 
@@ -34,11 +33,6 @@ export const metadata: Metadata = {
   description: 'Cập nhật ưu đãi và giảm giá các món ăn miền Tây tại Phụng Food. Đặt hàng ngay để nhận ưu đãi.'
 };
 export default async function FoodPromotionPage() {
-  const productData = await api.Product.find({
-    page: 1,
-    limit: 6,
-    loai: 'san-pham-giam-gia'
-  });
   const bestDeal = {
     id: 1,
     name: 'Cơm gà xối mỡ miền Tây',
@@ -175,7 +169,7 @@ export default async function FoodPromotionPage() {
       </Box>
 
       <Box className='space-y-24 py-20' px={{ base: 10, sm: 30, md: 30, lg: 130 }}>
-        <SectionPromotions initialData={productData} />
+        <SectionPromotions />
         <Stack gap={'xl'}>
           <SectionHeading
             center

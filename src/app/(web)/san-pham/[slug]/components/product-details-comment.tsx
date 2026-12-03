@@ -1,9 +1,10 @@
 import { Badge, Group, Paper, Rating, Spoiler, Stack, Text, Title } from '@mantine/core';
 import Image from 'next/image';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared/types/trpc/product.types';
 
-export default function ProductDetails({ product }: { product: ProductBase }) {
+export default function ProductDetails({ product }: { product: ProductSafe }) {
   return (
     <Paper withBorder p='md'>
       <Stack>
@@ -21,7 +22,7 @@ export default function ProductDetails({ product }: { product: ProductBase }) {
         </Title>
         <Group>
           <Badge size='lg' variant='filled'>
-            {formatPriceLocaleVi(product.price)}
+            {formatPriceLocaleVi(toNumber(product.price))}
           </Badge>
           <Group gap='xs'>
             <Rating value={product.rating} readOnly color={'#FFC522'} />

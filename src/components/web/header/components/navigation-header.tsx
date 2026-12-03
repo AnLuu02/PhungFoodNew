@@ -20,11 +20,12 @@ function NavigationHeader() {
     const data = categories?.items ?? [];
     if (data?.length) {
       data.forEach(c => {
-        void utils.Product.find.prefetch({
+        void utils.Product.list.prefetch({
           page: 1,
-          limit: 8,
+          limit: 6,
           'danh-muc': c?.tag,
-          loai: 'san-pham-ban-chay'
+          loai: 'san-pham-ban-chay',
+          view: 'safe'
         });
       });
     }

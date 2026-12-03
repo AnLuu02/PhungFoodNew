@@ -4,16 +4,16 @@ import Empty from '~/components/common/empty';
 import CustomPagination from '~/components/common/pagination';
 import ProductCardCarouselVertical from '~/components/web/cards/card-product-carousel-vertical';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
-import { FindProduct } from '~/shared/types/trpc/product.types';
+import { ListPaginationResult, ProductSafe } from '~/shared';
 
 export const MenuList = ({
   responseData,
   isLoading
 }: {
-  responseData: NonNullable<FindProduct>;
+  responseData: NonNullable<ListPaginationResult<ProductSafe>>;
   isLoading: boolean;
 }) => {
-  const products = responseData?.products || [];
+  const products = (responseData?.items || []) as ProductSafe[];
   return (
     <>
       {products?.length > 0 && (
@@ -30,7 +30,7 @@ export const MenuList = ({
               <>
                 <IconSoup size={12} className='italic' />
                 <Box ml={5} className='italic'>
-                  Hiển thị {products?.length} / {responseData?.pagination?.totalProducts || 0} kết quả được tìm thấy
+                  Hiển thị {products?.length} / {responseData?.pagination?.totalFilter || 0} kết quả được tìm thấy
                 </Box>
               </>
             }
@@ -47,7 +47,7 @@ export const MenuList = ({
               </GridCol>
             ))
           ) : products?.length > 0 ? (
-            products.map((item: NonNullable<FindProduct>['products'][number]) => (
+            products.map(item => (
               <GridCol key={item.id} span={{ base: 6, md: 4, lg: 3 }}>
                 <ProductCardCarouselVertical key={item.id} data={item} />
               </GridCol>

@@ -15,15 +15,14 @@ import { Quicksand } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
 import { TRPCReactProvider } from '~/trpc/react';
 
+import { mainTheme } from '~/app/theme';
 import ScrollToTop from '~/components/common/scroll-to-top';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import { hexToRgb } from '~/lib/utils/hex-to-rgb';
-import { FavoriteProvider } from '~/providers/favorite-provider';
 import { GlobalModalProvider } from '~/providers/global-modal-provider';
 import { getServerAuthSession } from '~/server/auth';
 import { THEME_KEY } from '~/shared/constants/redis-keys';
 import { api } from '~/trpc/server';
-import { mainTheme } from '~/app/theme';
 
 const quickSandFont = Quicksand({
   subsets: ['latin'],
@@ -79,8 +78,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const mainColor = theme?.primaryColor || '#00BFA6';
   const subColor = theme?.secondaryColor || '#f8c144';
 
-  const favourites = userId ? await api.FavouriteFood.getFilter({ keys: [userId] }) : undefined;
-
   return (
     <html
       lang='en'
@@ -115,7 +112,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <Notifications />
             <NextTopLoader />
             <ModalsProvider>
-              <FavoriteProvider favourites={favourites} />
               {children}
               <GlobalModalProvider />
             </ModalsProvider>

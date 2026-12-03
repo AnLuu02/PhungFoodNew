@@ -10,15 +10,16 @@ import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import dayjs from '~/lib/config/dayjs';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { getDatesObjBetween } from '~/lib/helpers/statistics';
-import { formatDateViVN, formatPriceLocaleVi, toNumber } from '~/lib/utils/format';
+import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNullableNumber } from '~/lib/utils/number';
 import { GetOverview, Period } from '~/shared/types';
 import { api } from '~/trpc/react';
 
 export default function ReportOverviewPageClient() {
   const [showAllChart, setShowAllChart] = useState(false);
   const searchParams = useSearchParams();
-  const startTimeToNum = toNumber(searchParams.get('startTime') ?? undefined);
-  const endTimeToNum = toNumber(searchParams.get('endTime') ?? undefined);
+  const startTimeToNum = toNullableNumber(searchParams.get('startTime')) ?? undefined;
+  const endTimeToNum = toNullableNumber(searchParams.get('endTime')) ?? undefined;
   const period = (searchParams.get('period') ?? '_all') as Period;
   const { data: overviews, isLoading } = api.Revenue.getOverview.useQuery({
     startTime: startTimeToNum,

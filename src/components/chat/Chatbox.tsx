@@ -32,25 +32,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { FoodCard } from '~/components/chat/food-card-chatbox';
 import { TypingIndicator } from '~/components/chat/typing-indicator';
-
-export type ChatMessage = {
-  sender: 'User' | 'Bot';
-  text: string;
-  timestamp: string;
-  products?: Product[];
-  showMoreUrl?: string | null;
-};
-
-export type Product = {
-  id: string;
-  name: string;
-  tag: string;
-  price: number;
-  discount?: number | null;
-  finalPrice: number;
-  image: string;
-  url: string;
-};
+import { ChatMessage } from './chat.type';
 
 const QUICK_HINTS = [
   'Tư vấn món bán chạy',

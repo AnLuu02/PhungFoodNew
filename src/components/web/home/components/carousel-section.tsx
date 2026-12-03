@@ -5,9 +5,9 @@ import { IconCheese, IconChevronLeft, IconChevronRight } from '@tabler/icons-rea
 import { memo, useCallback, useEffect, useState } from 'react';
 import Empty from '~/components/common/empty';
 import Reveal from '~/components/common/reveal';
-import { ProductBase } from '~/shared/types/trpc/product.types';
 import ProductCardCarouselVertical from '~/components/web/cards/card-product-carousel-vertical';
 import { CarouselSkeleton } from '~/components/web/home/components/carousel-skeleton';
+import { ProductSafe } from '~/shared/types/trpc/product.types';
 
 const TabsPanelCarousel = ({
   data,
@@ -15,7 +15,7 @@ const TabsPanelCarousel = ({
   fetching,
   posNav = 'left'
 }: {
-  data: ProductBase[];
+  data: ProductSafe[];
   loading: boolean;
   fetching: boolean;
   posNav?: 'left' | 'right' | 'none';

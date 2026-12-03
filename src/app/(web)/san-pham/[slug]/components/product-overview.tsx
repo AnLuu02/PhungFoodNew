@@ -3,14 +3,16 @@ import { IconRefresh, IconShieldCheck, IconTruck } from '@tabler/icons-react';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 
 import { ImageType } from '@prisma/client';
-import { ShareSocials } from '~/components/common/share-social';
-import type { ProductBase } from '~/shared/types/trpc/product.types';
 import ProductImage from '~/app/(web)/san-pham/[slug]/components/client/product-image';
 import PurchaseAction from '~/app/(web)/san-pham/[slug]/components/client/purchase-actions';
+import { ShareSocials } from '~/components/common/share-social';
+import { toNumber } from '~/lib/utils/number';
+import type { ProductDetail } from '~/shared/types/trpc/product.types';
 
-export const ProductOverview = ({ product }: { product: NonNullable<ProductBase> }) => {
+export const ProductOverview = ({ product }: { product: ProductDetail }) => {
   const inStock = product?.availableQuantity > 0;
-  const discount = product?.discount || 0;
+  const discount = toNumber(product?.discount, 0);
+  const price = toNumber(product?.price, 0);
   const { thumbnail, gallery } = product.imageForEntities.reduce(
     (acc: { thumbnail: string; gallery: string[] }, item: (typeof product)['imageForEntities'][number]) => {
       if (item.type === ImageType.THUMBNAIL) acc.thumbnail = item?.image?.url ?? '/images/jpg/empty-300x240.jpg';
@@ -23,12 +25,7 @@ export const ProductOverview = ({ product }: { product: NonNullable<ProductBase>
   return (
     <Grid>
       <GridCol span={{ base: 12, sm: 6, md: 6 }} className='relative top-0 h-fit sm:sticky sm:top-[70px]'>
-        <ProductImage
-          thumbnail={thumbnail}
-          gallery={gallery}
-          discount={product?.discount || 0}
-          tag={product?.tag || ''}
-        />
+        <ProductImage thumbnail={thumbnail} gallery={gallery} discount={discount} tag={product?.tag || ''} />
       </GridCol>
       <GridCol span={{ base: 12, sm: 6, md: 6 }} className='h-fit'>
         <Stack gap='md'>
@@ -67,12 +64,11 @@ export const ProductOverview = ({ product }: { product: NonNullable<ProductBase>
           <Divider />
           <Group align='center'>
             <Title order={2} className='font-quicksand text-subColor' fw={700}>
-              <b className='text-black dark:text-dark-text'>Giá:</b>{' '}
-              {formatPriceLocaleVi((product?.price || 0) - discount || 0)}
+              <b className='text-black dark:text-dark-text'>Giá:</b> {formatPriceLocaleVi(price - discount || 0)}
             </Title>
             {discount > 0 && (
               <Text size='sm' td='line-through' c='dimmed'>
-                Giá thị trường: {formatPriceLocaleVi(product?.price || 0)}
+                Giá thị trường: {formatPriceLocaleVi(price)}
               </Text>
             )}
           </Group>
@@ -80,7 +76,7 @@ export const ProductOverview = ({ product }: { product: NonNullable<ProductBase>
 
           {discount > 0 && (
             <Text size='sm' c='dimmed'>
-              Tiết kiệm: {formatPriceLocaleVi(product?.discount || 0)} so với giá thị trường
+              Tiết kiệm: {formatPriceLocaleVi(discount)} so với giá thị trường
             </Text>
           )}
 
@@ -104,7 +100,7 @@ export const ProductOverview = ({ product }: { product: NonNullable<ProductBase>
               Loại sản phẩm: {product?.subCategory?.name || 'Súp bông tuyết'}
             </Text>
             <Text c={'dimmed'} size='sm'>
-              Khuyến mãi: <b className='text-red-500'>giảm {formatPriceLocaleVi(product?.discount)}</b>
+              Khuyến mãi: <b className='text-red-500'>giảm {formatPriceLocaleVi(discount)}</b>
             </Text>
             <Text c={'dimmed'} size='sm'>
               Đã bán: <b className='text-red-500'>{product?.soldQuantity || 0}</b> sản phẩm

@@ -6,22 +6,27 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { memo, useMemo } from 'react';
+import { ButtonAddToCart } from '~/components/buttons/add-to-cart-button';
 import ButtonToggleLike from '~/components/buttons/toggle-like-button';
 import { ButtonViewProduct } from '~/components/buttons/view-product-button';
 import { useFavorite } from '~/components/hooks/use-favorite';
-import { breakpoints } from '~/shared/constants/common.constants';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { ProductBase } from '~/shared/types/trpc/product.types';
+import { toNumber } from '~/lib/utils/number';
+import { breakpoints } from '~/shared/constants/common.constants';
+import { ProductSafe } from '~/shared/types/trpc/product.types';
 import { useModalStore } from '~/stores/modal.store';
-import { ButtonAddToCart } from '~/components/buttons/add-to-cart-button';
-const ProductCardCarouselHorizontal = ({ data }: { data: ProductBase }) => {
+const ProductCardCarouselHorizontal = ({ data }: { data: ProductSafe }) => {
   const router = useRouter();
   const isMobile = useMediaQuery(`(max-width: ${breakpoints.xs}px)`);
   const openModal = useModalStore(s => s.open);
   const isLiked = useFavorite(data?.id);
   const thumbnail = data?.thumbnailUrl || '/images/jpg/empty-300x240.jpg';
-  const totalQuantityProduct = useMemo(() => {
-    return (data?.availableQuantity || 0) + (data?.soldQuantity || 0);
+  const [totalQuantityProduct, price, discount] = useMemo(() => {
+    return [
+      (data?.availableQuantity || 0) + (data?.soldQuantity || 0),
+      toNumber(data?.price, 0),
+      toNumber(data?.discount, 0)
+    ];
   }, [data]);
 
   return (
@@ -86,11 +91,11 @@ const ProductCardCarouselHorizontal = ({ data }: { data: ProductBase }) => {
           <Group>
             {data?.discount && (
               <Text size='sm' c={'dimmed'} td='line-through'>
-                {formatPriceLocaleVi(data?.price || 0)}
+                {formatPriceLocaleVi(price || 0)}
               </Text>
             )}
             <Text size='md' fw={700} className='text-mainColor'>
-              {formatPriceLocaleVi((data?.price || 0) - (data?.discount || 0))}
+              {formatPriceLocaleVi((price || 0) - (discount || 0))}
             </Text>
           </Group>
           <Flex w={'100%'} align={'center'} gap={10} justify={'space-between'}>
@@ -98,8 +103,8 @@ const ProductCardCarouselHorizontal = ({ data }: { data: ProductBase }) => {
               item={{
                 product: {
                   id: data?.id,
-                  price: data?.price ?? 0,
-                  discount: data?.discount ?? 0,
+                  price,
+                  discount,
                   name: data?.name,
                   thumbnail
                 },
@@ -121,9 +126,9 @@ const ProductCardCarouselHorizontal = ({ data }: { data: ProductBase }) => {
           </Flex>
         </Flex>
       </Flex>
-      {data?.discount ? (
+      {discount ? (
         <Badge color='red' pos={'absolute'} top={10} left={8}>
-          Giảm {data?.discount ? ((data?.discount / data?.price) * 100).toFixed(0) + '%' : '20%'}
+          Giảm {discount ? ((discount / price) * 100).toFixed(0) + '%' : '20%'}
         </Badge>
       ) : (
         ''

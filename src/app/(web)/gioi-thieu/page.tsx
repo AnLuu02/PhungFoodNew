@@ -29,20 +29,21 @@ import { Flex } from '@mantine/core';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import Reveal from '~/components/common/reveal';
-import { TextTyping } from '~/components/common/text-typing';
-import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
-import { journey, signatures, stats } from '~/shared/constants/about-us.constants';
-import { PAGE_KEY } from '~/shared/constants/redis-keys';
-import { GetInitAboutUs } from '~/shared/types/trpc/page.types';
-import { api } from '~/trpc/server';
-import { SectionHeading } from '~/components/common/section-heading';
 import { SectionFaqs } from '~/app/(web)/gioi-thieu/components/section-faqs';
 import { SectionMember } from '~/app/(web)/gioi-thieu/components/section-member';
 import { SectionMenuHighlights } from '~/app/(web)/gioi-thieu/components/section-menu-highlights';
 import { SectionProcessSteps } from '~/app/(web)/gioi-thieu/components/section-process-steps';
 import AboutReviewBlock from '~/app/(web)/gioi-thieu/components/section-testimonials';
 import { SectionValues } from '~/app/(web)/gioi-thieu/components/section-values';
+import Reveal from '~/components/common/reveal';
+import { SectionHeading } from '~/components/common/section-heading';
+import { TextTyping } from '~/components/common/text-typing';
+import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
+import { ProductSafe } from '~/shared';
+import { journey, signatures, stats } from '~/shared/constants/about-us.constants';
+import { PAGE_KEY } from '~/shared/constants/redis-keys';
+import { GetInitAboutUs } from '~/shared/types/trpc/page.types';
+import { api } from '~/trpc/server';
 
 export const dynamic = 'force-static';
 
@@ -61,6 +62,7 @@ const getInitAboutUs = async () => {
 export default async function AboutPage() {
   const data: GetInitAboutUs = await getInitAboutUs();
   const restaurant = data?.restaurant;
+  const productBestSaler = (data?.productBestSaler?.items ?? []) as ProductSafe[];
   return (
     <>
       <Box mx={{ base: -10, sm: -30, md: -30, lg: -130 }} mt={-16}>
@@ -322,7 +324,7 @@ export default async function AboutPage() {
 
         <SectionProcessSteps />
 
-        <SectionMenuHighlights productsPagination={data.productBestSaler} />
+        <SectionMenuHighlights products={productBestSaler} />
 
         <SectionMember />
 
