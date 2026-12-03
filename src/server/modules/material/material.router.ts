@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import {
   activityLogger,
@@ -7,13 +6,14 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { viewPreset1Schema } from '~/shared';
 import { baseMaterialSchema } from '~/shared/schema/material.schema';
+import { listMaterialInputSchema } from './material.schema';
 import {
   createManyMaterialService,
   deleteMaterialService,
-  findMaterialService,
-  getAllMaterialService,
-  getOneMaterialService,
+  getMaterialByIdOrTag,
+  listMaterialService,
   upsertMaterialService
 } from './material.service';
 
@@ -40,16 +40,9 @@ const adminMaterialRouter = createTRPCRouter({
 export const materialRouter = createTRPCRouter({
   admin: adminMaterialRouter,
 
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional(),
-        include: z.custom<Prisma.MaterialInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findMaterialService(ctx.db, input)),
+  list: publicProcedure
+    .input(listMaterialInputSchema)
+    .query(async ({ ctx, input }) => await listMaterialService(ctx.db, input)),
   createMany: publicProcedure
     .input(
       z.object({
@@ -67,23 +60,15 @@ export const materialRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => await deleteMaterialService(ctx.db, input)),
 
-  getOne: publicProcedure
+  getByIdOrTag: publicProcedure
     .input(
       z.object({
         key: z.string(),
-        include: z.custom<Prisma.MaterialInclude>().optional()
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await getOneMaterialService(ctx.db, input)),
-  getAll: publicProcedure
-    .input(
-      z
-        .object({
-          include: z.custom<Prisma.MaterialInclude>().optional()
-        })
-        .optional()
-    )
-    .query(async ({ ctx, input }) => await getAllMaterialService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await getMaterialByIdOrTag(ctx.db, input)),
+
   upsert: publicProcedure
     .use(requirePermission('update:material'))
     .use(requirePermission('create:material'))

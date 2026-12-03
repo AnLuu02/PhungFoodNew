@@ -3,8 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Grid, GridCol, Select, Textarea, TextInput } from '@mantine/core';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import { categoryMaterials } from '~/shared/constants/common.constants';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { MaterialSafe } from '~/shared';
+import { categoryMaterials } from '~/shared/constants/common.constants';
 import { baseMaterialSchema, MaterialInput } from '~/shared/schema/material.schema';
 import { api } from '~/trpc/react';
 
@@ -15,7 +16,12 @@ export default function MaterialUpsert({
   materialId?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Material.getOne.useQuery({ key: materialId || '' }, { enabled: !!materialId });
+  const { data } = api.Material.getByIdOrTag.useQuery(
+    { key: String(materialId), view: 'safe' },
+    { enabled: !!materialId }
+  );
+
+  const material = data as MaterialSafe;
 
   const {
     control,
@@ -33,16 +39,16 @@ export default function MaterialUpsert({
     }
   });
   useEffect(() => {
-    if (data?.id) {
+    if (material) {
       reset({
-        id: data?.id || '',
-        name: data?.name,
-        tag: data?.tag || '',
-        description: data?.description || '',
-        category: data?.category
+        id: material?.id || '',
+        name: material?.name,
+        tag: material?.tag || '',
+        description: material?.description || '',
+        category: material?.category
       });
     }
-  }, [data, reset]);
+  }, [material, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Material.upsert.useMutation({

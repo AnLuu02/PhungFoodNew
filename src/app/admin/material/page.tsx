@@ -17,11 +17,11 @@ export default async function MaterialManagementPage({
     limit?: string;
   };
 }) {
-  const s = searchParams?.s || '';
+  const s = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
-    api.Material.find.prefetch({ page: +page, limit: +limit, s }),
+    api.Material.list.prefetch({ page: +page, limit: +limit, search: s, view: 'safe' }),
     api.Material.admin.getSummary.prefetch()
   ]);
   return (

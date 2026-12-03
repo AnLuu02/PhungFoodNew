@@ -1,5 +1,6 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { MATERIAL_DETAIL_SELECT, MATERIAL_OPTION_SELECT, MATERIAL_SAFE_SELECT } from './material.select';
 
-export type FindMaterial = RouterOutputs['Material']['find'];
-export type GetAllMaterial = RouterOutputs['Material']['getAll'];
-export type GetOneMaterial = RouterOutputs['Material']['getOne'];
+export type MaterialOption = Prisma.MaterialGetPayload<{ select: typeof MATERIAL_OPTION_SELECT }>;
+export type MaterialDetail = Prisma.MaterialGetPayload<{ select: typeof MATERIAL_DETAIL_SELECT }>;
+export type MaterialSafe = Prisma.MaterialGetPayload<{ select: typeof MATERIAL_SAFE_SELECT }>;

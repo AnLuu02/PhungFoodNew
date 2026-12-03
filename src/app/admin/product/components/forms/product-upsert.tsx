@@ -26,7 +26,7 @@ import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/
 import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { ProductDetail } from '~/shared';
+import { MaterialOption, ProductDetail } from '~/shared';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
@@ -43,13 +43,14 @@ export default function ProductUpsert({
 
   const [imageDeleted, setImageDeleted] = useState<string[]>([]);
   const { data: subCategoryData } = api.SubCategory.listDetail.useQuery({ isAll: true });
-  const { data: materials } = api.Material.getAll.useQuery();
+  const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'option' });
   const { data, isLoading } = api.Product.getByIdOrTag.useQuery(
     { key: productId || '', view: 'detail' },
     { enabled: !!productId }
   );
   const subCategories = subCategoryData?.items ?? [];
   const product = data as ProductDetail;
+  const materials = (fetchMaterials?.items ?? []) as MaterialOption[];
 
   const formFields = useForm<ProductInput>({
     resolver: zodResolver(productInputSchema),
@@ -92,7 +93,7 @@ export default function ProductUpsert({
         soldQuantity: product?.soldQuantity || 0,
         isActive: product?.isActive || false,
         subCategoryId: product?.subCategory?.id,
-        materials: Array.isArray(product?.materials) ? product.materials.map((material: any) => material.id) : [],
+        materials: Array.isArray(product?.materials) ? product.materials.map(material => material.id) : [],
         descriptionDetailJson: product?.descriptionDetailJson || {},
         descriptionDetailHtml: product?.descriptionDetailHtml || '<p>Đang cập nhật</p>',
         thumbnailUrl: product?.thumbnailUrl ?? undefined,

@@ -31,7 +31,7 @@ import { formatDateViVN } from '~/lib/utils/format';
 import { randomColorHex } from '~/lib/utils/random-color-hex';
 import { categoryMaterials } from '~/shared/constants/common.constants';
 import { BADGE_COLORS } from '~/shared/constants/helper.constants';
-import { FindMaterial } from '~/shared/types/trpc/material.types';
+import { MaterialSafe } from '~/shared/types/trpc/material.types';
 import { api } from '~/trpc/react';
 
 type CategoryMaterialType = typeof categoryMaterials;
@@ -42,14 +42,19 @@ export default function TableMaterial() {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
 
-  const s = searchParams.get('s') || '';
+  const s = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data: dataClient, isLoading } = api.Material.find.useQuery({ page: +page, limit: +limit, s });
+  const { data, isLoading } = api.Material.list.useQuery({
+    page: +page,
+    limit: +limit,
+    search: s,
+    view: 'safe'
+  });
   const { data: summary } = api.Material.admin.getSummary.useQuery(undefined);
 
-  const currentItems = dataClient?.materials || [];
+  const currentItems = (data?.items || []) as MaterialSafe[];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
 
@@ -63,8 +68,8 @@ export default function TableMaterial() {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (dataClient?.pagination?.hasNext) {
-      void utils.Material.find.prefetch({ page: +page + 1, limit: +limit, s });
+    if (data?.pagination?.hasNext) {
+      void utils.Material.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'safe' });
     }
   }, [page]);
 
@@ -153,10 +158,10 @@ export default function TableMaterial() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row: FindMaterial['materials'][number], index: number) => (
+              currentItems.map((row, index: number) => (
                 <Table.Tr key={index}>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {row.name}
                     </Highlight>
                   </Table.Td>
@@ -169,7 +174,7 @@ export default function TableMaterial() {
                         control: 'flex w-full justify-end text-sm text-mainColor'
                       }}
                     >
-                      <Highlight size='sm' highlight={s}>
+                      <Highlight size='sm' highlight={s ?? ''}>
                         {row.description || 'Đang cập nhật'}
                       </Highlight>
                     </Spoiler>
@@ -205,7 +210,7 @@ export default function TableMaterial() {
 
       <Group justify='space-between' align='center' my={'md'}>
         <PageSizeSelector />
-        <CustomPagination totalPages={dataClient?.pagination?.totalPages || 1} />
+        <CustomPagination totalPages={data?.pagination?.totalPages || 1} />
       </Group>
     </>
   );

@@ -3,12 +3,12 @@ import { Checkbox, CheckIcon, Flex, Group, ScrollAreaAutosize, Stack, Text } fro
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Empty from '~/components/common/empty';
-import { GetAllMaterial } from '~/shared/types/trpc/material.types';
+import { MaterialSafe } from '~/shared/types/trpc/material.types';
 import { api } from '~/trpc/react';
 
 export const MaterialFilter = () => {
-  const { data, isLoading } = api.Material.getAll.useQuery();
-  const materials = data ?? [];
+  const { data, isLoading } = api.Material.list.useQuery({ isAll: true, view: 'safe' });
+  const materials = (data?.items ?? []) as MaterialSafe[];
   const params = useSearchParams();
   const [valueMaterials, setValueMaterials] = useState<string[]>([]);
   const router = useRouter();
@@ -55,7 +55,7 @@ export const MaterialFilter = () => {
         <Stack gap='xs' pr={'xs'}>
           <Checkbox.Group value={valueMaterials} onChange={setValueMaterials}>
             <Group mt='xs'>
-              {materials.map((type: GetAllMaterial[number]) => (
+              {materials.map(type => (
                 <Checkbox
                   icon={CheckIcon}
                   name='type'

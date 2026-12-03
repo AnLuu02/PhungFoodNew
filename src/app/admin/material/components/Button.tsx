@@ -14,12 +14,12 @@ import {
 } from '@mantine/core';
 import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { formatDataExcel } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { GetAllMaterial } from '~/shared/types/trpc/material.types';
-import { api } from '~/trpc/react';
 import MaterialUpsert from '~/app/admin/material/components/forms/material-upsert';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatDataExcel } from '~/lib/utils/format';
+import { MaterialSafe } from '~/shared/types/trpc/material.types';
+import { api } from '~/trpc/react';
 const mapFields: Record<string, string> = {
   'Tên nguyên liệu': 'name',
   Tag: 'tag',
@@ -97,14 +97,15 @@ export function CreateManyMaterialButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const fetchMaterials = api.Material.getAll.useQuery();
+  const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'safe' });
+  const materials = (fetchMaterials?.items ?? []) as MaterialSafe[];
   const handleExport = async () => {
-    if (!fetchMaterials.data || fetchMaterials.data.length === 0) {
+    if (materials.length === 0) {
       return NotifyError('Không có dữ liệu để xuất.');
     }
     const XLSX = await import('xlsx');
 
-    const exportData = fetchMaterials.data.map((item: GetAllMaterial[number]) => ({
+    const exportData = materials.map(item => ({
       ID: item.id,
       'Tên danh mục': item.name,
       Tag: item.tag,
@@ -128,7 +129,7 @@ export function CreateManyMaterialButton() {
             </Button>
           )}
         </FileButton>
-        <Button variant='danger' onClick={handleExport} disabled={fetchMaterials?.data?.length === 0}>
+        <Button variant='danger' onClick={handleExport} disabled={materials.length === 0}>
           Export Excel
         </Button>
       </Group>

@@ -17,7 +17,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
   const defaultProductQueryInput = getProductQueryInput({});
   await Promise.allSettled([
     api.Category.listDetail.prefetch({ isAll: true }),
-    api.Material.getAll.prefetch(),
+    api.Material.list.prefetch({ isAll: true, view: 'safe' }),
     api.Product.list.prefetch(defaultProductQueryInput, { staleTime: 30_000 })
   ]);
 

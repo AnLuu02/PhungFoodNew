@@ -4,14 +4,14 @@ import { toNumber } from '~/lib/utils/number';
 import { db } from '~/server/db';
 import { listCategoryService } from '~/server/modules/category/category.service';
 import { listContactService } from '~/server/modules/contact/contact.service';
-import { findMaterialService } from '~/server/modules/material/material.service';
+import { listMaterialService } from '~/server/modules/material/material.service';
 import { findOrderService } from '~/server/modules/order/order.service';
 import { listProductService } from '~/server/modules/product/product.service';
 import { findReviewService } from '~/server/modules/review/review.service';
 import { listSafeSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
 import { findVoucherService } from '~/server/modules/voucher/voucher.service';
-import { ProductDetail } from '~/shared';
+import { MaterialSafe, ProductDetail } from '~/shared';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
   const data = await findUserService(db, {
@@ -95,15 +95,19 @@ export async function getReviewData({ limit, page, s }: { limit: number; page: n
   }));
 }
 export async function getMaterialData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findMaterialService(db, {
+  const data = await listMaterialService(db, {
     limit,
     page,
-    s
+    search: s,
+    view: 'safe',
+    sortBy: 'createdAt',
+    sortOrder: 'desc'
   });
-  return data.materials.map(item => ({
+  const materials = (data?.items ?? []) as MaterialSafe[];
+  return materials.map(item => ({
     ID: item.id,
     Tên: item.name,
-    'Mô tả': item.description,
+    'Mô tả': item?.description ?? 'Đang cập nhật',
     'Danh mục': item.category,
     'Ngày tạo': dayjs(item.createdAt).format('DD-MM-YYYY')
   }));

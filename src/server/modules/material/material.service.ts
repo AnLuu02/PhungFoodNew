@@ -1,33 +1,38 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
-import { toNumber } from '~/lib/utils/number';
+import { ListPaginationResult, MaterialDetail, MaterialOption, MaterialSafe, ViewPreset1 } from '~/shared';
 import { MaterialInput } from '~/shared/schema/material.schema';
+import { ListMaterialInput } from './material.schema';
+import { MATERIAL_DETAIL_SELECT, MATERIAL_OPTION_SELECT, MATERIAL_SAFE_SELECT } from './material.select';
 
-export const findMaterialService = async (
+export const listMaterialService = async (
   db: PrismaClient,
-  input: { page: number; limit: number; s?: string; include?: Prisma.MaterialInclude }
-) => {
-  const { page, limit, s, include } = input;
-  const searchQuery = s?.trim();
+  input: ListMaterialInput
+): Promise<ListPaginationResult<MaterialSafe | MaterialDetail | MaterialOption>> => {
+  const { page, limit, sortBy, sortOrder, view, isAll, search } = input;
   const where: Prisma.MaterialWhereInput = {
-    OR: [
-      {
-        name: { contains: searchQuery, mode: 'insensitive' }
-      },
-      {
-        tag: { contains: searchQuery, mode: 'insensitive' }
-      },
-      {
-        description: { contains: searchQuery, mode: 'insensitive' }
-      },
-      {
-        category: {
-          contains: searchQuery,
-          mode: 'insensitive'
+    ...(search
+      ? {
+          OR: [
+            {
+              name: { contains: search, mode: 'insensitive' }
+            },
+            {
+              tag: { contains: search, mode: 'insensitive' }
+            },
+            {
+              description: { contains: search, mode: 'insensitive' }
+            },
+            {
+              category: {
+                contains: search,
+                mode: 'insensitive'
+              }
+            }
+          ]
         }
-      }
-    ]
+      : {})
   };
   const [totalMaterials, totalMaterialsQuery, materials] = await db.$transaction([
     db.material.count(),
@@ -35,29 +40,23 @@ export const findMaterialService = async (
       where
     }),
     db.material.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
       orderBy: {
-        createdAt: 'desc'
+        [sortOrder]: sortBy
       },
-      include: {
-        ...(include ?? {}),
-        products: true
-      }
+      select:
+        view === 'detail' ? MATERIAL_DETAIL_SELECT : view === 'option' ? MATERIAL_OPTION_SELECT : MATERIAL_SAFE_SELECT
     })
   ]);
-  const totalPages = Math.ceil(
-    s?.trim() ? (totalMaterialsQuery == 0 ? 1 : totalMaterialsQuery / limit) : totalMaterials / limit
-  );
+  const totalPages = Math.ceil((search ? totalMaterialsQuery : totalMaterials) / limit);
 
   return {
-    materials: materials.map(m => ({
-      ...m,
-      products: m.products.map(p => ({ ...p, price: toNumber(p.price), discount: toNumber(p.discount) }))
-    })),
+    items: materials,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalMaterials,
+      totalFilter: totalMaterialsQuery,
       totalPages
     }
   };
@@ -105,32 +104,19 @@ export const deleteMaterialService = async (db: PrismaClient, input: { id: strin
   };
 };
 
-export const getOneMaterialService = async (
-  db: PrismaClient,
-  input: { key: string; include?: Prisma.MaterialInclude }
-) => {
-  const { key, include } = input;
+export const getMaterialByIdOrTag = async (db: PrismaClient, input: { key: string; view: ViewPreset1 }) => {
+  const { key, view } = input;
   const material = await db.material.findFirst({
     where: {
       OR: [{ id: key }, { tag: key }]
     },
-    include
+    select:
+      view === 'detail' ? MATERIAL_DETAIL_SELECT : view === 'option' ? MATERIAL_OPTION_SELECT : MATERIAL_SAFE_SELECT
   });
+  if (!material)
+    throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như nguyên liệu này chưa được thêm vào hệ thống.' });
 
   return material;
-};
-export const getAllMaterialService = async (db: PrismaClient, input?: { include?: Prisma.MaterialInclude }) => {
-  const materials = await db.material.findMany({
-    include: {
-      ...(input?.include ? input.include : {}),
-      products: true
-    }
-  });
-  if (!materials) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như nguyên liệu không tồn tại.' });
-  return materials.map(m => ({
-    ...m,
-    products: m.products.map(p => ({ ...p, price: toNumber(p.price), discount: toNumber(p.discount) }))
-  }));
 };
 
 export const upsertMaterialService = async (db: PrismaClient, input: MaterialInput) => {
