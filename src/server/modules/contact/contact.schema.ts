@@ -2,7 +2,14 @@ import z from 'zod';
 import { listInputSchema } from '~/shared';
 
 export const listContactInputSchema = listInputSchema.extend({
-  sortBy: z.enum(['createdAt', 'updatedAt', 'fullName', 'email', 'phone']).default('createdAt')
+  sort: z
+    .array(
+      z.object({
+        by: z.enum(['createdAt', 'updatedAt', 'fullName', 'email', 'phone']),
+        order: z.enum(['asc', 'desc'])
+      })
+    )
+    .default([])
 });
 
-export type ListContact = z.infer<typeof listContactInputSchema>;
+export type ListContactInput = z.infer<typeof listContactInputSchema>;

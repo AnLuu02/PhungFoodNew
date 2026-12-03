@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import {
@@ -8,14 +7,10 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { viewPreset1Schema } from '~/shared';
 import { baseReviewSchema } from '~/shared/schema/review.schema';
-import {
-  deleteReviewService,
-  findReviewService,
-  getBaseReviewService,
-  getReviewForOwnerService,
-  upsertReviewService
-} from './review.service';
+import { listReviewInputSchema } from './review.schema';
+import { deleteReviewService, getReviewById, listReviewService, upsertReviewService } from './review.service';
 
 const adminReviewRouter = createTRPCRouter({
   getSummary: protectedProcedure.query(async ({ ctx }) => {
@@ -40,36 +35,16 @@ const adminReviewRouter = createTRPCRouter({
 export const reviewRouter = createTRPCRouter({
   admin: adminReviewRouter,
 
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional(),
-        relationId: z.string().optional(),
-        sort: z.array(z.string()).optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findReviewService(ctx.db, input)),
+  list: publicProcedure
+    .input(listReviewInputSchema)
+    .query(async ({ ctx, input }) => await listReviewService(ctx.db, input)),
 
   delete: publicProcedure
     .use(activityLogger)
     .use(requirePermission('delete:review'))
-    .input(
-      z.object({
-        id: z.string()
-      })
-    )
+    .input(z.string())
     .mutation(async ({ ctx, input }) => await deleteReviewService(ctx.db, input)),
 
-  getForOwner: publicProcedure
-    .input(
-      z.object({
-        ownerId: z.string(),
-        include: z.custom<Prisma.ReviewInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getReviewForOwnerService(ctx.db, input)),
   getReviewsOnlyForOwner: publicProcedure
     .input(
       z.object({
@@ -89,17 +64,14 @@ export const reviewRouter = createTRPCRouter({
       });
     }),
 
-  getReviewsOnly: publicProcedure.query(async ({ ctx, input }) => {
-    return await ctx.db.review.findMany({});
-  }),
-
-  getBase: publicProcedure
+  getById: publicProcedure
     .input(
       z.object({
-        key: z.string()
+        key: z.string(),
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await getBaseReviewService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await getReviewById(ctx.db, input)),
 
   upsert: publicProcedure
     .use(requirePermission('update:review'))

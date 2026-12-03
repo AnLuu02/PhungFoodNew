@@ -21,7 +21,7 @@ export default async function MaterialManagementPage({
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
-    api.Material.list.prefetch({ page: +page, limit: +limit, search: s, view: 'safe' }),
+    api.Material.list.prefetch({ page: +page, limit: +limit, search: s, view: 'safe', sort: [] }),
     api.Material.admin.getSummary.prefetch()
   ]);
   return (

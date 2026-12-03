@@ -38,12 +38,12 @@ const HomeWeb = async ({ banners, categories }: { banners: GetOneBanner; categor
 
   await Promise.all([
     ...initLoai.map(loai =>
-      api.Product.list.prefetch({ page: 1, limit: 6, loai, 'danh-muc': initCategory.tag, view: 'safe' })
+      api.Product.list.prefetch({ page: 1, limit: 6, loai, 'danh-muc': initCategory.tag, view: 'safe', sort: [] })
     ),
     ...initMaterials.map(material =>
-      api.Product.list.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material], view: 'safe' })
+      api.Product.list.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material], view: 'safe', sort: [] })
     ),
-    api.Product.list.prefetch({ page: 1, limit: 6, loai: 'san-pham-giam-gia', view: 'safe' })
+    api.Product.list.prefetch({ page: 1, limit: 6, loai: 'san-pham-giam-gia', view: 'safe', sort: [] })
   ]);
 
   return (

@@ -105,7 +105,7 @@ export function CreateManyRoleButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const { data: fetchRole } = api.Role.list.useQuery({ isAll: true, view: 'safe' });
+  const { data: fetchRole } = api.Role.list.useQuery({ isAll: true, view: 'safe', sort: [] });
   const roles = (fetchRole?.items ?? []) as RoleSafe[];
   const handleExport = async () => {
     if (roles.length === 0) {
@@ -333,7 +333,7 @@ export function CreateManyPermissionButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const { data: fetchPermission } = api.Permission.list.useQuery({ isAll: true, view: 'option' });
+  const { data: fetchPermission } = api.Permission.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const permissions = (fetchPermission?.items ?? []) as PermissionOption[];
   const handleExport = async () => {
     if (permissions.length === 0) {

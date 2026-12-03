@@ -38,7 +38,7 @@ export default function SystemActivityPage() {
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
       setSelectedItem([]);
-      utils.Activity.listSafe.invalidate();
+      utils.Activity.list.invalidate();
     },
     onError: e => {
       NotifyError(e?.message || 'Đã có lỗi không mong muốn xảy ra');

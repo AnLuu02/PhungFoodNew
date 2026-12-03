@@ -5,8 +5,8 @@ import { api, HydrateClient } from '~/trpc/server';
 
 const HeaderWeb = async () => {
   await Promise.all([
-    api.SubCategory.listDetail.prefetch({ isAll: true }),
-    api.Category.listDetail.prefetch({ isAll: true })
+    api.SubCategory.list.prefetch({ isAll: true, sort: [], view: 'detail' }),
+    api.Category.list.prefetch({ isAll: true, sort: [], view: 'detail' })
   ]);
   return (
     <HydrateClient>

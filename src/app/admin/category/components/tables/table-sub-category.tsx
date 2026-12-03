@@ -8,6 +8,7 @@ import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
+import { SubCategorySafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function TableSubCategory() {
@@ -17,22 +18,26 @@ export default function TableSubCategory() {
   const categoryKey = searchParams?.get('category') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
-  const { data, isLoading } = api.SubCategory.listSafe.useQuery({
+  const { data, isLoading } = api.SubCategory.list.useQuery({
     page: +page,
     limit: +limit,
     search: s,
-    filters: { status, categoryKey }
+    filters: { status, categoryKey },
+    sort: [],
+    view: 'safe'
   });
-  const currentItems = data?.items || [];
+  const currentItems = (data?.items || []) as SubCategorySafe[];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination?.hasNext) {
-      void utils.SubCategory.listSafe.prefetch({
+      void utils.SubCategory.list.prefetch({
         page: +page + 1,
         limit: +limit,
         search: s,
-        filters: { status, categoryKey }
+        filters: { status, categoryKey },
+        sort: [],
+        view: 'safe'
       });
     }
   }, [page]);

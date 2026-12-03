@@ -11,7 +11,7 @@ export const listRoleService = async (
   db: PrismaClient,
   input: ListRoleInput
 ): Promise<ListPaginationResult<RoleOption | RoleSafe | RoleDetail>> => {
-  const { page, limit, sortBy, sortOrder, isAll, search, view } = input;
+  const { page, limit, sort, isAll, search, view } = input;
 
   const where: Prisma.RoleWhereInput | undefined = search
     ? {
@@ -43,9 +43,9 @@ export const listRoleService = async (
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
       select: view === 'option' ? ROLE_OPTION_SELECT : view === 'safe' ? ROLE_SAFE_SELECT : ROLE_DETAIL_SELECT,
-      orderBy: {
-        [sortBy]: sortOrder
-      }
+      orderBy: sort.map(s => ({
+        [s.by]: s.order
+      }))
     })
   ]);
 

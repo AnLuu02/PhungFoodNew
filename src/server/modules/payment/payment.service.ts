@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
-import { ListPaginationResult, PaymentSafe, UserRole } from '~/shared';
+import { ListPaginationResult, PaymentDetail, PaymentOption, PaymentSafe, UserRole } from '~/shared';
 import { PaymentInput } from '~/shared/schema/payment.schema';
 import { ListPaymentInput } from './payment.schema';
 import { PAYMENT_DETAIL_SELECT, PAYMENT_OPTION_SELECT, PAYMENT_SAFE_SELECT } from './payment.select';
@@ -10,8 +10,8 @@ export const listPaymentService = async (
   db: PrismaClient,
   input: ListPaymentInput,
   session: Session | null
-): Promise<ListPaginationResult<PaymentSafe>> => {
-  const { page, limit, isAll, sortBy, sortOrder, search } = input;
+): Promise<ListPaginationResult<PaymentOption | PaymentSafe | PaymentDetail>> => {
+  const { page, limit, isAll, sort, search, view } = input;
 
   const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session.user.role) : false;
 
@@ -35,8 +35,11 @@ export const listPaymentService = async (
     db.payment.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      select: PAYMENT_SAFE_SELECT,
-      orderBy: { [sortBy]: sortOrder }
+      select:
+        view === 'option' ? PAYMENT_OPTION_SELECT : view === 'detail' ? PAYMENT_DETAIL_SELECT : PAYMENT_SAFE_SELECT,
+      orderBy: sort.map(s => ({
+        [s.by]: s.order
+      }))
     })
   ]);
   const totalPages = Math.ceil(
@@ -47,6 +50,7 @@ export const listPaymentService = async (
     pagination: {
       hasNext: Boolean(totalPages > page),
       total: totalPayments,
+      totalFilter: totalPaymentsQuery,
       totalPages
     }
   };
@@ -104,9 +108,4 @@ export const upsertPaymentService = async (db: PrismaClient, input: PaymentInput
       message: 'Nhà cũng cấp đã tồn tại.'
     });
   }
-};
-
-export const listOptionsService = async (db: PrismaClient) => {
-  const payment = await db.payment.findMany({ select: PAYMENT_OPTION_SELECT });
-  return payment;
 };

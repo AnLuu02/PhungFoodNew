@@ -17,13 +17,14 @@ import {
 } from '@mantine/core';
 import { IconCreditCard, IconSettings, IconSpacingVertical } from '@tabler/icons-react';
 import { useState } from 'react';
+import { PaymentOption } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function PaymentSettingsManagement() {
-  const { data } = api.Payment.listOptions.useQuery();
+  const { data } = api.Payment.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const [selectedPayment, setSelectedPayment] = useState('vnpay');
 
-  const payments = data ?? [];
+  const payments = (data?.items ?? []) as PaymentOption[];
   return (
     <>
       <Paper withBorder p='md'>

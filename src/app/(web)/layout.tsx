@@ -20,7 +20,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
   const [restaurant, session] = await Promise.all([getInitRestaurant(), getServerAuthSession()]);
   const userId = session?.user?.id;
   const favourites = (
-    userId ? await api.FavouriteFood.list({ keys: [userId], isAll: true, view: 'safe' }) : undefined
+    userId ? await api.FavouriteFood.list({ keys: [userId], isAll: true, view: 'safe', sort: [] }) : undefined
   ) as ListPaginationResult<FavouriteFoodSafe> | undefined;
 
   return (

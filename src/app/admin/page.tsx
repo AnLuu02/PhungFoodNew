@@ -35,7 +35,7 @@ import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytic
 import TimelineRecentActivity from '~/components/domain/timeline-recent-activity';
 import { buildChangeRateData } from '~/lib/helpers/statistics';
 import { formatMoneyShort } from '~/lib/utils/format';
-import { Period } from '~/shared/types';
+import { ActivityLogSafe, ListPaginationResult, Period } from '~/shared/types';
 import { api } from '~/trpc/server';
 
 const recentControl = [
@@ -79,7 +79,7 @@ const recentControl = [
 export default async function Dashboard() {
   const [revenue, logs] = await Promise.all([
     api.Revenue.getOverview({ period: '_all' }),
-    api.Activity.listSafe({ limit: 10, filters: { dateFrom: undefined, dateTo: undefined } })
+    api.Activity.list({ limit: 10, filters: { dateFrom: undefined, dateTo: undefined }, sort: [], view: 'safe' })
   ]);
   const dataRevenue = revenue
     ? [
@@ -290,7 +290,11 @@ export default async function Dashboard() {
           <GridCol span={{ base: 12, lg: 4 }}>
             <Box h={'100%'}>
               <TimelineRecentActivity
-                initData={{ data: logs, limit: 10, filters: { dateFrom: undefined, dateTo: undefined } }}
+                initData={{
+                  data: logs as ListPaginationResult<ActivityLogSafe>,
+                  limit: 10,
+                  filters: { dateFrom: undefined, dateTo: undefined }
+                }}
               />
             </Box>
           </GridCol>

@@ -1,18 +1,22 @@
 import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
-import { ListPaginationResult, SubCategoryDetail, SubCategorySafe } from '~/shared';
+import { ListPaginationResult, SubCategoryDetail, SubCategoryOption, SubCategorySafe } from '~/shared';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ImageClientInput } from '~/shared/schema/image.schema';
 import { SubCategoryInput } from '~/shared/schema/subCategory.schema';
 import { ListSubCategoryInput } from './sub-category.schema';
-import { SUB_CATEGORY_DETAIL_SELECT, SUB_CATEGORY_SAFE_SELECT } from './sub-category.select';
+import {
+  SUB_CATEGORY_DETAIL_SELECT,
+  SUB_CATEGORY_OPTION_SELECT,
+  SUB_CATEGORY_SAFE_SELECT
+} from './sub-category.select';
 
-export const listSafeSubCategoryService = async (
+export const listSubCategoryService = async (
   db: PrismaClient,
   input: ListSubCategoryInput
-): Promise<ListPaginationResult<SubCategorySafe>> => {
-  const { page, limit, sortBy, sortOrder, isAll, search, filters } = input;
+): Promise<ListPaginationResult<SubCategorySafe | SubCategoryDetail | SubCategoryOption>> => {
+  const { page, limit, sort, isAll, search, filters, view } = input;
   const where: Prisma.SubCategoryWhereInput = {
     ...(filters
       ? {
@@ -70,10 +74,15 @@ export const listSafeSubCategoryService = async (
     db.subCategory.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      select: SUB_CATEGORY_SAFE_SELECT,
-      orderBy: {
-        [sortBy]: sortOrder
-      }
+      select:
+        view === 'safe'
+          ? SUB_CATEGORY_SAFE_SELECT
+          : view === 'detail'
+            ? SUB_CATEGORY_DETAIL_SELECT
+            : SUB_CATEGORY_OPTION_SELECT,
+      orderBy: sort.map(s => ({
+        [s.by]: s.order
+      }))
     })
   ]);
   const totalPages = Math.ceil(
@@ -85,92 +94,12 @@ export const listSafeSubCategoryService = async (
     pagination: {
       hasNext: Boolean(totalPages > page),
       total: totalSubCategory,
+      totalFilter: totalSubCategoryQuery,
       totalPages
     }
   };
 };
 
-export const listDetailSubCategoryService = async (
-  db: PrismaClient,
-  input: ListSubCategoryInput
-): Promise<ListPaginationResult<SubCategoryDetail>> => {
-  const { page, limit, sortBy, sortOrder, isAll, search, filters } = input;
-  const where: Prisma.SubCategoryWhereInput = {
-    ...(filters
-      ? {
-          ...(filters?.status
-            ? {
-                isActive: filters?.status === 'active' ? true : false
-              }
-            : {}),
-          ...(filters?.categoryKey
-            ? {
-                category: {
-                  OR: [
-                    { tag: filters?.categoryKey },
-                    {
-                      name: filters?.categoryKey
-                    }
-                  ]
-                }
-              }
-            : {}),
-          ...(search
-            ? {
-                OR: [
-                  {
-                    name: { contains: search, mode: 'insensitive' }
-                  },
-                  {
-                    tag: { contains: search, mode: 'insensitive' }
-                  },
-                  {
-                    description: { contains: search, mode: 'insensitive' }
-                  },
-                  {
-                    category: {
-                      OR: [
-                        { tag: { contains: search, mode: 'insensitive' } },
-                        {
-                          name: { contains: search, mode: 'insensitive' }
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            : {})
-        }
-      : {})
-  };
-
-  const [totalSubCategory, totalSubCategoryQuery, subCategories] = await db.$transaction([
-    db.subCategory.count(),
-    db.subCategory.count({
-      where
-    }),
-    db.subCategory.findMany({
-      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
-      where,
-      select: SUB_CATEGORY_DETAIL_SELECT,
-      orderBy: {
-        [sortBy]: sortOrder
-      }
-    })
-  ]);
-  const totalPages = Math.ceil(
-    filters ? (totalSubCategoryQuery == 0 ? 1 : totalSubCategoryQuery / limit) : totalSubCategory / limit
-  );
-
-  return {
-    items: subCategories,
-    pagination: {
-      hasNext: Boolean(totalPages > page),
-      total: totalSubCategory,
-      totalPages
-    }
-  };
-};
 export const deleteSubCategoryService = async (db: PrismaClient, id: string) => {
   const deletedSubCategory = await db.subCategory.delete({ where: { id } });
   await ManageTagVi('delete', { oldTag: deletedSubCategory.tag });

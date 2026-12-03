@@ -22,7 +22,7 @@ export default function PermissionSection({
   onSelectedPermissions: (values: SelectedPermissions[]) => void;
 }) {
   const { data: user } = useSession();
-  const { data, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option' });
+  const { data, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const permissions = (data?.items ?? []) as PermissionOption[];
 
   const permissionsRender = useMemo(() => {

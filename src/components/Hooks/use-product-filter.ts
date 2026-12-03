@@ -1,5 +1,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useMemo } from 'react';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
+import { DirectProductSortField } from '~/server/modules/product';
 import { getProductQueryInput } from '~/server/modules/product/helpers';
 const parseSearchParams = (searchParams: URLSearchParams, arrayKeys: string[] = []): Record<string, unknown> => {
   const obj: Record<string, unknown> = {};
@@ -46,9 +48,9 @@ const parseSearchParams = (searchParams: URLSearchParams, arrayKeys: string[] = 
 
 export const useProductSearchParams = () => {
   const searchParams = useSearchParams();
-
   return useMemo(() => {
     const raw = parseSearchParams(searchParams, ['sort', 'nguyen-lieu']);
-    return getProductQueryInput(raw);
+    const sortObj = buildSortStandard<DirectProductSortField>(raw?.['sort'] as string | string[] | undefined);
+    return getProductQueryInput({ ...raw, sort: sortObj });
   }, [searchParams.toString()]);
 };

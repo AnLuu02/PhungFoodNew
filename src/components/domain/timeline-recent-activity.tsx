@@ -20,13 +20,15 @@ export default function TimelineRecentActivity({
   startTime?: number;
   endTime?: number;
 }) {
-  const { data, isLoading } = api.Activity.listSafe.useQuery(
+  const { data, isLoading } = api.Activity.list.useQuery(
     {
       limit: initData?.limit ?? 10,
       filters: {
         dateFrom: initData?.filters?.dateFrom,
         dateTo: initData?.filters?.dateTo
-      }
+      },
+      sort: [],
+      view: 'safe'
     },
     {
       ...(initData?.data
@@ -36,7 +38,7 @@ export default function TimelineRecentActivity({
         : {})
     }
   );
-  const recentActivities = data?.items ?? [];
+  const recentActivities = (data?.items ?? []) as ActivityLogSafe[];
 
   return (
     <Paper withBorder radius='xl' className='overflow-hidden bg-white dark:bg-transparent'>

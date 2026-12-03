@@ -1,14 +1,14 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { ContactSafe, ListPaginationResult } from '~/shared';
 import { ContactInput } from '~/shared/schema/contact.schema';
-import { ListContact } from './contact.schema';
+import { ListContactInput } from './contact.schema';
 import { CONTACT_SAFE_SELECT } from './contact.select';
 
 export const listContactService = async (
   db: PrismaClient,
-  input: ListContact
+  input: ListContactInput
 ): Promise<ListPaginationResult<ContactSafe>> => {
-  const { page, limit, isAll, sortBy, sortOrder, search } = input;
+  const { page, limit, isAll, sort, search } = input;
 
   const where: Prisma.ContactWhereInput | undefined = search
     ? {
@@ -40,7 +40,7 @@ export const listContactService = async (
     db.contact.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       select: CONTACT_SAFE_SELECT,
-      orderBy: { [sortBy]: sortOrder }
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
     })
   ]);
   const totalPages = Math.ceil(

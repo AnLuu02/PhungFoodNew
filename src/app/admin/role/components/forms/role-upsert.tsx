@@ -36,7 +36,7 @@ export default function RoleUpsert({
   roleId?: string;
   setOpened: Dispatch<SetStateAction<any>>;
 }) {
-  const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option' });
+  const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const { data, isLoading: isLoadingRole } = api.Role.getById.useQuery(
     { id: roleId || '', view: 'detail' },
     { enabled: !!roleId }

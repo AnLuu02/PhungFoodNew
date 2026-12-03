@@ -2,15 +2,15 @@ import { z } from 'zod';
 import { createTRPCRouter, protectedProcedure } from '~/server/api/trpc';
 import { db } from '~/server/db';
 import { listActivityLogInputSchema } from './activity.schema';
-import { listSafeActivityLogService } from './activity.service';
+import { listActivityLogService } from './activity.service';
 
 const CURSOR_LIMIT = 20;
 
 export const activityRouter = createTRPCRouter({
   // feed
-  listSafe: protectedProcedure
+  list: protectedProcedure
     .input(listActivityLogInputSchema)
-    .query(async ({ ctx, input }) => await listSafeActivityLogService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await listActivityLogService(ctx.db, input)),
 
   bulkDelete: protectedProcedure
     .input(

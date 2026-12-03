@@ -8,6 +8,7 @@ import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient, UploadedImage } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { CategorySafe } from '~/shared';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { SubCategoryInput, subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { useModalStore } from '~/stores/modal.store';
@@ -21,12 +22,12 @@ export default function SubCategoryUpsert({
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const openModal = useModalStore(s => s.open);
-  const { data: categoryData, isLoading } = api.Category.listSafe.useQuery({ isAll: true });
+  const { data: categoryData, isLoading } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'safe' });
   const { data, isLoading: isLoadingDataSubCategory } = api.SubCategory.getByIdOrTag.useQuery(String(subCategoryId), {
     enabled: !!subCategoryId
   });
 
-  const categories = categoryData?.items ?? [];
+  const categories = (categoryData?.items ?? []) as CategorySafe[];
 
   const formFields = useForm<SubCategoryInput>({
     resolver: zodResolver(subCategoryInputSchema),

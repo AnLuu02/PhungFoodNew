@@ -136,7 +136,11 @@ export default function UserUpsert({
           : undefined
     });
   };
-  const { data: fetchRoles, isLoading: rolesLoading } = api.Role.list.useQuery({ isAll: true, view: 'option' });
+  const { data: fetchRoles, isLoading: rolesLoading } = api.Role.list.useQuery({
+    isAll: true,
+    view: 'option',
+    sort: []
+  });
   const roles = (fetchRoles?.items ?? []) as RoleOption[];
   const [pointUserValue] = useDebouncedValue(formFields.watch('pointUser'), 500);
 

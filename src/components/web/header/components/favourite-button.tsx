@@ -20,7 +20,8 @@ const LikeButton = () => {
     void utils.FavouriteFood.list.prefetch({
       keys: userId ? [userId] : [],
       isAll: true,
-      view: 'safe'
+      view: 'safe',
+      sort: []
     });
   }, [userId]);
 

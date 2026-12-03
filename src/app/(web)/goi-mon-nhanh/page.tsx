@@ -2,7 +2,7 @@ import { Box, Grid, GridCol } from '@mantine/core';
 import { Metadata } from 'next';
 import { QuickMenu } from '~/app/(web)/goi-mon-nhanh/components/quick-menu';
 import { RecapCart } from '~/components/domain/recap-cart';
-import { ProductSafe } from '~/shared';
+import { CategoryDetail, ProductSafe } from '~/shared';
 import { api } from '~/trpc/server';
 
 export const revalidate = 60 * 60;
@@ -17,14 +17,15 @@ async function FastMenuPage() {
   const LIMIT_DATA = 10;
 
   const [categoriesData, initFindInfiniteProduct] = await Promise.all([
-    api.Category.listDetail({ isAll: true }),
+    api.Category.list({ isAll: true, sort: [], view: 'detail' }),
     api.Product.listInfiniteProduct({
       limit: LIMIT_DATA,
-      view: 'safe'
+      view: 'safe',
+      sort: []
     })
   ]);
 
-  const categories = categoriesData.items || [];
+  const categories = (categoriesData.items || []) as CategoryDetail[];
 
   const items = (initFindInfiniteProduct?.items ?? []) as ProductSafe[];
   const nextCursor = initFindInfiniteProduct?.nextCursor;

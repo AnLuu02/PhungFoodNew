@@ -1,28 +1,18 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
-import { buildSortFilter } from '~/lib/helpers/prisma';
+import { ListPaginationResult, ReviewDetail, ReviewOption, ReviewSafe, ViewPreset1 } from '~/shared';
 import { PRODUCT_KEY } from '~/shared/constants/redis-keys';
 import { ReviewInput } from '~/shared/schema/review.schema';
+import { ListReviewInput } from './review.schema';
+import { REVIEW_DETAIL_SELECT, REVIEW_OPTION_SELECT, REVIEW_SAFE_SELECT } from './review.select';
 
-type ReviewScalarFieldEnum = 'userId' | 'productId' | 'id' | 'rating';
-
-export const findReviewService = async (
+export const listReviewService = async (
   db: PrismaClient,
-  input: {
-    page: number;
-    limit: number;
-    s?: string;
-    relationId?: string;
-    sort?: string[];
-    options?: {
-      distinct?: Prisma.Enumerable<ReviewScalarFieldEnum>;
-    };
-  }
-) => {
-  const { page, limit, s, relationId, sort, options } = input;
-  const searchQuery = s?.trim();
-  const filterStar = s?.includes('-star') ? +s?.split('-')?.[0]! : undefined;
+  input: ListReviewInput
+): Promise<ListPaginationResult<ReviewOption | ReviewDetail | ReviewSafe>> => {
+  const { page, limit, sort, isAll, search, relationId, options, view } = input;
+  const filterStar = search?.includes('-star') ? +search?.split('-')?.[0]! : undefined;
   const where: Prisma.ReviewWhereInput = {
     ...(filterStar
       ? {
@@ -40,12 +30,12 @@ export const findReviewService = async (
           ]
         }
       : {}),
-    ...(searchQuery || relationId
+    ...(search || relationId
       ? {
           OR: [
             {
               comment: {
-                contains: searchQuery,
+                contains: search,
                 mode: 'insensitive'
               }
             },
@@ -54,7 +44,7 @@ export const findReviewService = async (
                 OR: [
                   {
                     name: {
-                      contains: searchQuery,
+                      contains: search,
                       mode: 'insensitive'
                     }
                   },
@@ -69,7 +59,7 @@ export const findReviewService = async (
                 OR: [
                   {
                     name: {
-                      contains: searchQuery,
+                      contains: search,
                       mode: 'insensitive'
                     }
                   },
@@ -85,36 +75,13 @@ export const findReviewService = async (
   };
   const [totalReviews, totalReviewsQuery, reviews] = await db.$transaction([
     db.review.count(),
-    db.review.count({
-      where,
-      orderBy: sort && sort?.length > 0 ? buildSortFilter(sort, ['rating']) : { createdAt: 'desc' }
-    }),
+    db.review.count({ where }),
     db.review.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       distinct: options?.distinct ? options.distinct : undefined,
       where,
-      orderBy: sort && sort?.length > 0 ? buildSortFilter(sort, ['rating']) : { createdAt: 'desc' },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            level: true,
-            pointUser: true,
-            avatarImage: { select: { type: true, altText: true, url: true } }
-          }
-        },
-        product: {
-          select: {
-            id: true,
-            name: true,
-            tag: true,
-            imageForEntities: { select: { type: true, altText: true, image: { select: { url: true } } } }
-          }
-        }
-      }
+      orderBy: sort.map(s => ({ [s.by]: s.order })),
+      select: view === 'option' ? REVIEW_OPTION_SELECT : view === 'safe' ? REVIEW_SAFE_SELECT : REVIEW_DETAIL_SELECT
     })
   ]);
   const totalPages = Math.ceil(
@@ -122,17 +89,20 @@ export const findReviewService = async (
   );
 
   return {
-    reviews,
+    items: reviews,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalReviews,
+      totalFilter: totalReviewsQuery,
       totalPages
     }
   };
 };
-export const deleteReviewService = async (db: PrismaClient, input: { id: string }) => {
+
+export const deleteReviewService = async (db: PrismaClient, id: string) => {
   try {
     const deleted = await db.review.delete({
-      where: { id: input.id }
+      where: { id }
     });
     const starReview = await db.review.findMany({
       where: { productId: deleted.productId }
@@ -162,42 +132,9 @@ export const deleteReviewService = async (db: PrismaClient, input: { id: string 
     });
   }
 };
-export const getReviewForOwnerService = async (
-  db: PrismaClient,
-  input: { ownerId: string; include?: Prisma.ReviewInclude }
-) => {
-  try {
-    const { ownerId, include } = input;
-    return await db.review.findMany({
-      where: {
-        OR: [
-          {
-            productId: ownerId
-          },
-          {
-            userId: ownerId
-          }
-        ]
-      },
-      include: {
-        ...(include ?? {}),
-        user: {
-          include: {
-            avatarImage: { select: { type: true, altText: true, url: true } }
-          }
-        }
-      }
-    });
-  } catch {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: 'Oops! Đợi chút nhé!. Có vấn đề rồi.'
-    });
-  }
-};
 
-export const getBaseReviewService = async (db: PrismaClient, input: { key: string }) => {
-  const key = input.key || '';
+export const getReviewById = async (db: PrismaClient, input: { key: string; view: ViewPreset1 }) => {
+  const { key, view } = input;
   try {
     return await db.review.findFirst({
       where: {
@@ -213,22 +150,7 @@ export const getBaseReviewService = async (db: PrismaClient, input: { key: strin
           }
         ]
       },
-      include: {
-        user: {
-          select: {
-            name: true,
-            email: true,
-            avatarImage: { select: { type: true, altText: true, url: true } }
-          }
-        },
-        product: {
-          select: {
-            name: true,
-            tag: true,
-            description: true
-          }
-        }
-      }
+      select: view === 'option' ? REVIEW_OPTION_SELECT : view === 'safe' ? REVIEW_SAFE_SELECT : REVIEW_DETAIL_SELECT
     });
   } catch {
     throw new TRPCError({
@@ -237,16 +159,7 @@ export const getBaseReviewService = async (db: PrismaClient, input: { key: strin
     });
   }
 };
-export const getReviewsOnlyService = async (db: PrismaClient) => {
-  try {
-    return await db.review.findMany();
-  } catch {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: 'Oops! Đợi chút nhé!. Có vấn đề rồi.'
-    });
-  }
-};
+
 export const upsertReviewService = async (db: PrismaClient, input: ReviewInput) => {
   const { id, ...data } = input;
   const result = await db.$transaction(async tx => {

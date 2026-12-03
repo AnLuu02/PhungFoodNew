@@ -23,8 +23,8 @@ export default async function PaymentManagementPage({
   const limit = searchParams?.limit ?? '5';
 
   await Promise.allSettled([
-    api.Payment.listOptions.prefetch(),
-    api.Payment.list.prefetch({ page: +page, limit: +limit, search })
+    api.Payment.list.prefetch({ isAll: true, view: 'option', sort: [] }),
+    api.Payment.list.prefetch({ page: +page, limit: +limit, search, sort: [] })
   ]);
 
   return (

@@ -7,10 +7,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ActiveMenuPageText } from '~/components/breadcrumbs/active-menu-page-text';
 import { BreadcrumbsBase } from '~/components/breadcrumbs/breadcrumbs-base';
+import { SubCategoryDetail } from '~/shared';
 import { api } from '~/trpc/react';
 export const BreadcrumbsComponent = () => {
-  const { data, isLoading } = api.SubCategory.listDetail.useQuery({ isAll: true });
-  const subCategories = data?.items ?? [];
+  const { data, isLoading } = api.SubCategory.list.useQuery({ isAll: true, sort: [], view: 'detail' });
+  const subCategories = (data?.items ?? []) as SubCategoryDetail[];
   const pathname = usePathname();
   return pathname === '/' ? (
     ''

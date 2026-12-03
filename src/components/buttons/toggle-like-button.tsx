@@ -22,7 +22,8 @@ const ButtonToggleLike = ({ product, isLiked }: { product: ProductSafe; isLiked?
     () => ({
       keys: userId ? [userId] : [],
       isAll: true,
-      view: 'safe' as const
+      view: 'safe' as const,
+      sort: []
     }),
     [userId]
   );

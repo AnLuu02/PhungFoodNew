@@ -32,30 +32,30 @@ export function SortFilter() {
 
           <GridCol span={12}>
             <Grid>
-              {dataSort.map(category => (
-                <GridCol span={12} key={category.tag}>
+              {dataSort.map(sort => (
+                <GridCol span={12} key={sort.tag}>
                   <Checkbox
-                    checked={valueSort?.includes(category.tag)}
+                    checked={valueSort?.includes(sort.tag)}
                     disabled={
-                      (category.tag === 'price-asc' && valueSort.includes('price-desc')) ||
-                      (category.tag === 'price-desc' && valueSort.includes('price-asc')) ||
-                      (category.tag === 'name-asc' && valueSort.includes('name-desc')) ||
-                      (category.tag === 'name-desc' && valueSort.includes('name-asc')) ||
-                      (category.tag === 'updatedAt-desc' && valueSort.includes('updatedAt-asc')) ||
-                      (category.tag === 'best-seller' && valueSort.includes('updatedAt-asc')) ||
-                      (category.tag === 'updatedAt-asc' && valueSort.includes('updatedAt-desc')) ||
-                      (category.tag === 'best-seller' && valueSort.includes('updatedAt-desc')) ||
-                      (category.tag === 'updatedAt-asc' && valueSort.includes('best-seller')) ||
-                      (category.tag === 'updatedAt-desc' && valueSort.includes('best-seller'))
+                      (sort.tag === 'price-asc' && valueSort.includes('price-desc')) ||
+                      (sort.tag === 'price-desc' && valueSort.includes('price-asc')) ||
+                      (sort.tag === 'name-asc' && valueSort.includes('name-desc')) ||
+                      (sort.tag === 'name-desc' && valueSort.includes('name-asc')) ||
+                      (sort.tag === 'updatedAt-desc' && valueSort.includes('updatedAt-asc')) ||
+                      (sort.tag === 'best-seller' && valueSort.includes('updatedAt-asc')) ||
+                      (sort.tag === 'updatedAt-asc' && valueSort.includes('updatedAt-desc')) ||
+                      (sort.tag === 'best-seller' && valueSort.includes('updatedAt-desc')) ||
+                      (sort.tag === 'updatedAt-asc' && valueSort.includes('best-seller')) ||
+                      (sort.tag === 'updatedAt-desc' && valueSort.includes('best-seller'))
                     }
-                    key={category.tag}
-                    label={category.name}
-                    value={category.tag}
+                    key={sort.tag}
+                    label={sort.name}
+                    value={sort.tag}
                     onChange={event => {
                       if (event.target.checked) {
-                        s.append('sort', category.tag);
+                        s.append('sort', sort.tag);
                       } else {
-                        s.delete('sort', category.tag);
+                        s.delete('sort', sort.tag);
                       }
                       router.push(`${pathname}?${s.toString()}`, { scroll: false });
                     }}

@@ -20,7 +20,8 @@ export const PromotionSection = () => {
       page: page,
       limit: perPage,
       loai: 'san-pham-giam-gia',
-      view: 'safe'
+      view: 'safe',
+      sort: []
     },
     {
       placeholderData: previousData => previousData
@@ -47,7 +48,8 @@ export const PromotionSection = () => {
         page: page + 1,
         limit: perPage,
         loai: 'san-pham-giam-gia',
-        view: 'safe'
+        view: 'safe',
+        sort: []
       });
     }
   }, [page]);

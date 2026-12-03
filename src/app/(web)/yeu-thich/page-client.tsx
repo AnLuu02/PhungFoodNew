@@ -14,7 +14,8 @@ export default function FavouritePageClient() {
     {
       keys: userId ? [userId] : [],
       isAll: true,
-      view: 'safe'
+      view: 'safe',
+      sort: []
     },
     {
       enabled: !!userId

@@ -7,11 +7,11 @@ import { listContactService } from '~/server/modules/contact/contact.service';
 import { listMaterialService } from '~/server/modules/material/material.service';
 import { findOrderService } from '~/server/modules/order/order.service';
 import { listProductService } from '~/server/modules/product/product.service';
-import { findReviewService } from '~/server/modules/review/review.service';
-import { listSafeSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
+import { listReviewService } from '~/server/modules/review/review.service';
+import { listSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
 import { findVoucherService } from '~/server/modules/voucher/voucher.service';
-import { MaterialSafe, ProductDetail } from '~/shared';
+import { CategorySafe, MaterialSafe, ProductDetail, ReviewSafe, SubCategorySafe } from '~/shared';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
   const data = await findUserService(db, {
@@ -78,12 +78,15 @@ export async function getProductData({ limit, page, s }: { limit: number; page: 
   }));
 }
 export async function getReviewData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findReviewService(db, {
+  const data = await listReviewService(db, {
     limit,
     page,
-    s
+    search: s,
+    view: 'safe',
+    sort: []
   });
-  return data.reviews.map(item => ({
+  const reviews = (data?.items ?? []) as ReviewSafe[];
+  return reviews.map(item => ({
     ID: item.id,
     'Người dùng': item?.user?.name ?? 'Khách hàng',
     'Email người dùng': item?.user?.email ?? 'Đang cập nhật',
@@ -100,8 +103,7 @@ export async function getMaterialData({ limit, page, s }: { limit: number; page:
     page,
     search: s,
     view: 'safe',
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
+    sort: []
   });
   const materials = (data?.items ?? []) as MaterialSafe[];
   return materials.map(item => ({
@@ -117,10 +119,11 @@ export async function getCategoriesData({ limit, page, s }: { limit: number; pag
     limit,
     page,
     search: s,
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
+    sort: [],
+    view: 'safe'
   });
-  return data.items.map(item => ({
+  const categories = (data?.items ?? []) as CategorySafe[];
+  return categories.map(item => ({
     'Mã Danh Mục': item.id,
     'Tên Danh Mục': item.name,
     'Mô tả': item.description,
@@ -129,14 +132,16 @@ export async function getCategoriesData({ limit, page, s }: { limit: number; pag
 }
 
 export async function getSubCategoriesData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await listSafeSubCategoryService(db, {
+  const data = await listSubCategoryService(db, {
     limit,
     page,
     search: s,
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
+    sort: [],
+    view: 'safe'
   });
-  return data.items.map(item => ({
+
+  const subCategories = (data?.items ?? []) as SubCategorySafe[];
+  return subCategories.map(item => ({
     'Mã Danh Mục Con': item.id,
     'Tên Danh Mục Con': item.name,
     'Thuộc danh mục': item.category.name,
@@ -149,8 +154,7 @@ export async function getContactData({ limit, page, search }: { limit: number; p
     limit,
     page,
     search,
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
+    sort: []
   });
   return data.items.map(item => ({
     'Tên Người dùng': item.fullName,

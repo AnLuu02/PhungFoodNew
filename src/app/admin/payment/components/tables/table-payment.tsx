@@ -8,6 +8,7 @@ import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
+import { PaymentDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function TablePayment() {
@@ -17,13 +18,19 @@ export default function TablePayment() {
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
 
-  const { data: dataClient, isLoading } = api.Payment.list.useQuery({ page: +page, limit: +limit, search });
-  const currentItems = dataClient?.items || [];
+  const { data: dataClient, isLoading } = api.Payment.list.useQuery({
+    page: +page,
+    limit: +limit,
+    search,
+    sort: [],
+    view: 'detail'
+  });
+  const currentItems = (dataClient?.items || []) as PaymentDetail[];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.Payment.list.prefetch({ page: +page + 1, limit: +limit, search });
+      void utils.Payment.list.prefetch({ page: +page + 1, limit: +limit, search, sort: [], view: 'detail' });
     }
   }, [page]);
 

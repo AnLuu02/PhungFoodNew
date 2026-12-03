@@ -97,7 +97,7 @@ export function CreateManyMaterialButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'safe' });
+  const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'safe', sort: [] });
   const materials = (fetchMaterials?.items ?? []) as MaterialSafe[];
   const handleExport = async () => {
     if (materials.length === 0) {

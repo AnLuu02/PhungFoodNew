@@ -50,7 +50,8 @@ export default function TableMaterial() {
     page: +page,
     limit: +limit,
     search: s,
-    view: 'safe'
+    view: 'safe',
+    sort: []
   });
   const { data: summary } = api.Material.admin.getSummary.useQuery(undefined);
 
@@ -69,7 +70,7 @@ export default function TableMaterial() {
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination?.hasNext) {
-      void utils.Material.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'safe' });
+      void utils.Material.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'safe', sort: [] });
     }
   }, [page]);
 

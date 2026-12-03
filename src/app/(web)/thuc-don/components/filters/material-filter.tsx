@@ -7,7 +7,7 @@ import { MaterialSafe } from '~/shared/types/trpc/material.types';
 import { api } from '~/trpc/react';
 
 export const MaterialFilter = () => {
-  const { data, isLoading } = api.Material.list.useQuery({ isAll: true, view: 'safe' });
+  const { data, isLoading } = api.Material.list.useQuery({ isAll: true, view: 'safe', sort: [] });
   const materials = (data?.items ?? []) as MaterialSafe[];
   const params = useSearchParams();
   const [valueMaterials, setValueMaterials] = useState<string[]>([]);

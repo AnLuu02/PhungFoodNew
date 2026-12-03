@@ -7,17 +7,18 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import MegaMenu from '~/components/web/header/components/mega-menu';
 import { navigationClientItem } from '~/lib/config/ui';
+import { CategoryDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 function NavigationHeader() {
-  const { data: categories } = api.Category.listDetail.useQuery({ isAll: true });
+  const { data: categories } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'detail' });
   const [imgMounted, setImgMounted] = useState(false);
   const pathname = usePathname();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const utils = api.useUtils();
   const handlePrefetchMegaMenu = useCallback(() => {
-    const data = categories?.items ?? [];
+    const data = (categories?.items ?? []) as CategoryDetail[];
     if (data?.length) {
       data.forEach(c => {
         void utils.Product.list.prefetch({
@@ -25,7 +26,8 @@ function NavigationHeader() {
           limit: 6,
           'danh-muc': c?.tag,
           loai: 'san-pham-ban-chay',
-          view: 'safe'
+          view: 'safe',
+          sort: []
         });
       });
     }

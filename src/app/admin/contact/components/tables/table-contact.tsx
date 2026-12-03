@@ -36,7 +36,7 @@ export default function TableContact() {
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data: dataClient, isLoading } = api.Contact.list.useQuery({ page: +page, limit: +limit, search });
+  const { data: dataClient, isLoading } = api.Contact.list.useQuery({ page: +page, limit: +limit, search, sort: [] });
   const { data: summary } = api.Contact.admin.getSummary.useQuery(undefined);
 
   const currentItems = dataClient?.items || [];
@@ -76,7 +76,7 @@ export default function TableContact() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.Contact.list.prefetch({ page: +page + 1, limit: +limit, search });
+      void utils.Contact.list.prefetch({ page: +page + 1, limit: +limit, search, sort: [] });
     }
   }, [page]);
 

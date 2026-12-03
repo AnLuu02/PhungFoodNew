@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 const Layout = async ({ children }: { children: React.ReactNode }) => {
   const defaultProductQueryInput = getProductQueryInput({});
   await Promise.allSettled([
-    api.Category.listDetail.prefetch({ isAll: true }),
-    api.Material.list.prefetch({ isAll: true, view: 'safe' }),
+    api.Category.list.prefetch({ isAll: true, sort: [], view: 'detail' }),
+    api.Material.list.prefetch({ isAll: true, view: 'safe', sort: [] }),
     api.Product.list.prefetch(defaultProductQueryInput, { staleTime: 30_000 })
   ]);
 

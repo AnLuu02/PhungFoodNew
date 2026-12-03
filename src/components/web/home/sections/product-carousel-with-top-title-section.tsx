@@ -20,7 +20,7 @@ export const ProductCarouselWithTopTitleSection = ({ title, imgaePositon = 'left
   const [active, setActive] = useState<string>(categories?.[0]?.tag ?? '');
 
   const { data, isLoading, isFetching } = api.Product.list.useQuery(
-    { page: 1, limit: 6, 'nguyen-lieu': [active], view: 'safe' },
+    { page: 1, limit: 6, 'nguyen-lieu': [active], view: 'safe', sort: [] },
     { enabled: !!active, placeholderData: previousData => previousData }
   );
 
@@ -30,7 +30,7 @@ export const ProductCarouselWithTopTitleSection = ({ title, imgaePositon = 'left
 
   const handlePrefetch = useCallback((material: string) => {
     if (active === material) return;
-    void utils.Product.list.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material], view: 'safe' });
+    void utils.Product.list.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material], view: 'safe', sort: [] });
   }, []);
 
   return (

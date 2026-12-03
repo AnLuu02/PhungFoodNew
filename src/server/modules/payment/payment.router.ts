@@ -6,7 +6,6 @@ import { listPaymentInputSchema } from './payment.schema';
 import {
   deletePaymentService,
   getPaymentByIdService,
-  listOptionsService,
   listPaymentService,
   upsertPaymentService
 } from './payment.service';
@@ -30,7 +29,5 @@ export const paymentRouter = createTRPCRouter({
     .use(requirePermission('create:payment'))
     .use(activityLogger)
     .input(basePaymentSchema)
-    .mutation(async ({ ctx, input }) => await upsertPaymentService(ctx.db, input)),
-
-  listOptions: publicProcedure.query(async ({ ctx }) => listOptionsService(ctx.db))
+    .mutation(async ({ ctx, input }) => await upsertPaymentService(ctx.db, input))
 });

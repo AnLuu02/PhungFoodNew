@@ -38,10 +38,17 @@ export default async function CategoryManagementPage({
   const status = (searchParams?.status as 'active' | 'inactive') ?? undefined;
   const categoryKey = searchParams?.category;
   await Promise.allSettled([
-    api.Category.listDetail.prefetch({ isAll: true }),
+    api.Category.list.prefetch({ isAll: true, sort: [], view: 'detail' }),
     api.Category.admin.getSummary.prefetch(),
-    api.Category.listSafe.prefetch({ page: +page, limit: +limit, search: s }),
-    api.SubCategory.listSafe.prefetch({ page: +page, limit: +limit, search: s, filters: { status, categoryKey } })
+    api.Category.list.prefetch({ page: +page, limit: +limit, search: s, sort: [], view: 'safe' }),
+    api.SubCategory.list.prefetch({
+      page: +page,
+      limit: +limit,
+      search: s,
+      filters: { status, categoryKey },
+      sort: [],
+      view: 'safe'
+    })
   ]);
   return (
     <HydrateClient>

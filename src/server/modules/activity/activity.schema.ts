@@ -1,6 +1,6 @@
 import { ActivityStatus } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema } from '~/shared';
+import { listInputSchema, viewPreset1Schema } from '~/shared';
 
 export const filterActivityLogInputSchema = z.object({
   entityType: z.string().optional(),
@@ -13,8 +13,16 @@ export const filterActivityLogInputSchema = z.object({
 });
 
 export const listActivityLogInputSchema = listInputSchema.extend({
+  view: viewPreset1Schema,
   cursor: z.string().nullish(),
-  sortBy: z.enum(['createdAt', 'updatedAt', 'status']).default('createdAt'),
+  sort: z
+    .array(
+      z.object({
+        by: z.enum(['createdAt', 'updatedAt', 'status']),
+        order: z.enum(['asc', 'desc'])
+      })
+    )
+    .default([]),
   filters: filterActivityLogInputSchema.optional()
 });
 

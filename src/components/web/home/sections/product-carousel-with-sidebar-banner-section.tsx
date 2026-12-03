@@ -43,7 +43,7 @@ export const ProductCarouselWithSidebarBannerSection = ({
   const [active, setActive] = useState<string>(categories.init.tag);
 
   const { data, isLoading, isFetching } = api.Product.list.useQuery(
-    { page: 1, limit: 6, loai, 'danh-muc': active, view: 'safe' },
+    { page: 1, limit: 6, loai, 'danh-muc': active, view: 'safe', sort: [] },
     { enabled: !!active, placeholderData: previousData => previousData }
   );
 
@@ -53,7 +53,7 @@ export const ProductCarouselWithSidebarBannerSection = ({
 
   const handlePrefetch = useCallback((categoryTag: string) => {
     if (active === categoryTag) return;
-    void utils.Product.list.prefetch({ page: 1, limit: 6, loai, 'danh-muc': categoryTag, view: 'safe' });
+    void utils.Product.list.prefetch({ page: 1, limit: 6, loai, 'danh-muc': categoryTag, view: 'safe', sort: [] });
   }, []);
 
   return (

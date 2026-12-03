@@ -8,10 +8,10 @@ import { FilterRating } from '~/app/(web)/thuc-don/components/filters/rating-fil
 import { CategoryDetail } from '~/shared/types/trpc/category.types';
 import { api } from '~/trpc/react';
 export function SidebarFilterContent() {
-  const { data, isLoading } = api.Category.listDetail.useQuery({ isAll: true });
+  const { data, isLoading } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'detail' });
   const params = useSearchParams();
 
-  const categories = data?.items ?? [];
+  const categories = (data?.items ?? []) as CategoryDetail[];
   return (
     <>
       <Card p={0} className='bg-gray-100 dark:bg-dark-card' mt={{ base: 'xs', md: 0 }} mb={20}>

@@ -95,7 +95,7 @@ export const listFavouriteFoodService = async (
   db: PrismaClient,
   input: FavouriteFoodSearchParam & { keys: string[] }
 ): Promise<ListPaginationResult<FavouriteFoodDetail | FavouriteFoodSafe | FavouriteFoodOption>> => {
-  const { limit, page, sortBy, sortOrder, view, isAll, search, keys } = input;
+  const { limit, page, sort, view, isAll, search, keys } = input;
 
   const where: Prisma.FavouriteFoodWhereInput = {
     OR: [

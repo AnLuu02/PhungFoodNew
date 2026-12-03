@@ -26,7 +26,7 @@ export default function UpdatePermissionForRole({
 }) {
   const { data, isLoading: isLoadingRole } = api.Role.getById.useQuery({ id, view: 'detail' }, { enabled: !!id });
   const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery(
-    { isAll: true, view: 'option' },
+    { isAll: true, view: 'option', sort: [] },
     {
       enabled: !!id
     }

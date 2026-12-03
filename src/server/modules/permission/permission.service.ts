@@ -22,7 +22,7 @@ export const listPermissionService = async (
   db: PrismaClient,
   input: ListPermissionInput
 ): Promise<ListPaginationResult<PermissionOption | PermissionSafe | PermissionDetail>> => {
-  const { page, limit, sortBy, sortOrder, view, isAll, search } = input;
+  const { page, limit, sort, view, isAll, search } = input;
   const where: Prisma.PermissionWhereInput | undefined = search
     ? {
         OR: [
@@ -41,9 +41,9 @@ export const listPermissionService = async (
     db.permission.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      orderBy: {
-        [sortBy]: sortOrder
-      },
+      orderBy: sort.map(s => ({
+        [s.by]: s.order
+      })),
       select:
         view === 'option'
           ? PERMISSION_OPTION_SELECT

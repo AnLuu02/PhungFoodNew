@@ -3,18 +3,18 @@ import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
-import { CategoryDetail, CategorySafe, ListPaginationResult, UserRole } from '~/shared';
+import { CategoryDetail, CategoryOption, CategorySafe, ListPaginationResult, UserRole } from '~/shared';
 import { CATEGORY_KEY } from '~/shared/constants/redis-keys';
 import { CategoryInput } from '~/shared/schema/category.schema';
 import { ListCategoryInput } from './category.schema';
-import { CATEGORY_DETAIL_SELECT, CATEGORY_SAFE_SELECT } from './category.select';
+import { CATEGORY_DETAIL_SELECT, CATEGORY_OPTION_SELECT, CATEGORY_SAFE_SELECT } from './category.select';
 
 export const listCategoryService = async (
   db: PrismaClient,
   input: ListCategoryInput,
   session?: Session | null
-): Promise<ListPaginationResult<CategorySafe>> => {
-  const { page, limit, isAll, sortBy, sortOrder, search } = input;
+): Promise<ListPaginationResult<CategorySafe | CategoryDetail | CategoryOption>> => {
+  const { page, limit, isAll, sort, search, view } = input;
 
   const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.role) : false;
 
@@ -43,8 +43,9 @@ export const listCategoryService = async (
     db.category.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      select: CATEGORY_SAFE_SELECT,
-      orderBy: { [sortBy]: sortOrder }
+      select:
+        view === 'safe' ? CATEGORY_SAFE_SELECT : view === 'detail' ? CATEGORY_DETAIL_SELECT : CATEGORY_OPTION_SELECT,
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
     })
   ]);
   const totalPages = Math.ceil(
@@ -60,62 +61,7 @@ export const listCategoryService = async (
     pagination: {
       hasNext: Boolean(totalPages > page),
       total: totalCategories,
-      totalPages
-    }
-  };
-};
-
-export const listCategoryDetailService = async (
-  db: PrismaClient,
-  input: ListCategoryInput,
-  session?: Session | null
-): Promise<ListPaginationResult<CategoryDetail>> => {
-  const { page, limit, isAll, sortBy, sortOrder, search } = input;
-
-  const isManager = session ? [UserRole.ADMIN, UserRole.STAFF].includes(session?.user?.role) : false;
-
-  const where: Prisma.CategoryWhereInput | undefined = search
-    ? {
-        ...(isManager ? {} : { isActive: true }),
-        OR: [
-          {
-            name: { contains: search, mode: 'insensitive' }
-          },
-          {
-            tag: { contains: search, mode: 'insensitive' }
-          },
-          {
-            description: { contains: search, mode: 'insensitive' }
-          }
-        ]
-      }
-    : undefined;
-
-  const [totalCategories, totalCategoriesQuery, categories] = await db.$transaction([
-    db.category.count(),
-    db.category.count({
-      where
-    }),
-    db.category.findMany({
-      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
-      where,
-      select: CATEGORY_DETAIL_SELECT,
-      orderBy: { [sortBy]: sortOrder }
-    })
-  ]);
-  const totalPages = Math.ceil(
-    Object.entries(input)?.length > 2
-      ? totalCategoriesQuery == 0
-        ? 1
-        : totalCategoriesQuery / limit
-      : totalCategories / limit
-  );
-
-  return {
-    items: categories,
-    pagination: {
-      hasNext: Boolean(totalPages > page),
-      total: totalCategories,
+      totalFilter: totalCategoriesQuery,
       totalPages
     }
   };

@@ -1,9 +1,11 @@
 import { Box, Button, Divider, Flex, Group, Stack, Text, Title } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { Metadata } from 'next';
-import { api, HydrateClient } from '~/trpc/server';
 import { CreateReviewButton } from '~/app/admin/review/components/button';
 import TableReview from '~/app/admin/review/components/tables/table-review';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
+import { DirectReviewSortField } from '~/server/modules/review';
+import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
   title: 'Quản lý đánh giá'
@@ -16,19 +18,23 @@ export default async function ReviewManagementPage({
     s?: string;
     page?: string;
     limit?: string;
-    sort?: string;
+    sort?: string | string[];
   };
 }) {
   const s = searchParams?.s || '';
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
-  const sortArr: string[] = (
-    searchParams?.sort && Array.isArray(searchParams?.sort) ? searchParams?.sort : [searchParams?.sort]
-  )?.filter(Boolean);
+  const sort = buildSortStandard<DirectReviewSortField>(searchParams?.sort);
 
   await Promise.allSettled([
-    api.Review.getReviewsOnly.prefetch(),
-    api.Review.find.prefetch({ page: +page, limit: +limit, s, sort: sortArr })
+    api.Review.list.prefetch({ isAll: true, view: 'option' }),
+    api.Review.list.prefetch({
+      page: +page,
+      limit: +limit,
+      search: s,
+      sort,
+      view: 'safe'
+    })
   ]);
 
   return (

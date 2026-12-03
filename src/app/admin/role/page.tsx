@@ -22,10 +22,11 @@ export default async function RoleManagementPage({
   await Promise.allSettled([
     api.Role.list.prefetch({
       isAll: true,
-      view: 'detail'
+      view: 'detail',
+      sort: []
     }),
-    api.Role.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail' }),
-    api.Permission.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail' })
+    api.Role.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail', sort: [] }),
+    api.Permission.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail', sort: [] })
   ]);
 
   return (

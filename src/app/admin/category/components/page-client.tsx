@@ -15,7 +15,7 @@ export default function CategoryClientManagementPage() {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'category' | 'subCategory'>('category');
-  const { data } = api.Category.listSafe.useQuery({ isAll: true });
+  const { data } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'safe' });
   const { data: summary } = api.Category.admin.getSummary.useQuery();
   const dataFilter = useMemo(() => {
     if (!summary) return [];
@@ -48,7 +48,7 @@ export default function CategoryClientManagementPage() {
     ];
   }, [summary]);
 
-  const categories = data?.items ?? [];
+  const categories = (data?.items ?? []) as CategorySafe[];
 
   return (
     <>

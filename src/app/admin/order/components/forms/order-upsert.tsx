@@ -24,6 +24,7 @@ import AddressSection from '~/components/forms/address-section';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { PaymentOption } from '~/shared';
 import { baseOrderSchema, OrderInput } from '~/shared/schema/order.schema';
 import { api } from '~/trpc/react';
 
@@ -101,8 +102,8 @@ export default function OrderUpsert({
     }
   }, [data, formFields.reset]);
 
-  const { data: dataPayments } = api.Payment.listOptions.useQuery();
-  const payments = dataPayments ?? [];
+  const { data: dataPayment } = api.Payment.list.useQuery({ isAll: true, view: 'option', sort: [] });
+  const payment = (dataPayment?.items ?? []) as PaymentOption[];
   const { data: users = [] } = api.User.getUsersOnly.useQuery();
   const utils = api.useUtils();
   const updateMutation = api.Order.upsert.useMutation({
@@ -147,7 +148,7 @@ export default function OrderUpsert({
                       originalAmount: 0,
                       status: OrderStatus.UNPAID,
                       userId: users?.[0]?.id,
-                      paymentId: payments?.[0]?.id,
+                      paymentId: payment?.[0]?.id,
                       orderItems: [],
                       delivery: {
                         email: 'anluu099@gmail.com',
@@ -262,7 +263,7 @@ export default function OrderUpsert({
                       label='Phương thức thanh toán'
                       searchable
                       placeholder=' Chọn phương thức thanh toán'
-                      data={payments?.map(payment => ({ value: payment.id, label: payment.name }))}
+                      data={payment?.map(p => ({ value: p.id, label: p.name }))}
                       error={formFields.formState.errors.paymentId?.message}
                     />
                   )}

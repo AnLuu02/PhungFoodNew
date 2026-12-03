@@ -3,9 +3,9 @@
 import { ActionIcon, Button, Modal, Title } from '@mantine/core';
 import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
+import ReviewUpsert from '~/app/admin/review/components/forms/review-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { api } from '~/trpc/react';
-import ReviewUpsert from '~/app/admin/review/components/forms/review-upsert';
 
 export function CreateReviewButton() {
   const [opened, setOpened] = useState(false);
@@ -73,7 +73,7 @@ export function DeleteReviewButton({ id }: { id: string }) {
               type: 'delete',
               customProps: {
                 onConfirm: async () => {
-                  await mutationDelete.mutateAsync({ id });
+                  await mutationDelete.mutateAsync(id);
                 }
               }
             });

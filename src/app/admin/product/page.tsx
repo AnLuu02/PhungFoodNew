@@ -29,7 +29,8 @@ export default async function ProductManagementPage({
       limit: +limit,
       search: s,
       view: 'detail',
-      status
+      status,
+      sort: []
     })
   ]);
 

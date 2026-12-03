@@ -8,12 +8,13 @@ import Empty from '~/components/common/empty';
 import DynamicCartButton from '~/components/web/header/components/dynamic-cart-button';
 import NavigationHeader from '~/components/web/header/components/navigation-header';
 import NavigationHeaderMobile from '~/components/web/header/components/navigation-header-mobile';
+import { SubCategoryDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 const Header3 = () => {
   const [imgMounted, setImgMounted] = useState(false);
-  const { data, isLoading } = api.SubCategory.listDetail.useQuery({ isAll: true });
-  const subCategories = data?.items ?? [];
+  const { data, isLoading } = api.SubCategory.list.useQuery({ isAll: true, sort: [], view: 'detail' });
+  const subCategories = (data?.items ?? []) as SubCategoryDetail[];
 
   return (
     <Flex

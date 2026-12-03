@@ -1,8 +1,8 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { db } from '~/server/db';
-import { ActivityLogSafe, ListPaginationResult } from '~/shared';
+import { ActivityLogDetail, ActivityLogOption, ActivityLogSafe, ListPaginationResult } from '~/shared';
 import { ListActivityLogInput } from './activity.schema';
-import { ACTIVITY_LOG_SAFE_SELECT } from './activity.select';
+import { ACTIVITY_LOG_DETAIL_SELECT, ACTIVITY_LOG_OPTION_SELECT, ACTIVITY_LOG_SAFE_SELECT } from './activity.select';
 
 export interface ActivityLogInput {
   action: string;
@@ -108,11 +108,11 @@ export const flushAll = async (): Promise<void> => {
 //   }, FLUSH_INTERVAL);
 // }
 
-export const listSafeActivityLogService = async (
+export const listActivityLogService = async (
   db: PrismaClient,
   input: ListActivityLogInput
-): Promise<ListPaginationResult<ActivityLogSafe>> => {
-  const { page, sortBy, sortOrder, isAll, search, limit, filters } = input;
+): Promise<ListPaginationResult<ActivityLogSafe | ActivityLogDetail | ActivityLogOption>> => {
+  const { page, sort, isAll, search, limit, filters, view } = input;
 
   const where: Prisma.ActivityLogWhereInput = {
     ...(filters?.entityType && { entityType: filters.entityType }),
@@ -157,8 +157,13 @@ export const listSafeActivityLogService = async (
     db.activityLog.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      select: ACTIVITY_LOG_SAFE_SELECT,
-      orderBy: { [sortBy]: sortOrder }
+      select:
+        view === 'option'
+          ? ACTIVITY_LOG_OPTION_SELECT
+          : view === 'detail'
+            ? ACTIVITY_LOG_DETAIL_SELECT
+            : ACTIVITY_LOG_SAFE_SELECT,
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
     })
   ]);
   const totalPages = Math.ceil(
@@ -170,6 +175,7 @@ export const listSafeActivityLogService = async (
     pagination: {
       hasNext: Boolean(totalPages > page),
       total: totalLogs,
+      totalFilter: totalLogsQuery,
       totalPages
     }
   };

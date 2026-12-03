@@ -27,11 +27,13 @@ export const ActivityFeed = ({
   const page = Number(searchParams.get('page') ?? 1);
   const limit = Number(searchParams.get('limit') ?? 20);
 
-  const { data, isLoading, error } = api.Activity.listSafe.useQuery({
+  const { data, isLoading, error } = api.Activity.list.useQuery({
     page,
     limit,
     search: s,
-    filters
+    filters,
+    sort: [],
+    view: 'safe'
   });
 
   if (isLoading)
@@ -51,7 +53,7 @@ export const ActivityFeed = ({
       </Paper>
     );
 
-  const logs = data?.items ?? [];
+  const logs = (data?.items ?? []) as ActivityLogSafe[];
 
   if (!logs.length)
     return (

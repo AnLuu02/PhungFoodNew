@@ -1,33 +1,19 @@
 import { z } from 'zod';
-import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 
 import { activityLogger, createTRPCRouter, publicProcedure, requirePermission } from '~/server/api/trpc';
-import { SUBCATEGORY_KEY } from '~/shared/constants/redis-keys';
 import { subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { listSubCategoryInputSchema } from './sub-category.schema';
 import {
   deleteSubCategoryService,
   getByIdOrTagService,
-  listDetailSubCategoryService,
-  listSafeSubCategoryService,
+  listSubCategoryService,
   upsertSubCategoryService
 } from './sub-category.service';
 
 export const subCategoryRouter = createTRPCRouter({
-  listSafe: publicProcedure
+  list: publicProcedure
     .input(listSubCategoryInputSchema)
-    .query(async ({ ctx, input }) => await listSafeSubCategoryService(ctx.db, input)),
-
-  listDetail: publicProcedure
-    .input(listSubCategoryInputSchema)
-    .query(
-      async ({ ctx, input }) =>
-        await withRedisCache(
-          SUBCATEGORY_KEY.listDetail,
-          () => listDetailSubCategoryService(ctx.db, input),
-          60 * 60 * 24
-        )
-    ),
+    .query(async ({ ctx, input }) => await listSubCategoryService(ctx.db, input)),
 
   delete: publicProcedure
     .use(requirePermission('delete:subCategory'))

@@ -1,13 +1,17 @@
 import { Box, Flex, Paper, Radio, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { Control, Controller } from 'react-hook-form';
+import { PaymentOption } from '~/shared';
 import { DeliveryCheckout } from '~/shared/schema/delivery.schema';
 import { api } from '~/trpc/react';
 
 export const PaymentForm = ({ control }: { control: Control<DeliveryCheckout, any, DeliveryCheckout> }) => {
-  const { data, isLoading } = api.Payment.listOptions.useQuery(undefined, {
-    enabled: !!control
-  });
-  const payment = data ?? [];
+  const { data, isLoading } = api.Payment.list.useQuery(
+    { view: 'option', isAll: true, sort: [] },
+    {
+      enabled: !!control
+    }
+  );
+  const payment = (data?.items ?? []) as PaymentOption[];
   return (
     <Paper withBorder p='md' mb='md'>
       <Box mb='md'>

@@ -21,7 +21,7 @@ export default async function ContactManagementPage({
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
     api.Contact.admin.getSummary.prefetch(),
-    api.Contact.list.prefetch({ page: +page, limit: +limit, search })
+    api.Contact.list.prefetch({ page: +page, limit: +limit, search, sort: [] })
   ]);
 
   return (

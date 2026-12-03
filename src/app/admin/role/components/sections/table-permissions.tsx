@@ -16,14 +16,20 @@ export default function TablePermission() {
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data, isLoading } = api.Permission.list.useQuery({ page: +page, limit: +limit, search: s, view: 'detail' });
+  const { data, isLoading } = api.Permission.list.useQuery({
+    page: +page,
+    limit: +limit,
+    search: s,
+    view: 'detail',
+    sort: []
+  });
 
   const currentItems = (data?.items || []) as PermissionDetail[];
 
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination?.hasNext) {
-      void utils.Permission.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
+      void utils.Permission.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail', sort: [] });
     }
   }, [page]);
 

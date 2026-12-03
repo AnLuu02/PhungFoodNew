@@ -84,13 +84,14 @@ export function CreateManyCategoryButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const { data: fetchCategories } = api.Category.listSafe.useQuery({ isAll: true });
+  const { data: fetchCategories } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'safe' });
   const handleExport = async () => {
-    if (!fetchCategories?.items || fetchCategories?.items?.length === 0) {
+    const categories = (fetchCategories?.items ?? []) as CategorySafe[];
+    if (categories.length === 0) {
       return NotifyError('Không có dữ liệu để xuất.');
     }
     const XLSX = await import('xlsx');
-    const exportData = fetchCategories?.items?.map((item: CategorySafe) => ({
+    const exportData = categories.map((item: CategorySafe) => ({
       ID: item.id,
       'Tên danh mục': item.name,
       Tag: item.tag,

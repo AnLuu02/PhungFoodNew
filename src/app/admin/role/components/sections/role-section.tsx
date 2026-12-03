@@ -46,7 +46,13 @@ export const RoleSection = () => {
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data, isLoading } = api.Role.list.useQuery({ page: +page, limit: +limit, search: s, view: 'detail' });
+  const { data, isLoading } = api.Role.list.useQuery({
+    page: +page,
+    limit: +limit,
+    search: s,
+    view: 'detail',
+    sort: []
+  });
 
   const [selectedRole, setSelectedRole] = useState<{
     mode: 'update:role' | 'update:permissionForRole';
@@ -68,7 +74,7 @@ export const RoleSection = () => {
 
   useEffect(() => {
     if (data?.pagination?.hasNext) {
-      void utils.Role.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
+      void utils.Role.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail', sort: [] });
     }
   }, [page]);
 

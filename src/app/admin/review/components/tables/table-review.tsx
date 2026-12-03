@@ -12,7 +12,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
-import { FindReview } from '~/shared/types/trpc/review.types';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
+import { DirectReviewSortField } from '~/server/modules/review';
+import { ReviewOption, ReviewSafe } from '~/shared/types/trpc/review.types';
 import { api } from '~/trpc/react';
 
 export default function TableReview() {
@@ -20,15 +22,23 @@ export default function TableReview() {
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
 
-  const s = searchParams.get('s') || '';
+  const s = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') || '5';
-  const sortArr = searchParams.getAll('sort');
 
-  const { data: dataClient, isLoading } = api.Review.find.useQuery({ page: +page, limit: +limit, s, sort: sortArr });
-  const { data: allDataClient } = api.Review.getReviewsOnly.useQuery(undefined);
+  const sort = buildSortStandard<DirectReviewSortField>(searchParams.getAll('sort'));
 
-  const currentItems = dataClient?.reviews || [];
+  const { data: dataClient, isLoading } = api.Review.list.useQuery({
+    page: +page,
+    limit: +limit,
+    search: s,
+    sort,
+    view: 'safe'
+  });
+  const { data } = api.Review.list.useQuery({ isAll: true, view: 'option', sort: [] });
+
+  const currentItems = (dataClient?.items || []) as ReviewSafe[];
+  const allDataClient = (data?.items ?? []) as ReviewOption[];
   const dataFilter = useMemo(() => {
     if (!allDataClient) return [];
     const summary = allDataClient.reduce(
@@ -81,7 +91,13 @@ export default function TableReview() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.Review.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Review.list.prefetch({
+        page: +page + 1,
+        limit: +limit,
+        search: s,
+        sort,
+        view: 'safe'
+      });
     }
   }, [page]);
 
@@ -128,8 +144,8 @@ export default function TableReview() {
               }}
               data={[
                 { value: 'all', label: 'Tất cả đánh giá' },
-                { value: 'rating-asc', label: 'Tăng dần' },
-                { value: 'rating-desc', label: 'Giảm dần' }
+                { value: 'rating.asc', label: 'Tăng dần' },
+                { value: 'rating.desc', label: 'Giảm dần' }
               ]}
             />
 
@@ -194,15 +210,15 @@ export default function TableReview() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((item: FindReview['reviews'][number]) => (
+              currentItems.map(item => (
                 <Table.Tr key={item.id}>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {item.user?.name ?? 'Khách hàng'}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {item.product?.name}
                     </Highlight>
                   </Table.Td>
@@ -210,7 +226,7 @@ export default function TableReview() {
                     <Badge color='blue'>{item.rating} ⭐</Badge>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Highlight size='sm' highlight={s}>
+                    <Highlight size='sm' highlight={s ?? ''}>
                       {item.comment || 'Đang cập nhật'}
                     </Highlight>
                   </Table.Td>

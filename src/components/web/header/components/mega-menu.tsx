@@ -30,14 +30,15 @@ import { api } from '~/trpc/react';
 export default function MegaMenu() {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<string | null>(null);
-  const { data: categoryData } = api.Category.listDetail.useQuery({ isAll: true });
+  const { data: categoryData } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'detail' });
   const { data: productData, isLoading: isLoadingProduct } = api.Product.list.useQuery(
     {
       page: 1,
       limit: 6,
       'danh-muc': activeTab ?? undefined,
       loai: 'san-pham-ban-chay',
-      view: 'safe'
+      view: 'safe',
+      sort: []
     },
     {
       enabled: !!activeTab
@@ -45,7 +46,7 @@ export default function MegaMenu() {
   );
 
   const products = (productData?.items ?? []) as ProductSafe[];
-  const categories = categoryData?.items ?? [];
+  const categories = (categoryData?.items ?? []) as CategoryDetail[];
 
   const subCategories = useMemo(() => {
     if (categories && Array.isArray(categories)) {

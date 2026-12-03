@@ -1,6 +1,8 @@
 import z from 'zod';
-import { listInputSchema } from '~/shared';
+import { listInputSchema, viewPreset1Schema } from '~/shared';
 
-export const listCategoryInputSchema = listInputSchema;
+export const listCategoryInputSchema = listInputSchema.extend({
+  view: viewPreset1Schema
+});
 
 export type ListCategoryInput = z.infer<typeof listCategoryInputSchema>;

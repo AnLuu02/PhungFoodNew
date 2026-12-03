@@ -10,7 +10,7 @@ export const listMaterialService = async (
   db: PrismaClient,
   input: ListMaterialInput
 ): Promise<ListPaginationResult<MaterialSafe | MaterialDetail | MaterialOption>> => {
-  const { page, limit, sortBy, sortOrder, view, isAll, search } = input;
+  const { page, limit, sort, view, isAll, search } = input;
   const where: Prisma.MaterialWhereInput = {
     ...(search
       ? {
@@ -42,9 +42,9 @@ export const listMaterialService = async (
     db.material.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      orderBy: {
-        [sortOrder]: sortBy
-      },
+      orderBy: sort.map(s => ({
+        [s.by]: s.order
+      })),
       select:
         view === 'detail' ? MATERIAL_DETAIL_SELECT : view === 'option' ? MATERIAL_OPTION_SELECT : MATERIAL_SAFE_SELECT
     })

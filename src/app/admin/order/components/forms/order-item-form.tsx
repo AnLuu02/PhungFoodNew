@@ -17,7 +17,7 @@ const OrderItemForm = ({ index }: { index: number }) => {
     name: 'orderItems'
   });
   const [productOrderItem, setProductOrderItem] = useState<any>({});
-  const { data } = api.Product.list.useQuery({ isAll: true, view: 'option' });
+  const { data } = api.Product.list.useQuery({ isAll: true, view: 'option', sort: [] });
 
   const products = (data?.items ?? []) as ProductOption[];
   const orderItems = watch(`orderItems`) as OrderItemInput[];

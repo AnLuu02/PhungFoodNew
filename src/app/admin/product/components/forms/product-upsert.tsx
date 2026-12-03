@@ -26,7 +26,7 @@ import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/
 import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { MaterialOption, ProductDetail } from '~/shared';
+import { MaterialOption, ProductDetail, SubCategoryDetail } from '~/shared';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
@@ -42,13 +42,13 @@ export default function ProductUpsert({
   const openModal = useModalStore(s => s.open);
 
   const [imageDeleted, setImageDeleted] = useState<string[]>([]);
-  const { data: subCategoryData } = api.SubCategory.listDetail.useQuery({ isAll: true });
-  const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'option' });
+  const { data: subCategoryData } = api.SubCategory.list.useQuery({ isAll: true, sort: [], view: 'detail' });
+  const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const { data, isLoading } = api.Product.getByIdOrTag.useQuery(
     { key: productId || '', view: 'detail' },
     { enabled: !!productId }
   );
-  const subCategories = subCategoryData?.items ?? [];
+  const subCategories = (subCategoryData?.items ?? []) as SubCategoryDetail[];
   const product = data as ProductDetail;
   const materials = (fetchMaterials?.items ?? []) as MaterialOption[];
 

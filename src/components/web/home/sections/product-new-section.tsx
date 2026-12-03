@@ -4,7 +4,7 @@ import { ProductSafe } from '~/shared';
 import { api } from '~/trpc/server';
 
 export const ProductNewSection = async () => {
-  const data = await api.Product.list({ page: 1, limit: 6, loai: 'san-pham-moi', view: 'safe' });
+  const data = await api.Product.list({ page: 1, limit: 6, loai: 'san-pham-moi', view: 'safe', sort: [] });
   const products = (data?.items ?? []) as ProductSafe[];
   if (products.length === 0) return null;
   return (

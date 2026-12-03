@@ -5,16 +5,20 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { formatDateViVN } from '~/lib/utils/format';
-import { FindReview } from '~/shared/types/trpc/review.types';
+import { ReviewSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export const CommentsList = ({ productId }: { productId: string }) => {
-  const data = api.Review.find.useSuspenseQuery({
+  const { data } = api.Review.list.useQuery({
     page: 1,
     limit: 100,
-    ...(productId ? { relationId: productId } : {})
+    ...(productId ? { relationId: productId } : {}),
+    view: 'safe',
+    sort: []
   });
-  const reviews = data?.[0]?.reviews || [];
+
+  const reviews = (data?.items ?? []) as ReviewSafe[];
+
   const { data: user } = useSession();
   const utils = api.useUtils();
   const mutationDelete = api.Review.delete.useMutation({
@@ -39,7 +43,7 @@ export const CommentsList = ({ productId }: { productId: string }) => {
   return (
     <>
       <Stack>
-        {reviews.map((comment: FindReview['reviews'][number]) => (
+        {reviews.map(comment => (
           <Paper shadow='sm' p='sm' withBorder key={comment.id} pos={'relative'}>
             <Flex direction={'column'} gap={'md'} align={'flex-start'} justify={'flex-start'}>
               <Group gap={7}>
@@ -87,7 +91,7 @@ export const CommentsList = ({ productId }: { productId: string }) => {
                         type: 'delete',
                         customProps: {
                           onConfirm: async () => {
-                            await mutationDelete.mutateAsync({ id: comment.id });
+                            await mutationDelete.mutateAsync(comment.id);
                           }
                         }
                       });

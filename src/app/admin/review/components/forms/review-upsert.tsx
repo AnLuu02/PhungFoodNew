@@ -4,6 +4,7 @@ import { Button, Flex, Grid, NumberInput, Rating, Select, Textarea } from '@mant
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { ReviewSafe } from '~/shared';
 import { baseReviewSchema, ReviewInput } from '~/shared/schema/review.schema';
 import { ProductOption } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
@@ -15,14 +16,16 @@ export default function ReviewUpsert({
   reviewId?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Review.getBase.useQuery({ key: reviewId || '' }, { enabled: !!reviewId });
+  const { data } = api.Review.getById.useQuery({ key: String(reviewId), view: 'safe' }, { enabled: !!reviewId });
   const { data: fetchProducts } = api.Product.list.useQuery({
     isAll: true,
-    view: 'option'
+    view: 'option',
+    sort: []
   });
   const { data: users } = api.User.getUsersOnly.useQuery();
 
   const products = (fetchProducts?.items ?? []) as ProductOption[];
+  const review = data as ReviewSafe;
 
   const {
     handleSubmit,
@@ -41,13 +44,13 @@ export default function ReviewUpsert({
   });
 
   useEffect(() => {
-    if (data) {
+    if (review) {
       reset({
-        id: data?.id,
-        userId: data?.userId ?? undefined,
-        productId: data?.productId,
-        rating: data?.rating,
-        comment: data?.comment || ''
+        id: review?.id,
+        userId: review?.user?.id ?? undefined,
+        productId: review?.product?.id,
+        rating: review?.rating,
+        comment: review?.comment || ''
       });
     }
   }, [data, reset]);

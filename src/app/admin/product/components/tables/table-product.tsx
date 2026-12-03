@@ -14,6 +14,7 @@ import { SearchInput } from '~/components/search/search-input';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
 import { toNumber } from '~/lib/utils/number';
 import { randomColorHex } from '~/lib/utils/random-color-hex';
+import { CategorySafe } from '~/shared';
 import { ProductDetail } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
@@ -27,17 +28,18 @@ export default function TableProduct() {
   const limit = searchParams.get('limit') || '5';
   const status = (searchParams?.get('status') ?? undefined) as 'active' | 'inactive' | undefined;
 
-  const { data: categoryData, isLoading } = api.Category.listSafe.useQuery({ isAll: true });
+  const { data: categoryData, isLoading } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'safe' });
   const { data: dataClient, isLoading: isLoadingProduct } = api.Product.list.useQuery({
     page: +page,
     limit: +limit,
     search: s,
     view: 'detail',
-    status
+    status,
+    sort: []
   });
   const { data: summary } = api.Product.admin.getSummary.useQuery();
   const currentItems = (dataClient?.items || []) as ProductDetail[];
-  const categories = categoryData?.items ?? [];
+  const categories = (categoryData?.items ?? []) as CategorySafe[];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
 
@@ -72,7 +74,7 @@ export default function TableProduct() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.Product.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
+      void utils.Product.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail', sort: [] });
     }
   }, [page]);
 

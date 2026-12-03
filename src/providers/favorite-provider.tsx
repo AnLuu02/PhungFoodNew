@@ -16,7 +16,8 @@ export function FavoriteProvider({ favourites }: { favourites?: ListPaginationRe
   const queryInput = {
     keys: userId ? [userId] : [],
     isAll: true,
-    view: 'safe' as const
+    view: 'safe' as const,
+    sort: []
   };
 
   const { data } = api.FavouriteFood.list.useQuery(queryInput, {

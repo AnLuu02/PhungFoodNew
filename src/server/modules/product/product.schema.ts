@@ -5,24 +5,25 @@ export const directProductSortFieldtSchema = z.enum([
   'createdAt',
   'updatedAt',
   'name',
+  'rating',
   'price',
   'discount',
   'soldQuantity',
   'availableQuantity'
 ]);
 
-export const productSearchParamSchema = listInputSchema.omit({ sortBy: true, sortOrder: true }).extend({
+export const productSearchParamSchema = listInputSchema.extend({
   view: viewPreset1Schema.default('safe'),
   status: z.enum(['active', 'inactive']).default('active'),
   excludes: z.array(z.string()).optional(),
   sort: z
     .array(
       z.object({
-        by: directProductSortFieldtSchema.default('createdAt'),
+        by: directProductSortFieldtSchema,
         order: z.enum(['asc', 'desc'])
       })
     )
-    .default([{ by: 'createdAt', order: 'desc' }]),
+    .default([]),
   tag: z.string().optional(),
   'nguyen-lieu': z.array(z.string()).default([]),
   'danh-muc': z.string().optional(),

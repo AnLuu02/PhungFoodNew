@@ -1,4 +1,6 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { REVIEW_DETAIL_SELECT, REVIEW_OPTION_SELECT, REVIEW_SAFE_SELECT } from './review.select';
 
-export type FindReview = RouterOutputs['Review']['find'];
-export type GetReviewForOwner = RouterOutputs['Review']['getForOwner'];
+export type ReviewOption = Prisma.ReviewGetPayload<{ select: typeof REVIEW_OPTION_SELECT }>;
+export type ReviewDetail = Prisma.ReviewGetPayload<{ select: typeof REVIEW_DETAIL_SELECT }>;
+export type ReviewSafe = Prisma.ReviewGetPayload<{ select: typeof REVIEW_SAFE_SELECT }>;

@@ -28,6 +28,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import VoiceSearchModal from '~/components/search/search-as-voice';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { SubCategoryDetail } from '~/shared';
 import { Search } from '~/shared/types/trpc/search.types';
 import { api } from '~/trpc/react';
 
@@ -37,13 +38,13 @@ export default function SearchComponentClient() {
   const [showDropdown, setShowDropdown] = useState(false);
   const [historySearch, setHistorySearch] = useLocalStorage<string[]>({ key: 'historySearch', defaultValue: [] });
   const [debounced] = useDebouncedValue(searchQuery, 500);
-  const { data: subCategoriesResp } = api.SubCategory.listDetail.useQuery({ isAll: true });
+  const { data: subCategoriesResp } = api.SubCategory.list.useQuery({ isAll: true, sort: [], view: 'detail' });
   const { data, isLoading } = api.Search.search.useQuery({ s: debounced ?? '' }, { enabled: !!debounced });
 
   const productData = data?.products || [];
   const categoryData = data?.categories || [];
   const subCategoryData = data?.subCategories || [];
-  const subCategories = subCategoriesResp?.items ?? [];
+  const subCategories = (subCategoriesResp?.items ?? []) as SubCategoryDetail[];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

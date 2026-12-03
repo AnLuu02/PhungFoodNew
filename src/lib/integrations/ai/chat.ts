@@ -62,6 +62,7 @@ export const parseProductFilter = (message: string) => {
     filter.s = matchedSearch;
   }
 
+  // const sorts: SortObject<DirectProductSortField>[] = [];
   const sorts: string[] = [];
 
   const sortRules = [
@@ -119,6 +120,7 @@ export const parseProductFilter = (message: string) => {
     }
   });
 
+  //
   if (sorts.length > 0) {
     filter.sort = [...new Set(sorts)];
   }

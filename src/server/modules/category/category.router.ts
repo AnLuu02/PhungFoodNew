@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import {
   activityLogger,
   createTRPCRouter,
@@ -7,7 +6,6 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { CATEGORY_KEY } from '~/shared/constants/redis-keys';
 import { baseCategorySchema } from '~/shared/schema/category.schema';
 import { listCategoryInputSchema } from './category.schema';
 import {
@@ -15,7 +13,6 @@ import {
   createManyCategoryService,
   deleteCategoryService,
   getByIdOrTag,
-  listCategoryDetailService,
   listCategoryService,
   upsertCategoryService
 } from './category.service';
@@ -27,20 +24,9 @@ const adminCategoryRouter = createTRPCRouter({
 export const categoryRouter = createTRPCRouter({
   admin: adminCategoryRouter,
 
-  listSafe: publicProcedure
+  list: publicProcedure
     .input(listCategoryInputSchema)
     .query(async ({ ctx, input }) => await listCategoryService(ctx.db, input, ctx.session)),
-
-  listDetail: publicProcedure
-    .input(listCategoryInputSchema)
-    .query(
-      async ({ ctx, input }) =>
-        await withRedisCache(
-          CATEGORY_KEY.listDetail,
-          () => listCategoryDetailService(ctx.db, input, ctx.session),
-          60 * 60 * 24
-        )
-    ),
 
   delete: protectedProcedure
     .use(requirePermission('delete:category'))

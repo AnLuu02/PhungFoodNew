@@ -1,7 +1,8 @@
 import z from 'zod';
-import { listInputSchema } from '~/shared';
+import { listInputSchema, viewPreset1Schema } from '~/shared';
 
 export const listSubCategoryInputSchema = listInputSchema.extend({
+  view: viewPreset1Schema,
   filters: z
     .object({
       status: z.enum(['active', 'inactive']).optional(),
