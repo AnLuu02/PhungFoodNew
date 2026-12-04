@@ -4,12 +4,12 @@ import { Box, Divider, Flex, Paper, Stack, Tabs, Text, ThemeIcon } from '@mantin
 import { IconChartBar, IconChevronRight, IconGift, IconShoppingCart, IconUser } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useMemo, useState } from 'react';
-import { AppSkeleton } from '~/components/loading/app-skeleton';
-import { api } from '~/trpc/react';
 import { OrderList } from '~/app/(web)/thong-tin/components/order-list';
 import { Promotions } from '~/app/(web)/thong-tin/components/promotion';
 import { UserInfo } from '~/app/(web)/thong-tin/components/user-info';
 import { UserStatistics } from '~/app/(web)/thong-tin/components/user-statistics';
+import { AppSkeleton } from '~/components/loading/app-skeleton';
+import { api } from '~/trpc/react';
 
 const tabs = [
   {
@@ -72,7 +72,7 @@ export function DashboardContent() {
   const utils = api.useUtils();
 
   useEffect(() => {
-    void utils.Order.getFilter.prefetch({ s: userId || '' });
+    void utils.Order.list.prefetch({ userId: String(userId), isAll: true, view: 'safe' });
   }, [userId]);
 
   return (

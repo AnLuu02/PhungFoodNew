@@ -5,13 +5,14 @@ import { useDisclosure } from '@mantine/hooks';
 import { OrderStatus } from '@prisma/client';
 import { IconEye, IconRefresh, IconSettings } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
-import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
-import { renderShortId } from '~/lib/utils/render-short-id';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
-import { GetFilterOrder, GetFilterOrderItem } from '~/shared/types/trpc/order.types';
+import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { renderShortId } from '~/lib/utils/render-short-id';
+import { OrderSafe } from '~/shared/types/trpc/order.types';
 import { useCartStore } from '~/stores/cart.store';
 
-export default function CardRecentOrder({ order }: { order: GetFilterOrder[number] }) {
+export default function CardRecentOrder({ order }: { order: OrderSafe }) {
   const reBuild = useCartStore(s => s.reBuild);
   const [loading, setLoading] = useState(false);
   const [opened, { open, close }] = useDisclosure(false);
@@ -24,12 +25,12 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
 
   const handleRebuildCart = () => {
     reBuild(
-      order.orderItems?.map((item: GetFilterOrderItem) => ({
+      order.orderItems?.map(item => ({
         product: {
           id: item?.productId,
           name: item?.productName,
-          price: item?.unitPrice,
-          discount: item?.discount,
+          price: toNumber(item?.unitPrice),
+          discount: toNumber(item?.discount),
           thumbnail: item?.productImage ?? ''
         },
         quantity: item?.quantity || 1,
@@ -83,7 +84,7 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
                 </Text>
               </Box>
               <Text size='sm' c='dimmed' mt={2}>
-                {formatDateViVN(order?.createdAt || new Date())} · {order?.orderItems?.length || 0} món
+                {formatDateViVN(order?.createdAt || new Date())} · {order?._count.orderItems} món
               </Text>
             </Group>
 
@@ -100,7 +101,7 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
                 </Box>
 
                 <Text fw={900} className='text-lg text-mainColor'>
-                  {formatPriceLocaleVi(order?.finalAmount || 0)}
+                  {formatPriceLocaleVi(toNumber(order?.finalAmount || 0))}
                 </Text>
               </Group>
             </Box>
@@ -181,13 +182,13 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
             <Group justify='space-between' mb='xs'>
               <Text fw={900}>Món đã đặt</Text>
               <Text size='sm' c='dimmed'>
-                {order?.orderItems?.length || 0} món
+                {order?._count.orderItems} món
               </Text>
             </Group>
 
             <ScrollArea.Autosize mah={340} type='auto'>
               <Stack gap='sm'>
-                {order?.orderItems?.map((item: GetFilterOrderItem, index: number) => {
+                {order?.orderItems?.map((item, index: number) => {
                   const quantity = Number(item?.quantity || 1);
 
                   return (
@@ -217,18 +218,18 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
 
                           <Group gap='xs' mt={4}>
                             <Text size='sm' fw={800} className='text-mainColor'>
-                              {formatPriceLocaleVi(item.unitPrice)}
+                              {formatPriceLocaleVi(toNumber(item.unitPrice))}
                             </Text>
 
-                            {item.discount > 0 && (
+                            {toNumber(item.discount) > 0 && (
                               <Text size='xs' c='dimmed' td='line-through'>
-                                {formatPriceLocaleVi(item.discount)}
+                                {formatPriceLocaleVi(toNumber(item.discount))}
                               </Text>
                             )}
                           </Group>
                         </Box>
 
-                        <Text fw={900}>{formatPriceLocaleVi(item.totalPrice)}</Text>
+                        <Text fw={900}>{formatPriceLocaleVi(toNumber(item.totalPrice))}</Text>
                       </Group>
                     </Paper>
                   );
@@ -253,7 +254,7 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
                   Đã giảm
                 </Text>
                 <Text size='sm' fw={700} className='text-green-600'>
-                  -{formatPriceLocaleVi(order?.discountAmount || 0)}
+                  -{formatPriceLocaleVi(toNumber(order?.discountAmount || 0))}
                 </Text>
               </Group>
 
@@ -262,7 +263,7 @@ export default function CardRecentOrder({ order }: { order: GetFilterOrder[numbe
               <Group justify='space-between'>
                 <Text fw={900}>Tổng đơn</Text>
                 <Text fw={900} className='text-xl text-mainColor'>
-                  {formatPriceLocaleVi(order?.finalAmount || 0)}
+                  {formatPriceLocaleVi(toNumber(order?.finalAmount || 0))}
                 </Text>
               </Group>
             </Stack>

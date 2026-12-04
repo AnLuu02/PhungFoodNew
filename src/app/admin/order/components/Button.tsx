@@ -4,15 +4,16 @@ import { ActionIcon, Button, Group, Modal, Text, Title, Tooltip } from '@mantine
 import { OrderStatus } from '@prisma/client';
 import { IconCopy, IconEdit, IconPlus, IconPrinter, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
-import InvoiceToPrint from '~/components/domain/invoice-to-print';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import dayjs from '~/lib/config/dayjs';
-import { formatTransDate } from '~/lib/utils/format';
-import { regexCheckGuest } from '~/lib/helpers/auth/generate-guest-credentials';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { api, RouterOutputs } from '~/trpc/react';
-import { UpsertNotificationModal } from '~/app/admin/settings/notification/components/modals/upsert-notification';
 import OrderUpsert from '~/app/admin/order/components/forms/order-upsert';
+import { UpsertNotificationModal } from '~/app/admin/settings/notification/components/modals/upsert-notification';
+import InvoiceToPrint from '~/components/domain/invoice-to-print';
+import dayjs from '~/lib/config/dayjs';
+import { regexCheckGuest } from '~/lib/helpers/auth/generate-guest-credentials';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatTransDate } from '~/lib/utils/format';
+import { OrderDetail } from '~/shared';
+import { api } from '~/trpc/react';
 export function CreateOrderButton() {
   const [opened, setOpened] = useState(false);
   return (
@@ -119,7 +120,7 @@ export function DeleteOrderButton({ id }: { id: string }) {
   const utils = api.useUtils();
   const mutationDelete = api.Order.delete.useMutation({
     onSuccess: () => {
-      utils.Order.find.invalidate();
+      utils.Order.list.invalidate();
     }
   });
   return (
@@ -158,7 +159,7 @@ function getRandomDate() {
   return dayjs(randomTimestamp).toDate();
 }
 
-export function CopyOrderButton({ data }: { data: RouterOutputs['Order']['find']['orders'][number] }) {
+export function CopyOrderButton({ data }: { data: OrderDetail }) {
   const [loading, setLoading] = useState(false);
   const utils = api.useUtils();
   const mutationCreate = api.Order.upsert.useMutation({

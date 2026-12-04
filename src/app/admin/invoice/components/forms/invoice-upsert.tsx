@@ -7,7 +7,7 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { generateInvoiceNumber } from '~/lib/helpers/order/generate-invoice-number';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { InvoiceSafe } from '~/shared';
+import { InvoiceSafe, OrderSafe } from '~/shared';
 import { baseInvoiceSchema, InvoiceInput } from '~/shared/schema/invoice.schema';
 import { api } from '~/trpc/react';
 
@@ -18,12 +18,12 @@ export default function InvoiceUpsert({
   invoiceId?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data: orders = [] } = api.Order.getAll.useQuery(undefined);
+  const { data } = api.Order.list.useQuery({ isAll: true, view: 'safe' });
   const { data: salers = [] } = api.User.getSaler.useQuery(undefined);
   const { data: invoiceData } = api.Invoice.getByKey.useQuery({ key: String(invoiceId), view: 'safe' });
 
   const invoice = invoiceData as InvoiceSafe;
-
+  const orders = (data?.items ?? []) as OrderSafe[];
   const {
     control,
     handleSubmit,
@@ -97,14 +97,11 @@ export default function InvoiceUpsert({
         buyerName: currentFormData?.buyerName || currentOrder?.user?.name,
         buyerEmail: currentFormData?.buyerEmail || currentOrder?.user?.email,
         buyerPhone: currentFormData?.buyerPhone || currentOrder?.user?.phone,
-        buyerAddress:
-          currentFormData?.buyerAddress ||
-          currentOrder?.user?.address?.fullAddress ||
-          currentOrder?.delivery?.address?.fullAddress,
-        subTotal: currentFormData?.subTotal || currentOrder?.originalAmount || 0,
+        buyerAddress: currentFormData?.buyerAddress || currentOrder?.delivery?.address?.fullAddress,
+        subTotal: toNumber(currentFormData?.subTotal || currentOrder?.originalAmount || 0),
         taxAmount: 0,
-        discountAmount: currentFormData?.discountAmount || currentOrder?.discountAmount || 0,
-        totalAmount: currentFormData?.totalAmount || currentOrder?.finalAmount || 0
+        discountAmount: toNumber(currentFormData?.discountAmount || currentOrder?.discountAmount || 0),
+        totalAmount: toNumber(currentFormData?.totalAmount || currentOrder?.finalAmount || 0)
       });
     }
   }, [orderId]);

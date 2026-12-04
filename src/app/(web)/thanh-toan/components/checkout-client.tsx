@@ -19,15 +19,16 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { caculateAmount } from '~/lib/helpers/user/calculate-level';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { NotifyError } from '~/lib/helpers/ui/toast';
-import { baseDeliverySchema, DeliveryCheckout } from '~/shared/schema/delivery.schema';
-import { GetOneOrder } from '~/shared/types/trpc/order.types';
-import { api } from '~/trpc/react';
 import { CartItemPayment } from '~/app/(web)/thanh-toan/components/cart-item-payment';
 import { DeliveryCard } from '~/app/(web)/thanh-toan/components/delivery-card';
 import { PaymentForm } from '~/app/(web)/thanh-toan/components/payment-form';
+import { NotifyError } from '~/lib/helpers/ui/toast';
+import { caculateAmount } from '~/lib/helpers/user/calculate-level';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { baseDeliverySchema, DeliveryCheckout } from '~/shared/schema/delivery.schema';
+import { OrderDetail } from '~/shared/types/trpc/order.types';
+import { api } from '~/trpc/react';
 
 const handlePayWithVnpay = async (orderId: string) => {
   const res = await fetch('/api/vnpay/create-payment-url', {
@@ -50,7 +51,7 @@ const handlePayWithVnpay = async (orderId: string) => {
   window.location.href = data.paymentUrl;
 };
 
-export default function CheckoutClient({ order }: { order: NonNullable<GetOneOrder> }) {
+export default function CheckoutClient({ order }: { order: OrderDetail }) {
   const [loading, setLoading] = useState(false);
   const { data: session } = useSession();
 
@@ -70,16 +71,14 @@ export default function CheckoutClient({ order }: { order: NonNullable<GetOneOrd
 
   const { finalAmount, tax, totalOriginalPrice, totalVoucherAmount, totalProductDiscount } = useMemo(() => {
     return caculateAmount({
-      products: (order?.orderItems ?? [])?.map(c => ({
-        discount: c?.discount ?? 0,
-        price: c?.unitPrice ?? 0,
+      products: (order?.orderItems ?? []).map(c => ({
+        discount: toNumber(c?.discount ?? 0),
+        price: toNumber(c?.unitPrice ?? 0),
         quantity: c?.quantity ?? 1
       })),
-      vouchers: (order?.voucherUsages ?? []).flatMap(
-        (item: NonNullable<NonNullable<GetOneOrder>['voucherUsages']>[number]) => {
-          return item?.discount ? [item?.discount] : [];
-        }
-      )
+      vouchers: (order?.voucherUsages ?? []).flatMap(item => {
+        return toNumber(item?.discount) ? [toNumber(item?.discount)] : [];
+      })
     });
   }, [order]);
 
@@ -147,25 +146,23 @@ export default function CheckoutClient({ order }: { order: NonNullable<GetOneOrd
               </Title>
               <ScrollAreaAutosize mah={220} px='0' scrollbarSize={5}>
                 <Stack gap={'md'} py={'sm'} className='overflow-x-hidden'>
-                  {order?.orderItems?.map(
-                    (item: NonNullable<NonNullable<GetOneOrder>['orderItems']>[number], index: number) => (
-                      <CartItemPayment
-                        key={index}
-                        isPayment={true}
-                        item={{
-                          product: {
-                            id: item?.productId,
-                            name: item?.productName,
-                            price: item?.unitPrice,
-                            discount: item?.discount,
-                            thumbnail: item?.productImage ?? ''
-                          },
-                          note: item?.note ?? undefined,
-                          quantity: item.quantity
-                        }}
-                      />
-                    )
-                  )}
+                  {order?.orderItems?.map((item, index: number) => (
+                    <CartItemPayment
+                      key={index}
+                      isPayment={true}
+                      item={{
+                        product: {
+                          id: item?.productId,
+                          name: item?.productName,
+                          price: toNumber(item?.unitPrice),
+                          discount: toNumber(item?.discount),
+                          thumbnail: item?.productImage ?? ''
+                        },
+                        note: item?.note ?? undefined,
+                        quantity: item.quantity
+                      }}
+                    />
+                  ))}
                 </Stack>
               </ScrollAreaAutosize>
               <Divider />

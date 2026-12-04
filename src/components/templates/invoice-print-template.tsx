@@ -2,40 +2,36 @@
 import { Box, Table, Text } from '@mantine/core';
 import { VoucherType } from '@prisma/client';
 import { useMemo } from 'react';
+import Logo from '~/components/common/logo';
 import { caculateAmount } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import Logo from '~/components/common/logo';
+import { toNumber } from '~/lib/utils/number';
+import { OrderDetail } from '~/shared';
 
 type invoicePrintProps = {
-  data: any;
+  data: OrderDetail;
   printRef: any;
 };
 
 export default function InvoicePrintTemplate(props: invoicePrintProps) {
   const { data, printRef } = props || {};
-  const productSale: any = data.orderItems || [];
+  const productSale = data.orderItems || [];
 
   const { finalAmount, tax, totalProductDiscount, totalOriginalPrice, totalVoucherAmount } = useMemo(() => {
     return caculateAmount({
-      products: productSale.map((p: any) => ({
-        discount: p?.discount ?? 0,
-        price: p?.unitPrice ?? 0,
+      products: productSale.map(p => ({
+        discount: toNumber(p?.discount),
+        price: toNumber(p?.unitPrice),
         quantity: p?.quantity ?? 1
       })),
-      vouchers: (data?.vouchers ?? [])?.map((voucher: any) => ({
-        discountValue: voucher?.discountValue ?? 0,
-        maxDiscount: voucher?.maxDiscount ?? 0,
-        minOrderPrice: voucher?.minOrderPrice ?? 0,
-        type: voucher?.type ?? VoucherType.FIXED
+      vouchers: (data?.voucherUsages ?? [])?.map(vu => ({
+        discountValue: toNumber(vu?.voucher?.discountValue),
+        maxDiscount: toNumber(vu?.voucher?.maxDiscount),
+        minOrderPrice: toNumber(vu?.voucher?.minOrderPrice),
+        type: vu?.voucher?.type ?? VoucherType.FIXED
       }))
     });
-  }, [
-    productSale?.id,
-    productSale?.price,
-    productSale?.quantity,
-    productSale?.discount,
-    JSON.stringify(data?.vouchers)
-  ]);
+  }, [data]);
 
   return (
     <Box ref={printRef} p={'xl'}>

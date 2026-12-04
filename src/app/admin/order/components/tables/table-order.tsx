@@ -22,7 +22,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
-import { FindOrder } from '~/shared/types/trpc/order.types';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
+import { toNumber } from '~/lib/utils/number';
+import { DirectOrderSortField } from '~/server/modules/order';
+import { OrderDetail } from '~/shared/types/trpc/order.types';
 import { api } from '~/trpc/react';
 
 export default function TableOrder() {
@@ -33,18 +36,20 @@ export default function TableOrder() {
   const s = searchParams?.get('s') || '';
   const page = searchParams?.get('page') || '1';
   const limit = searchParams?.get('limit') ?? '5';
-  const filter = searchParams?.get('filter') ?? undefined;
-  const sortArr = searchParams?.getAll('sort') ?? undefined;
+  const status = (searchParams?.get('status') as any) ?? undefined;
 
-  const { data: dataClient, isLoading } = api.Order.find.useQuery({
+  const sort = buildSortStandard<DirectOrderSortField>(searchParams?.getAll('sort'));
+
+  const { data: dataClient, isLoading } = api.Order.list.useQuery({
     page: +page,
     limit: +limit,
-    s,
-    filter,
-    sort: sortArr
+    search: s,
+    status,
+    sort,
+    view: 'detail'
   });
   const { data: summary } = api.Order.admin.getSummary.useQuery();
-  const currentItems = dataClient?.orders || [];
+  const currentItems = (dataClient?.items || []) as OrderDetail[];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
 
@@ -88,7 +93,7 @@ export default function TableOrder() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.Order.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Order.list.prefetch({ page: +page + 1, limit: +limit, search: s, status, sort, view: 'detail' });
     }
   }, [page]);
 
@@ -169,7 +174,7 @@ export default function TableOrder() {
         {isLoading ? (
           <CommonSkeleton.Table count={5} />
         ) : currentItems.length > 0 ? (
-          currentItems.map((order: FindOrder['orders'][number]) => {
+          currentItems.map(order => {
             const statusInfo = getStatusInfo(order.status as OrderStatus);
 
             return (
@@ -216,7 +221,7 @@ export default function TableOrder() {
                           Tổng hóa đơn
                         </Text>
                         <Text size='sm' fw={600}>
-                          {formatPriceLocaleVi(order?.finalAmount)}
+                          {formatPriceLocaleVi(toNumber(order?.finalAmount))}
                         </Text>
                       </Stack>
 

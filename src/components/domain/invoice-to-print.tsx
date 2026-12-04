@@ -3,11 +3,12 @@ import { Box, Button } from '@mantine/core';
 import { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import InvoicePrintTemplate from '~/components/templates/invoice-print-template';
+import { OrderDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function InvoiceToPrint({ orderId }: { orderId: string }) {
-  const { data, isLoading } = api.Order.getOne.useQuery({ key: orderId });
-  const order = data || [];
+  const { data, isLoading } = api.Order.getById.useQuery({ id: orderId, view: 'detail' });
+  const order = data as OrderDetail;
   const printRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({
     contentRef: printRef

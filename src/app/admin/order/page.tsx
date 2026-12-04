@@ -4,6 +4,8 @@ import { Metadata } from 'next';
 import { CreateOrderButton, SendMessageAllUserAdvanced } from '~/app/admin/order/components/button';
 import TableOrder from '~/app/admin/order/components/tables/table-order';
 import { SearchInput } from '~/components/search/search-input';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
+import { DirectOrderSortField } from '~/server/modules/order';
 import { api, HydrateClient } from '~/trpc/server';
 export const metadata: Metadata = {
   title: 'Quản lý hóa đơn '
@@ -15,21 +17,19 @@ export default async function OrderManagementPage({
     s?: string;
     page?: string;
     limit?: string;
-    filter?: string;
+    status?: string;
     sort?: string;
   };
 }) {
-  const s = searchParams?.s || '';
+  const s = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
-  const filter = searchParams?.filter;
-  const sortArr: string[] = (
-    searchParams?.sort && Array.isArray(searchParams?.sort) ? searchParams?.sort : [searchParams?.sort]
-  )?.filter(Boolean);
+  const status = searchParams?.status as any;
+  const sort = buildSortStandard<DirectOrderSortField>(searchParams?.sort);
 
   await Promise.allSettled([
     api.Order.admin.getSummary.prefetch(),
-    api.Order.find.prefetch({ page: +page, limit: +limit, s, filter, sort: sortArr })
+    api.Order.list.prefetch({ page: +page, limit: +limit, search: s, status, sort, view: 'detail' })
   ]);
   return (
     <HydrateClient>

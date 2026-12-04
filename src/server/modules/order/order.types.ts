@@ -1,6 +1,6 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { ORDER_DETAIL_SELECT, ORDER_OPTION_SELECT, ORDER_SAFE_SELECT } from './order.select';
 
-export type FindOrder = RouterOutputs['Order']['find'];
-export type GetFilterOrder = NonNullable<RouterOutputs['Order']['getFilter']>;
-export type GetFilterOrderItem = GetFilterOrder[number]['orderItems'][number];
-export type GetOneOrder = RouterOutputs['Order']['getOne'];
+export type OrderOption = Prisma.OrderGetPayload<{ select: typeof ORDER_OPTION_SELECT }>;
+export type OrderSafe = Prisma.OrderGetPayload<{ select: typeof ORDER_SAFE_SELECT }>;
+export type OrderDetail = Prisma.OrderGetPayload<{ select: typeof ORDER_DETAIL_SELECT }>;

@@ -24,7 +24,8 @@ import AddressSection from '~/components/forms/address-section';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { PaymentOption } from '~/shared';
+import { toNumber } from '~/lib/utils/number';
+import { OrderDetail, PaymentOption } from '~/shared';
 import { baseOrderSchema, OrderInput } from '~/shared/schema/order.schema';
 import { api } from '~/trpc/react';
 
@@ -35,12 +36,15 @@ export default function OrderUpsert({
   orderId?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data, isLoading } = api.Order.getOne.useQuery(
-    { key: orderId || '' },
+  const { data, isLoading } = api.Order.getById.useQuery(
+    { id: String(orderId), view: 'detail' },
     {
       enabled: !!orderId
     }
   );
+
+  const order = data as OrderDetail;
+
   const formFields = useForm<OrderInput>({
     resolver: zodResolver(baseOrderSchema),
     defaultValues: {
@@ -80,23 +84,23 @@ export default function OrderUpsert({
   });
 
   useEffect(() => {
-    if (data?.id) {
+    if (order?.id) {
       formFields.reset({
-        id: data?.id,
-        finalAmount: data?.finalAmount,
-        taxAmount: data?.taxAmount,
-        discountAmount: data?.discountAmount,
-        originalAmount: data?.originalAmount,
-        shippingAmount: data?.shippingAmount,
-        status: data?.status,
-        userId: data?.userId || '',
-        paymentId: data?.paymentId || '',
-        delivery: data?.delivery as any,
-        orderItems: (data as any).orderItems?.map((item: any) => ({
+        id: order?.id,
+        finalAmount: toNumber(order?.finalAmount),
+        taxAmount: toNumber(order?.taxAmount),
+        discountAmount: toNumber(order?.discountAmount),
+        originalAmount: toNumber(order?.originalAmount),
+        shippingAmount: toNumber(order?.shippingAmount),
+        status: order?.status,
+        userId: order?.user?.id || '',
+        paymentId: order?.payment?.id || '',
+        delivery: order?.delivery as any,
+        orderItems: (order.orderItems ?? []).map(item => ({
           id: item.id,
           productId: item.productId,
           quantity: item.quantity,
-          unitPrice: item.unitPrice
+          unitPrice: toNumber(item.unitPrice)
         }))
       });
     }

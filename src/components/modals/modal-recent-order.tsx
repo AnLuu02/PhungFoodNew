@@ -3,18 +3,19 @@ import { Box, Button, Center, Drawer, Group, Paper, Stack, Text, Title } from '@
 import { IconArrowRight } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import LoadingSpiner from '~/components/loading/loading-spinner';
-import { api } from '~/trpc/react';
 import CardRecentOrder from '~/app/(web)/goi-mon-nhanh/components/card-recent-order';
+import LoadingSpiner from '~/components/loading/loading-spinner';
+import { OrderSafe } from '~/shared';
+import { api } from '~/trpc/react';
 
 export const ModalRecentOrder = ({ opened, onClose }: { opened: boolean; onClose: () => void }) => {
   const { data: session } = useSession();
-  const { data: orders, isLoading: isLoadingOrders } = api.Order.getFilter.useQuery(
-    { s: session?.user.email || '', period: 30 },
+  const { data: orders, isLoading: isLoadingOrders } = api.Order.list.useQuery(
+    { userId: String(session?.user?.id), periodValue: 30, isAll: true, view: 'safe' },
     { enabled: !!session?.user.email }
   );
 
-  const orderData = orders || [];
+  const orderData = (orders?.items || []) as OrderSafe[];
 
   return (
     <Drawer

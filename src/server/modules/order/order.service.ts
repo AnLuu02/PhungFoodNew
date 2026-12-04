@@ -2,30 +2,31 @@ import { AddressType, OrderStatus, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import dayjs from '~/lib/config/dayjs';
 import { generateInvoiceNumber } from '~/lib/helpers/order/generate-invoice-number';
-import { buildSortFilter, updatepointUser, updateRevenue, updateSales } from '~/lib/helpers/prisma';
+import { updatepointUser, updateRevenue, updateSales } from '~/lib/helpers/prisma';
 import { toNumber } from '~/lib/utils/number';
 import { upsertInvoiceService } from '~/server/modules/invoice/invoice.service';
 import { reserveVoucherService } from '~/server/modules/voucher-usage/voucher-usage.service';
+import { ListPaginationResult, OrderDetail, OrderOption, OrderSafe, ViewPreset1 } from '~/shared';
 import { OrderInput } from '~/shared/schema/order.schema';
+import { ListOrderInput } from './order.schema';
+import { ORDER_DETAIL_SELECT, ORDER_OPTION_SELECT, ORDER_SAFE_SELECT } from './order.select';
 
-export const findOrderService = async (
+export const listOrderService = async (
   db: PrismaClient,
-  input: {
-    page: number;
-    limit: number;
-    s?: string;
-    filter?: string | null;
-    sort?: string[];
-    period?: {
-      startTime?: number;
-      endTime?: number;
-    };
-    include?: Prisma.OrderInclude;
-  }
-) => {
-  const { page, limit, s, filter, sort, include, period } = input;
-  const searchQuery = s?.trim();
+  input: ListOrderInput
+): Promise<ListPaginationResult<OrderOption | OrderSafe | OrderDetail>> => {
+  const { page, limit, period, sort, view, isAll, search, status, userId, periodValue } = input;
+
   const where: Prisma.OrderWhereInput = {
+    ...(periodValue
+      ? {
+          createdAt: {
+            gte: dayjs().utc().subtract(periodValue, 'day').startOf('day').toISOString(),
+            lte: dayjs().utc().toISOString()
+          }
+        }
+      : {}),
+    ...(userId ? { userId } : {}),
     ...(period
       ? {
           createdAt: {
@@ -34,7 +35,7 @@ export const findOrderService = async (
           }
         }
       : {}),
-    ...(searchQuery
+    ...(search
       ? {
           OR: [
             {
@@ -42,7 +43,7 @@ export const findOrderService = async (
                 OR: [
                   {
                     name: {
-                      contains: searchQuery,
+                      contains: search,
                       mode: 'insensitive'
                     }
                   }
@@ -52,39 +53,39 @@ export const findOrderService = async (
             {
               user: {
                 name: {
-                  contains: searchQuery,
+                  contains: search,
                   mode: 'insensitive'
                 }
               }
             },
             {
               originalAmount: {
-                equals: Number(searchQuery) || 0
+                equals: Number(search) || 0
               }
             },
             {
               discountAmount: {
-                equals: Number(searchQuery) || 0
+                equals: Number(search) || 0
               }
             },
             {
               finalAmount: {
-                equals: Number(searchQuery) || 0
+                equals: Number(search) || 0
               }
             },
             {
               shippingAmount: {
-                equals: Number(searchQuery) || 0
+                equals: Number(search) || 0
               }
             }
           ]
         }
       : {}),
-    ...(filter
+    ...(status
       ? {
-          status: filter
+          status: status
             ? {
-                equals: filter?.trim() as OrderStatus
+                equals: status?.trim() as OrderStatus
               }
             : {
                 not: {
@@ -97,35 +98,13 @@ export const findOrderService = async (
   const [totalOrders, totalOrdersQuery, orders] = await db.$transaction([
     db.order.count(),
     db.order.count({
-      where,
-      orderBy: sort && sort.length > 0 ? buildSortFilter(sort, ['finalAmount']) : undefined
+      where
     }),
     db.order.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      orderBy: sort && sort.length > 0 ? buildSortFilter(sort, ['finalAmount']) : { createdAt: 'desc' },
-      include: {
-        ...(include ?? {}),
-        payment: true,
-        user: {
-          include: {
-            avatarImage: true,
-            address: true
-          }
-        },
-        delivery: { include: { address: true } },
-        orderItems: {
-          include: {
-            product: {
-              include: {
-                imageForEntities: { include: { image: true } }
-              }
-            }
-          }
-        },
-        voucherUsages: true
-      }
+      orderBy: sort.map(s => ({ [s.by]: s.order })),
+      select: view === 'option' ? ORDER_OPTION_SELECT : view === 'safe' ? ORDER_SAFE_SELECT : ORDER_DETAIL_SELECT
     })
   ]);
   const totalPages = Math.ceil(
@@ -133,28 +112,11 @@ export const findOrderService = async (
   );
 
   return {
-    orders: orders.map(item => ({
-      ...item,
-      discountAmount: toNumber(item?.discountAmount),
-      finalAmount: toNumber(item?.finalAmount),
-      originalAmount: toNumber(item?.originalAmount),
-      taxAmount: toNumber(item?.taxAmount),
-      shippingAmount: toNumber(item?.shippingAmount),
-      orderItems: item.orderItems.map(orItem => ({
-        ...orItem,
-        unitPrice: toNumber(orItem.unitPrice),
-        discount: toNumber(orItem.discount),
-        totalPrice: toNumber(orItem.totalPrice),
-        product: {
-          ...orItem.product,
-          price: toNumber(orItem.product.price),
-          discount: toNumber(orItem.product.discount)
-        }
-      })),
-      voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) }))
-    })),
+    items: orders,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalOrders,
+      totalFilter: totalOrdersQuery,
       totalPages
     }
   };
@@ -449,193 +411,14 @@ export const deleteOrderService = async (db: PrismaClient, input: { id: string }
   };
 };
 
-export const getFilterOrderService = async (
-  db: PrismaClient,
-  input: { s: string; period?: number; include?: Prisma.OrderInclude }
-) => {
-  const { s, period, include } = input;
-  const searchQuery = s?.trim();
-  const where: Prisma.OrderWhereInput = {
-    ...(period
-      ? {
-          createdAt: {
-            gte: dayjs().utc().subtract(period, 'day').startOf('day').toISOString(),
-            lte: dayjs().utc().toISOString()
-          }
-        }
-      : {}),
-    ...(searchQuery
-      ? {
-          OR: [
-            {
-              id: searchQuery
-            },
-            {
-              user: {
-                OR: [{ email: searchQuery }, { id: searchQuery }]
-              }
-            }
-          ]
-        }
-      : {})
-  };
-  const orders = await db.order.findMany({
-    where,
-    include: {
-      ...(include ?? {}),
-      orderItems: {
-        include: {
-          product: {
-            include: {
-              imageForEntities: { include: { image: true } }
-            }
-          }
-        }
-      },
-      voucherUsages: true,
-      user: {
-        include: {
-          avatarImage: true,
-          address: true
-        }
-      },
-      payment: true,
-      delivery: {
-        include: {
-          address: true
-        }
-      }
-    }
-  });
-
-  return orders.map(item => ({
-    ...item,
-    orderItems: item.orderItems.map(orItem => ({
-      ...orItem,
-      unitPrice: toNumber(orItem.unitPrice),
-      discount: toNumber(orItem.discount),
-      totalPrice: toNumber(orItem.totalPrice),
-      product: {
-        ...orItem.product,
-        price: toNumber(orItem.product.price),
-        discount: toNumber(orItem.product.discount)
-      }
-    })),
-    voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) })),
-    discountAmount: toNumber(item?.discountAmount),
-    finalAmount: toNumber(item?.finalAmount),
-    originalAmount: toNumber(item?.originalAmount),
-    taxAmount: toNumber(item?.taxAmount),
-    shippingAmount: toNumber(item?.shippingAmount)
-  }));
-};
-export const getOneOrderService = async (db: PrismaClient, input: { key: string; include?: Prisma.OrderInclude }) => {
-  const { key, include } = input;
+export const getOrderById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+  const { id, view } = input;
   const order = await db.order.findFirst({
     where: {
-      OR: [
-        {
-          id: key
-        }
-      ]
+      id
     },
-    include: {
-      ...(include ?? {}),
-      orderItems: {
-        include: {
-          product: {
-            include: {
-              imageForEntities: { include: { image: true } }
-            }
-          }
-        }
-      },
-      voucherUsages: true,
-      user: {
-        include: {
-          avatarImage: true,
-          address: true
-        }
-      },
-      payment: true,
-      delivery: {
-        include: {
-          address: true
-        }
-      }
-    }
+    select: view === 'option' ? ORDER_OPTION_SELECT : view === 'safe' ? ORDER_SAFE_SELECT : ORDER_DETAIL_SELECT
   });
   if (!order) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như đơn hàng không tồn tại.' });
-  return {
-    ...order,
-    orderItems: order.orderItems.map(orItem => ({
-      ...orItem,
-      unitPrice: toNumber(orItem.unitPrice),
-      discount: toNumber(orItem.discount),
-      totalPrice: toNumber(orItem.totalPrice),
-      product: {
-        ...orItem.product,
-        price: toNumber(orItem.product.price),
-        discount: toNumber(orItem.product.discount)
-      }
-    })),
-    voucherUsages: order.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) })),
-    discountAmount: toNumber(order?.discountAmount),
-    finalAmount: toNumber(order?.finalAmount),
-    originalAmount: toNumber(order?.originalAmount),
-    taxAmount: toNumber(order?.taxAmount),
-    shippingAmount: toNumber(order?.shippingAmount)
-  };
-};
-export const getAllOrderService = async (
-  db: PrismaClient,
-  input?: {
-    include?: Prisma.OrderInclude;
-  }
-) => {
-  const orders = await db.order.findMany({
-    include: {
-      ...(input?.include ? input.include : {}),
-      orderItems: {
-        include: {
-          product: true
-        }
-      },
-      delivery: {
-        select: {
-          address: true
-        }
-      },
-      payment: true,
-      voucherUsages: true,
-      user: {
-        include: {
-          address: true
-        },
-        omit: {
-          password: true
-        }
-      }
-    }
-  });
-  return orders.map(item => ({
-    ...item,
-    orderItems: item.orderItems.map(orItem => ({
-      ...orItem,
-      unitPrice: toNumber(orItem.unitPrice),
-      discount: toNumber(orItem.discount),
-      totalPrice: toNumber(orItem.totalPrice),
-      product: {
-        ...orItem.product,
-        price: toNumber(orItem.product.price),
-        discount: toNumber(orItem.product.discount)
-      }
-    })),
-    voucherUsages: item.voucherUsages.map(vs => ({ ...vs, discount: toNumber(vs.discount) })),
-    discountAmount: toNumber(item?.discountAmount),
-    finalAmount: toNumber(item?.finalAmount),
-    originalAmount: toNumber(item?.originalAmount),
-    taxAmount: toNumber(item?.taxAmount),
-    shippingAmount: toNumber(item?.shippingAmount)
-  }));
+  return order;
 };

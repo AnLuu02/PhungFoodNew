@@ -2,13 +2,13 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
+import { viewPreset1Schema } from '~/shared';
 import { baseOrderSchema } from '~/shared/schema/order.schema';
+import { listOrderInputSchema } from './order.schema';
 import {
   deleteOrderService,
-  findOrderService,
-  getAllOrderService,
-  getFilterOrderService,
-  getOneOrderService,
+  getOrderById,
+  listOrderService,
   updateOrderService,
   upsertOrderService
 } from './order.service';
@@ -37,23 +37,9 @@ const adminOrderRouter = createTRPCRouter({
 export const orderRouter = createTRPCRouter({
   admin: adminOrderRouter,
 
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional(),
-        filter: z.string().optional().nullable(),
-        sort: z.array(z.string()).optional(),
-        period: z
-          .object({
-            startTime: z.number().optional(),
-            endTime: z.number().optional()
-          })
-          .optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findOrderService(ctx.db, input)),
+  list: publicProcedure
+    .input(listOrderInputSchema)
+    .query(async ({ ctx, input }) => await listOrderService(ctx.db, input)),
 
   upsert: publicProcedure
     .use(activityLogger)
@@ -77,30 +63,12 @@ export const orderRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => await deleteOrderService(ctx.db, input)),
 
-  getFilter: publicProcedure
+  getById: publicProcedure
     .input(
       z.object({
-        s: z.string(),
-        period: z.number().optional(),
-        include: z.custom<Prisma.OrderInclude>().optional()
+        id: z.string(),
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => getFilterOrderService(ctx.db, input)),
-  getOne: publicProcedure
-    .input(
-      z.object({
-        key: z.string(),
-        include: z.custom<Prisma.OrderInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getOneOrderService(ctx.db, input)),
-  getAll: publicProcedure
-    .input(
-      z
-        .object({
-          include: z.custom<Prisma.OrderInclude>().optional()
-        })
-        .optional()
-    )
-    .query(async ({ ctx, input }) => await getAllOrderService(ctx.db, input))
+    .query(async ({ ctx, input }) => await getOrderById(ctx.db, input))
 });

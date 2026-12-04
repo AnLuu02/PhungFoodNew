@@ -28,33 +28,34 @@ import { useMemo, useState } from 'react';
 import Empty from '~/components/common/empty';
 import InvoiceToPrint from '~/components/domain/invoice-to-print';
 import SearchLocal from '~/components/search/search-local';
-import { TOP_POSITION_STICKY } from '~/shared/constants/common.constants';
+import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
-import { getStatusInfo } from '~/lib/helpers/order/status-order';
-import { GetFilterOrder } from '~/shared/types/trpc/order.types';
+import { toNumber } from '~/lib/utils/number';
+import { TOP_POSITION_STICKY } from '~/shared/constants/common.constants';
+import { OrderSafe } from '~/shared/types/trpc/order.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
 export default function MyOrderPageClient({ session }: { session: Session | null }) {
-  const { data: orders = [] } = api.Order.getFilter.useQuery({ s: session?.user?.email || '' });
+  const { data } = api.Order.list.useQuery({ userId: String(session?.user?.id), isAll: true, view: 'safe' });
   const openModal = useModalStore(s => s.open);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
   const [valueSearch, setValueSearch] = useState<string | null>(null);
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
 
+  const orders = (data?.items ?? []) as OrderSafe[];
+
   const filteredOrders = useMemo(() => {
     if (!selectedStatus) return orders;
-    return orders.filter(
-      (order: GetFilterOrder[number]) => order.status.toLowerCase() === selectedStatus.toLowerCase()
-    );
+    return orders.filter((order: OrderSafe) => order.status.toLowerCase() === selectedStatus.toLowerCase());
   }, [orders, selectedStatus]);
 
   const filteredOrdersSearch = useMemo(() => {
     if (!valueSearch) return filteredOrders;
     const search = valueSearch.toLowerCase();
-    return filteredOrders.filter((order: GetFilterOrder[number]) =>
+    return filteredOrders.filter((order: OrderSafe) =>
       [
         order?.payment?.name,
         order?.status,
@@ -80,7 +81,7 @@ export default function MyOrderPageClient({ session }: { session: Session | null
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    orders.forEach((order: GetFilterOrder[number]) => {
+    orders.forEach((order: OrderSafe) => {
       counts[order.status] = (counts[order.status] || 0) + 1;
     });
     return Object.entries(counts).map(([status, count]) => ({ status, count }));
@@ -89,9 +90,9 @@ export default function MyOrderPageClient({ session }: { session: Session | null
   const totalOrders = orders.length || 0;
   const totalAmount = useMemo(
     () =>
-      orders.reduce((sum: number, order: GetFilterOrder[number]) => {
+      orders.reduce((sum: number, order: OrderSafe) => {
         if (order.status === OrderStatus.COMPLETED) {
-          return sum + order.finalAmount;
+          return sum + toNumber(order.finalAmount);
         }
         return sum;
       }, 0),
@@ -101,7 +102,7 @@ export default function MyOrderPageClient({ session }: { session: Session | null
   const utils = api.useUtils();
   const mutationDelete = api.Order.delete.useMutation({
     onSuccess: () => {
-      utils.Order.getFilter.invalidate();
+      utils.Order.list.invalidate();
     }
   });
   return (
@@ -226,7 +227,7 @@ export default function MyOrderPageClient({ session }: { session: Session | null
                       </Table.Td>
                     </Table.Tr>
                   ) : (
-                    displayedOrders.map((order: GetFilterOrder[number]) => {
+                    displayedOrders.map((order: OrderSafe) => {
                       const statusInfo = getStatusInfo(order.status as OrderStatus);
                       return (
                         <Table.Tr key={order.id}>
@@ -242,7 +243,7 @@ export default function MyOrderPageClient({ session }: { session: Session | null
                           </Table.Td>
                           <Table.Td className='text-sm'>
                             <Highlight size='sm' highlight={valueSearch || ''}>
-                              {formatPriceLocaleVi(order.finalAmount || 0)}
+                              {formatPriceLocaleVi(toNumber(order.finalAmount || 0))}
                             </Highlight>
                           </Table.Td>
                           <Table.Td className='text-sm'>

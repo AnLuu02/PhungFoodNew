@@ -67,7 +67,7 @@ export const OverviewUser = () => {
   const utils = api.useUtils();
   useEffect(() => {
     if (userId) {
-      void utils.Order.getFilter.prefetch({ s: String(userId) });
+      void utils.Order.list.prefetch({ userId: String(userId), isAll: true, view: 'safe' });
       void utils.Voucher.getVoucherForUser.prefetch({
         userId: String(userId),
         view: 'safe'

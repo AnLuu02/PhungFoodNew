@@ -5,13 +5,21 @@ import { db } from '~/server/db';
 import { listCategoryService } from '~/server/modules/category/category.service';
 import { listContactService } from '~/server/modules/contact/contact.service';
 import { listMaterialService } from '~/server/modules/material/material.service';
-import { findOrderService } from '~/server/modules/order/order.service';
+import { listOrderService } from '~/server/modules/order/order.service';
 import { listProductService } from '~/server/modules/product/product.service';
 import { listReviewService } from '~/server/modules/review/review.service';
 import { listSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
 import { listVoucherService } from '~/server/modules/voucher/voucher.service';
-import { CategorySafe, MaterialSafe, ProductDetail, ReviewSafe, SubCategorySafe, VoucherSafe } from '~/shared';
+import {
+  CategorySafe,
+  MaterialSafe,
+  OrderSafe,
+  ProductDetail,
+  ReviewSafe,
+  SubCategorySafe,
+  VoucherSafe
+} from '~/shared';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
   const data = await findUserService(db, {
@@ -33,19 +41,22 @@ export async function getUserData({ limit, page, s }: { limit: number; page: num
   }));
 }
 export async function getOrderData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findOrderService(db, {
+  const data = await listOrderService(db, {
     limit,
     page,
-    s
+    search: s,
+    view: 'safe',
+    sort: []
   });
-  return data.orders.map(item => ({
+  const orders = (data?.items ?? []) as OrderSafe[];
+  return orders.map(item => ({
     'Mã đơn': item.id,
     'Khách hàng': item.user.name,
     'Địa chỉ giao hàng': item.delivery?.address?.fullAddress ?? 'Đang cập nhật',
     'Giá gốc': item.originalAmount,
     'Giá cuối cùng': item.finalAmount,
     'Giảm giá': item.discountAmount,
-    'Số lượng sản phẩm': (item?.orderItems?.length ?? 0) + ' món',
+    'Số lượng sản phẩm': item?._count.orderItems + ' món',
     'Ngày đặt': dayjs(item.createdAt).format('DD-MM-YYYY'),
     'Ngày hoàn thành': dayjs(item.updatedAt).format('DD-MM-YYYY')
   }));

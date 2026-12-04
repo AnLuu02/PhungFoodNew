@@ -25,17 +25,18 @@ import { IconCheck, IconChevronDown, IconMoodEmpty, IconTrash } from '@tabler/ic
 import { Session } from 'next-auth';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import PaginationLocal from '~/components/common/pagination-local';
 import InvoiceToPrint from '~/components/domain/invoice-to-print';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
-import PaginationLocal from '~/components/common/pagination-local';
 import SearchLocal from '~/components/search/search-local';
+import { getStatusInfo, getTotalOrderStatus, ORDER_STATUS_UI } from '~/lib/helpers/order/status-order';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
-import { getStatusInfo, getTotalOrderStatus, ORDER_STATUS_UI } from '~/lib/helpers/order/status-order';
-import { GetFilterOrder } from '~/shared/types/trpc/order.types';
+import { toNumber } from '~/lib/utils/number';
+import { OrderSafe } from '~/shared/types/trpc/order.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
-type DisplayOrder = GetFilterOrder[number] & {
+type DisplayOrder = OrderSafe & {
   date: string | undefined;
 };
 
@@ -53,13 +54,16 @@ const moreOrderTabs = [
 
 export function OrderList({ session }: { session: Session | null }) {
   const userId = session?.user?.id;
-  const { data: orders, isLoading } = api.Order.getFilter.useQuery({ s: userId || '' });
+  const { data, isLoading } = api.Order.list.useQuery({ userId: String(userId), isAll: true, view: 'safe' });
   const [activeTab, setActiveTab] = useState<string>('all');
   const isMoreActive = moreOrderTabs.some(tab => tab.value === activeTab);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
   const [valueSearch, setValueSearch] = useState<string>('');
   const [debouncedSearch, setDebouncedSearch] = useState<string>('');
+
+  const orders = (data?.items ?? []) as OrderSafe[];
+
   const utils = api.useUtils();
   const mutationDelete = api.Order.delete.useMutation({
     onSuccess: () => {
@@ -105,7 +109,7 @@ export function OrderList({ session }: { session: Session | null }) {
       orderCompletedRate,
       orderCancledRate,
       orderData:
-        orders?.map((order: GetFilterOrder[number]) => ({
+        orders?.map(order => ({
           ...order,
           date: new Date(order.createdAt || new Date()).toISOString().split('T')[0],
           finalAmount: order?.finalAmount || 0,
@@ -145,11 +149,10 @@ export function OrderList({ session }: { session: Session | null }) {
 
   const statusObj = useMemo(() => {
     const orderData =
-      orders?.map((order: GetFilterOrder[number]) => ({
+      orders?.map(order => ({
         id: order.id,
         date: new Date(order.createdAt ? order.createdAt : new Date()).toISOString().split('T')[0],
-
-        finalAmount: order?.finalAmount || 0,
+        finalAmount: toNumber(order?.finalAmount || 0),
         status: order.status
       })) || [];
     const statusObj = getTotalOrderStatus(orderData);
@@ -456,7 +459,7 @@ export function OrderList({ session }: { session: Session | null }) {
 
                               <Table.Td>
                                 <Text size='sm' fw={900} className='text-slate-950 dark:text-white'>
-                                  {formatPriceLocaleVi(order.finalAmount || 0)}
+                                  {formatPriceLocaleVi(toNumber(order.finalAmount || 0))}
                                 </Text>
                               </Table.Td>
 

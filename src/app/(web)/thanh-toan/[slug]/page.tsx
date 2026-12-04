@@ -1,9 +1,10 @@
 import { OrderStatus } from '@prisma/client';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { formatTransDate } from '~/lib/utils/format';
-import { api } from '~/trpc/server';
 import CheckoutClient from '~/app/(web)/thanh-toan/components/checkout-client';
+import { formatTransDate } from '~/lib/utils/format';
+import { OrderDetail } from '~/shared';
+import { api } from '~/trpc/server';
 
 export const metadata: Metadata = {
   title: 'Thanh toán - Phụng Food',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 async function CheckoutPage({ params }: { params: { slug: string } }) {
   const orderId = params?.slug;
-  const order = await api.Order.getOne({ key: orderId });
+  const order = (await api.Order.getById({ id: orderId, view: 'detail' })) as OrderDetail;
   if (!order?.id) {
     redirect(
       `/vnpay-payment-result?statusOrder=${encodeURIComponent('ERROR')}${orderId ? `&orderId=${encodeURIComponent(orderId.trim())}` : ''}`
