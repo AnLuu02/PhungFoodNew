@@ -6,6 +6,8 @@ import { useEffect, type Dispatch, type SetStateAction } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { generateInvoiceNumber } from '~/lib/helpers/order/generate-invoice-number';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { toNumber } from '~/lib/utils/number';
+import { InvoiceSafe } from '~/shared';
 import { baseInvoiceSchema, InvoiceInput } from '~/shared/schema/invoice.schema';
 import { api } from '~/trpc/react';
 
@@ -18,7 +20,10 @@ export default function InvoiceUpsert({
 }) {
   const { data: orders = [] } = api.Order.getAll.useQuery(undefined);
   const { data: salers = [] } = api.User.getSaler.useQuery(undefined);
-  const { data: invoiceData } = api.Invoice.getOne.useQuery({ key: invoiceId || '' });
+  const { data: invoiceData } = api.Invoice.getByKey.useQuery({ key: String(invoiceId), view: 'safe' });
+
+  const invoice = invoiceData as InvoiceSafe;
+
   const {
     control,
     handleSubmit,
@@ -67,16 +72,20 @@ export default function InvoiceUpsert({
 
   useEffect(() => {
     const invoiceNumberGen = generateInvoiceNumber();
-    if (!invoiceData) {
+    if (!invoice) {
       setValue('invoiceNumber', invoiceNumberGen);
       return;
     }
     reset({
-      ...invoiceData,
-      orderId: invoiceData?.orderId || undefined,
-      invoiceNumber: invoiceData?.invoiceNumber || invoiceNumberGen
+      ...invoice,
+      orderId: invoice?.order?.id || undefined,
+      taxAmount: toNumber(invoice?.taxAmount),
+      discountAmount: toNumber(invoice.discountAmount),
+      subTotal: toNumber(invoice.subTotal),
+      totalAmount: toNumber(invoice.totalAmount),
+      invoiceNumber: invoice?.invoiceNumber || invoiceNumberGen
     });
-  }, [invoiceData, reset]);
+  }, [invoice, reset]);
 
   useEffect(() => {
     const currentOrder = orders?.find(({ id }) => id === orderId);

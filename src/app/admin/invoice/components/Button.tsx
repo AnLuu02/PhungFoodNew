@@ -27,11 +27,12 @@ import { api } from '~/trpc/react';
 
 import { Box, Card, Flex, Stack, Text } from '@mantine/core';
 import Image from 'next/image';
+import InvoiceUpsert from '~/app/admin/invoice/components/forms/invoice-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { renderShortId } from '~/lib/utils/render-short-id';
-import { FindInvoice } from '~/shared/types/trpc/invoice.types';
-import InvoiceUpsert from '~/app/admin/invoice/components/forms/invoice-upsert';
+import { InvoiceDetail } from '~/shared';
 
 export function CreateInvoiceButton() {
   const [opened, setOpened] = useState(false);
@@ -112,7 +113,7 @@ export function DeleteInvoiceButton({ id }: { id: string }) {
     </>
   );
 }
-export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][number] }) {
+export function ViewInvoiceButton({ data }: { data: InvoiceDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -202,7 +203,7 @@ export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][numb
                       <b>Phương thức:</b> {data.paymentMethod}
                     </Text>
                     <Text size='sm'>
-                      <b>Mã đơn hàng:</b> {renderShortId('HD', 6, data?.orderId)}
+                      <b>Mã đơn hàng:</b> {renderShortId('HD', 6, data?.order?.id)}
                     </Text>
                   </Box>
                 </Stack>
@@ -225,17 +226,17 @@ export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][numb
                               {item.productName}
                             </Text>
                             <Text size='xs' c='dimmed'>
-                              Số lượng: {item.quantity} x {formatPriceLocaleVi(item.unitPrice)}
+                              Số lượng: {item.quantity} x {formatPriceLocaleVi(toNumber(item.unitPrice))}
                             </Text>
                           </Box>
                         </Group>
                         <Box className='text-right'>
-                          {item.discount > 0 && (
+                          {toNumber(item.discount) > 0 && (
                             <Text size='xs' c='red' td='line-through'>
-                              -{formatPriceLocaleVi(item.discount * item.quantity)}
+                              -{formatPriceLocaleVi(toNumber(item.discount) * item.quantity)}
                             </Text>
                           )}
-                          <Text fw={700}>{formatPriceLocaleVi(item.totalPrice)}</Text>
+                          <Text fw={700}>{formatPriceLocaleVi(toNumber(item.totalPrice))}</Text>
                         </Box>
                       </Flex>
                     </Card>
@@ -250,7 +251,7 @@ export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][numb
                       Tạm tính:
                     </Text>
                     <Text size='sm' fw={600}>
-                      {formatPriceLocaleVi(data.subTotal)}
+                      {formatPriceLocaleVi(toNumber(data.subTotal))}
                     </Text>
                   </Flex>
                   <Flex justify='space-between'>
@@ -258,7 +259,7 @@ export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][numb
                       Giảm giá (Voucher):
                     </Text>
                     <Text size='sm' fw={600} c='red'>
-                      -{formatPriceLocaleVi(data.discountAmount)}
+                      -{formatPriceLocaleVi(toNumber(data.discountAmount))}
                     </Text>
                   </Flex>
                   <Flex justify='space-between'>
@@ -266,7 +267,7 @@ export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][numb
                       Thuế VAT (8%):
                     </Text>
                     <Text size='sm' fw={600}>
-                      {formatPriceLocaleVi(data.taxAmount)}
+                      {formatPriceLocaleVi(toNumber(data.taxAmount))}
                     </Text>
                   </Flex>
                   <Divider />
@@ -275,7 +276,7 @@ export function ViewInvoiceButton({ data }: { data: FindInvoice['invoices'][numb
                       TỔNG CỘNG:
                     </Text>
                     <Text fw={800} size='lg' c='blue'>
-                      {formatPriceLocaleVi(data.totalAmount)}
+                      {formatPriceLocaleVi(toNumber(data.totalAmount))}
                     </Text>
                   </Flex>
                 </Stack>

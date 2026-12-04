@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { activityLogger, createTRPCRouter, publicProcedure, requirePermission } from '~/server/api/trpc';
+import {
+  activityLogger,
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+  requirePermission
+} from '~/server/api/trpc';
 import { subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { listSubCategoryInputSchema } from './sub-category.schema';
 import {
@@ -15,7 +21,7 @@ export const subCategoryRouter = createTRPCRouter({
     .input(listSubCategoryInputSchema)
     .query(async ({ ctx, input }) => await listSubCategoryService(ctx.db, input)),
 
-  delete: publicProcedure
+  delete: protectedProcedure
     .use(requirePermission('delete:subCategory'))
     .use(activityLogger)
     .input(z.string())
@@ -25,7 +31,7 @@ export const subCategoryRouter = createTRPCRouter({
     .input(z.string())
     .query(async ({ ctx, input }) => await getByIdOrTagService(ctx.db, input)),
 
-  upsert: publicProcedure
+  upsert: protectedProcedure
     .use(requirePermission('update:subCategory'))
     .use(requirePermission('create:subCategory'))
     .use(activityLogger)

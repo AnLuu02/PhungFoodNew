@@ -19,12 +19,12 @@ export default async function InvoiceManagementPage({
     limit?: string;
   };
 }) {
-  const s = searchParams?.s || '';
+  const s = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
     api.Invoice.admin.getSummary.prefetch(),
-    api.Invoice.find.prefetch({ page: +page, limit: +limit, s })
+    api.Invoice.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail' })
   ]);
 
   return (

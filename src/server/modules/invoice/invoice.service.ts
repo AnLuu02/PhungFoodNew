@@ -1,117 +1,67 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { toNumber } from '~/lib/utils/number';
+import { InvoiceDetail, InvoiceOption, InvoiceSafe, ListPaginationResult, ViewPreset1 } from '~/shared';
 import { InvoiceInput } from '~/shared/schema/invoice.schema';
+import { ListInvoiceInput } from './invoice.schema';
+import { INVOICE_DETAIL_SELECT, INVOICE_OPTION_SELECT, INVOICE_SAFE_SELECT } from './invoice.select';
 
-export const findInvoiceService = async (
+export const listInvoiceService = async (
   db: PrismaClient,
-  input: { page: number; limit: number; s?: string; include?: Prisma.InvoiceInclude }
-) => {
-  const { page, limit, s, include } = input;
+  input: ListInvoiceInput
+): Promise<ListPaginationResult<InvoiceDetail | InvoiceSafe | InvoiceOption>> => {
+  const { page, limit, sort, view, isAll, search } = input;
 
   const where: Prisma.InvoiceWhereInput = {
-    OR: [
-      {
-        orderId: { contains: s, mode: 'insensitive' }
-      },
-      {
-        seller: {
-          name: {
-            contains: s,
-            mode: 'insensitive'
-          }
-        }
-      },
-      {
-        invoiceNumber: { contains: s, mode: 'insensitive' }
-      },
+    ...(search
+      ? {
+          OR: [
+            {
+              orderId: { contains: search, mode: 'insensitive' }
+            },
+            {
+              seller: {
+                name: {
+                  contains: search,
+                  mode: 'insensitive'
+                }
+              }
+            },
+            {
+              invoiceNumber: { contains: search, mode: 'insensitive' }
+            },
 
-      {
-        currency: { contains: s, mode: 'insensitive' }
-      },
-      {
-        buyerTaxCode: { contains: s, mode: 'insensitive' }
-      }
-    ]
+            {
+              currency: { contains: search, mode: 'insensitive' }
+            },
+            {
+              buyerTaxCode: { contains: search, mode: 'insensitive' }
+            }
+          ]
+        }
+      : {})
   };
   const [totalInvoices, totalInvoicesQuery, invoices] = await db.$transaction([
     db.invoice.count(),
-    db.invoice.count({
-      where
-    }),
+    db.invoice.count({ where }),
     db.invoice.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      orderBy: {
-        createdAt: 'desc'
-      },
-      include: {
-        ...(include ?? {}),
-        seller: true,
-        customer: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            address: {
-              select: {
-                fullAddress: true
-              }
-            },
-            phone: true
-          }
-        },
-        order: {
-          include: {
-            user: true,
-            orderItems: {
-              include: {
-                product: {
-                  include: {
-                    imageForEntities: { include: { image: true } }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+      orderBy: sort.map(s => ({ [s.by]: s.order })),
+      select:
+        view === 'option' ? INVOICE_OPTION_SELECT : view === 'detail' ? INVOICE_DETAIL_SELECT : INVOICE_SAFE_SELECT
     })
   ]);
   const totalPages = Math.ceil(
-    s?.trim() ? (totalInvoicesQuery == 0 ? 1 : totalInvoicesQuery / limit) : totalInvoices / limit
+    search ? (totalInvoicesQuery == 0 ? 1 : totalInvoicesQuery / limit) : totalInvoices / limit
   );
 
   return {
-    invoices: invoices.map(item => ({
-      ...item,
-      discountAmount: toNumber(item.discountAmount),
-      subTotal: toNumber(item.subTotal),
-      totalAmount: toNumber(item.totalAmount),
-      taxAmount: toNumber(item.taxAmount),
-      order: {
-        ...item.order,
-        discountAmount: toNumber(item.order?.discountAmount),
-        finalAmount: toNumber(item.order?.finalAmount),
-        originalAmount: toNumber(item.order?.originalAmount),
-        taxAmount: toNumber(item.order?.taxAmount),
-        shippingAmount: toNumber(item.order?.shippingAmount),
-        orderItems: item.order?.orderItems.map(orItem => ({
-          ...orItem,
-          unitPrice: toNumber(orItem.unitPrice),
-          discount: toNumber(orItem.discount),
-          totalPrice: toNumber(orItem.totalPrice),
-          product: {
-            ...orItem.product,
-            price: toNumber(orItem.product.price),
-            discount: toNumber(orItem.product.discount)
-          }
-        }))
-      }
-    })),
+    items: invoices,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalInvoices,
+      totalFilter: totalInvoicesQuery,
       totalPages
     }
   };
@@ -136,18 +86,23 @@ export const deleteInvoiceService = async (db: PrismaClient, input: { id: string
   };
 };
 
-export const getOneInvoiceService = async (
-  db: PrismaClient,
-  input: { key: string; include?: Prisma.InvoiceInclude }
-) => {
+export const getInvoiceByKey = async (db: PrismaClient, input: { key: string; view: ViewPreset1 }) => {
   try {
-    const { key, include } = input;
+    const { key, view } = input;
 
-    const invoice = await db.invoice.findUnique({
+    const invoice = await db.invoice.findFirst({
       where: {
-        id: key
+        OR: [
+          {
+            id: key
+          },
+          {
+            invoiceNumber: key
+          }
+        ]
       },
-      include
+      select:
+        view === 'option' ? INVOICE_OPTION_SELECT : view === 'detail' ? INVOICE_DETAIL_SELECT : INVOICE_SAFE_SELECT
     });
     if (!invoice) {
       throw new TRPCError({
@@ -155,31 +110,13 @@ export const getOneInvoiceService = async (
         message: 'Opps! Có vẻ như hóa đơn không tồn tại.'
       });
     }
-    return {
-      ...invoice,
-      discountAmount: toNumber(invoice.discountAmount),
-      subTotal: toNumber(invoice.subTotal),
-      totalAmount: toNumber(invoice.totalAmount),
-      taxAmount: toNumber(invoice.taxAmount)
-    };
+    return invoice;
   } catch {
     throw new TRPCError({
       code: 'NOT_FOUND',
       message: 'Opps! Có vẻ như hóa đơn không tồn tại.'
     });
   }
-};
-export const getAllInvoiceService = async (db: PrismaClient, input?: { include?: Prisma.InvoiceInclude }) => {
-  const invoices = await db.invoice.findMany({
-    include: { ...(input?.include ?? {}), seller: true }
-  });
-  return invoices.map(item => ({
-    ...item,
-    discountAmount: toNumber(item.discountAmount),
-    subTotal: toNumber(item.subTotal),
-    totalAmount: toNumber(item.totalAmount),
-    taxAmount: toNumber(item.taxAmount)
-  }));
 };
 
 export const upsertInvoiceService = async (

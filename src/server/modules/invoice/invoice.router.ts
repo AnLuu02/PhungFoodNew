@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import {
   activityLogger,
@@ -7,14 +6,10 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { viewPreset1Schema } from '~/shared';
 import { baseInvoiceSchema } from '~/shared/schema/invoice.schema';
-import {
-  deleteInvoiceService,
-  findInvoiceService,
-  getAllInvoiceService,
-  getOneInvoiceService,
-  upsertInvoiceService
-} from './invoice.service';
+import { listInvoiceInputSchema } from './invoice.schema';
+import { deleteInvoiceService, getInvoiceByKey, listInvoiceService, upsertInvoiceService } from './invoice.service';
 
 const adminInvoiceRouter = createTRPCRouter({
   getSummary: protectedProcedure.query(async ({ ctx }) => {
@@ -49,17 +44,11 @@ const adminInvoiceRouter = createTRPCRouter({
 export const invoiceRouter = createTRPCRouter({
   admin: adminInvoiceRouter,
 
-  find: publicProcedure
-    .input(
-      z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        s: z.string().optional(),
-        include: z.custom<Prisma.InvoiceInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await findInvoiceService(ctx.db, input)),
-  delete: publicProcedure
+  list: publicProcedure
+    .input(listInvoiceInputSchema)
+    .query(async ({ ctx, input }) => await listInvoiceService(ctx.db, input)),
+
+  delete: protectedProcedure
     .use(requirePermission('delete:invoice'))
     .use(activityLogger)
     .input(
@@ -69,46 +58,19 @@ export const invoiceRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => await deleteInvoiceService(ctx.db, input)),
 
-  getOne: publicProcedure
+  getByKey: publicProcedure
     .input(
       z.object({
         key: z.string(),
-        include: z.custom<Prisma.InvoiceInclude>().optional()
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await getOneInvoiceService(ctx.db, input)),
-  getAll: publicProcedure
-    .input(
-      z
-        .object({
-          include: z.custom<Prisma.InvoiceInclude>().optional()
-        })
-        .optional()
-    )
-    .query(async ({ ctx, input }) => await getAllInvoiceService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await getInvoiceByKey(ctx.db, input)),
 
   upsert: publicProcedure
     .use(requirePermission('update:invoice'))
     .use(requirePermission('create:invoice'))
     .use(activityLogger)
     .input(baseInvoiceSchema)
-    .mutation(async ({ ctx, input }) => await upsertInvoiceService(ctx.db, input)),
-
-  getSummary: protectedProcedure.query(async ({ ctx }) => {
-    const [total, byStatus] = await ctx.db.$transaction([
-      ctx.db.invoice.count({}),
-      ctx.db.invoice.groupBy({
-        by: ['status'],
-        orderBy: { status: 'asc' },
-        _count: { _all: true }
-      })
-    ]);
-    return {
-      total,
-      byStatus: byStatus.map(bs => ({
-        status: bs.status,
-        count: bs._count && typeof bs._count === 'object' ? (bs._count?._all ?? 0) : 0
-      }))
-    };
-  })
+    .mutation(async ({ ctx, input }) => await upsertInvoiceService(ctx.db, input))
 });

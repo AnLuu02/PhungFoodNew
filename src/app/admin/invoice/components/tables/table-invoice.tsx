@@ -23,8 +23,9 @@ import PageSizeSelector from '~/components/common/per-page';
 import InvoiceToPrint from '~/components/domain/invoice-to-print';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { renderShortId } from '~/lib/utils/render-short-id';
-import { FindInvoice } from '~/shared/types/trpc/invoice.types';
+import { InvoiceDetail } from '~/shared/types/trpc/invoice.types';
 import { api } from '~/trpc/react';
 
 export default function TableInvoice() {
@@ -34,10 +35,15 @@ export default function TableInvoice() {
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data: dataClient, isLoading } = api.Invoice.find.useQuery({ page: +page, limit: +limit, s });
+  const { data: dataClient, isLoading } = api.Invoice.list.useQuery({
+    page: +page,
+    limit: +limit,
+    search: s,
+    view: 'detail'
+  });
   const { data: summary } = api.Invoice.admin.getSummary.useQuery();
 
-  const currentItems = dataClient?.invoices || [];
+  const currentItems = (dataClient?.items ?? []) as InvoiceDetail[];
   const dataFilter = useMemo(() => {
     if (!summary) return [];
 
@@ -76,7 +82,7 @@ export default function TableInvoice() {
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.Invoice.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.Invoice.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail' });
     }
   }, [page]);
 
@@ -127,7 +133,7 @@ export default function TableInvoice() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row: FindInvoice['invoices'][number], index: number) => (
+              currentItems.map((row, index: number) => (
                 <Table.Tr key={row.id + index}>
                   <Table.Td>
                     <Text fw={700} size='sm' c='blue'>
@@ -152,7 +158,7 @@ export default function TableInvoice() {
 
                   <Table.Td>
                     <Text size='sm' fw={700} c='red'>
-                      {formatPriceLocaleVi(row.totalAmount)}
+                      {formatPriceLocaleVi(toNumber(row.totalAmount))}
                     </Text>
                   </Table.Td>
 

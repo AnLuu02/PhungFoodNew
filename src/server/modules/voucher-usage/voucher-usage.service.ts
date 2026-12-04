@@ -1,15 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import dayjs from 'dayjs';
-
-type ReserveVoucherInput = {
-  userId: string;
-  orderId: string;
-  vouchers: {
-    voucherId: string;
-    discountAmount: number;
-  }[];
-};
+import { ReserveVoucherInput } from './voucher-usage.types';
 
 export const reserveVoucherService = async (
   db: PrismaClient | Prisma.TransactionClient,
