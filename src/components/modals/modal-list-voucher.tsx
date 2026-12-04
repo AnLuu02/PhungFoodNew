@@ -14,23 +14,26 @@ import {
 import { IconHelp } from '@tabler/icons-react';
 import { useEffect, useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { allowedVoucher } from '~/lib/helpers/order/vouchers-calculate';
-import { VoucherApplyStorage } from '~/shared/types/store.types';
-import { useCartStore } from '~/stores/cart.store';
-import { api } from '~/trpc/react';
-import { ModalProps } from '~/shared/types/modal.types';
 import { useCartItems, useVoucherItems } from '~/components/hooks/use-cart';
 import LoadingSpiner from '~/components/loading/loading-spinner';
 import VoucherTemplate from '~/components/templates/voucher-template';
+import { allowedVoucher } from '~/lib/helpers/order/vouchers-calculate';
+import { toNumber } from '~/lib/utils/number';
+import { VoucherSafe } from '~/shared';
+import { ModalProps } from '~/shared/types/modal.types';
+import { useCartStore } from '~/stores/cart.store';
+import { api } from '~/trpc/react';
 
 export default function ModalListVoucher({ opened, data, onClose }: ModalProps<{ userId: string }>) {
   const { userId } = data;
   const { data: fetchData, isLoading } = api.Voucher.getVoucherForUser.useQuery({
-    userId
+    userId,
+    view: 'safe'
   });
+  const vouchers = (fetchData ?? []) as VoucherSafe[];
   const { voucherValid, voucherIsRecived } = useMemo(() => {
-    return (fetchData || []).reduce(
-      (acc: { voucherValid: VoucherApplyStorage[]; voucherIsRecived: VoucherApplyStorage[] }, item) => {
+    return vouchers.reduce(
+      (acc: { voucherValid: VoucherSafe[]; voucherIsRecived: VoucherSafe[] }, item) => {
         if (item.voucherForUser.some(vfu => vfu?.userId === userId)) {
           acc.voucherIsRecived.push(item);
         } else {
@@ -117,10 +120,10 @@ export default function ModalListVoucher({ opened, data, onClose }: ModalProps<{
                                 {
                                   id: voucher.id,
                                   code: voucher.code,
-                                  maxDiscount: voucher.maxDiscount,
-                                  minOrderPrice: voucher.minOrderPrice,
+                                  maxDiscount: toNumber(voucher.maxDiscount),
+                                  minOrderPrice: toNumber(voucher.minOrderPrice),
                                   type: voucher.type,
-                                  discountValue: voucher.discountValue
+                                  discountValue: toNumber(voucher.discountValue)
                                 }
                               ];
                             }
@@ -146,7 +149,7 @@ export default function ModalListVoucher({ opened, data, onClose }: ModalProps<{
                                   htmlFor={`voucher-${item?.id.toString()}`}
                                   className={`relative w-full ${
                                     allowedVoucher(
-                                      item?.minOrderPrice || 0,
+                                      toNumber(item?.minOrderPrice),
                                       cart.map(p => ({ price: p?.product?.price, quantity: p?.quantity }))
                                     )
                                       ? 'cursor-pointer'

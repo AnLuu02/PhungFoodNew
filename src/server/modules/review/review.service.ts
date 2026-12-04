@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
+import { Session } from 'next-auth';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
 import { ListPaginationResult, ReviewDetail, ReviewOption, ReviewSafe, ViewPreset1 } from '~/shared';
 import { PRODUCT_KEY } from '~/shared/constants/redis-keys';
@@ -99,25 +100,30 @@ export const listReviewService = async (
   };
 };
 
-export const deleteReviewService = async (db: PrismaClient, id: string) => {
+export const deleteReviewService = async (db: PrismaClient, id: string, session?: Session | null) => {
+  if (!session?.user?.id)
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Oops! Bạn cần đăng nhập để thực hiện thao tác này.' });
   try {
-    const deleted = await db.review.delete({
-      where: { id }
-    });
-    const starReview = await db.review.findMany({
-      where: { productId: deleted.productId }
-    });
+    const deleted = await db.$transaction(async tx => {
+      const deleted = await tx.review.delete({
+        where: { id, userId: session?.user?.id }
+      });
+      const starReview = await tx.review.findMany({
+        where: { productId: deleted.productId }
+      });
 
-    const averageRating = starReview.reduce((acc, review) => acc + review.rating, 0) / starReview.length || 0;
+      const averageRating = starReview.reduce((acc, review) => acc + review.rating, 0) / starReview.length || 0;
 
-    await db.product.update({
-      where: { id: deleted.productId },
-      data: {
-        totalRating: {
-          decrement: 1
-        },
-        rating: averageRating
-      }
+      await tx.product.update({
+        where: { id: deleted.productId },
+        data: {
+          totalRating: {
+            decrement: 1
+          },
+          rating: averageRating
+        }
+      });
+      return deleted;
     });
     return {
       metaData: {
@@ -126,10 +132,7 @@ export const deleteReviewService = async (db: PrismaClient, id: string) => {
       }
     };
   } catch {
-    throw new TRPCError({
-      code: 'BAD_REQUEST',
-      message: 'Oops! Đợi chút nhé!. Có vấn đề rồi.'
-    });
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Oops! Đánh giá này không thuộc về bạn.' });
   }
 };
 

@@ -3,15 +3,16 @@ import { VoucherType } from '@prisma/client';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
-import { NotifyError } from '~/lib/helpers/ui/toast';
 import { allowedVoucher, calculateMoney, hoursRemainingVoucher } from '~/lib/helpers/order/vouchers-calculate';
+import { NotifyError } from '~/lib/helpers/ui/toast';
+import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { ModalProps, VoucherModalDataProps } from '~/shared/types/modal.types';
 
 export default function ModalVoucherDetail({ type, data, opened, onClose }: ModalProps<VoucherModalDataProps>) {
   const voucher = data?.voucher;
   const productCaculates = (data?.products ?? []).map(p => ({ price: p.product.price, quantity: p.quantity }));
-  const isAllowed = allowedVoucher(voucher?.minOrderPrice || 0, productCaculates);
+  const isAllowed = allowedVoucher(toNumber(voucher?.minOrderPrice) || 0, productCaculates);
   if (opened && !voucher) {
     NotifyError('Oops! Có vẻ như voucher không tồn tại.');
     return null;
@@ -115,8 +116,8 @@ export default function ModalVoucherDetail({ type, data, opened, onClose }: Moda
                     )}
                   </Group>
                   <Text size='xs' c='dimmed' lineClamp={2}>
-                    Đơn tối thiểu {formatPriceLocaleVi(voucher?.minOrderPrice)}, giảm tối đa{' '}
-                    {formatPriceLocaleVi(voucher?.maxDiscount)}
+                    Đơn tối thiểu {formatPriceLocaleVi(toNumber(voucher?.minOrderPrice))}, giảm tối đa{' '}
+                    {formatPriceLocaleVi(toNumber(voucher?.maxDiscount))}
                   </Text>
                   <Progress
                     value={Math.floor((voucher?.usedQuantity / voucher?.quantity) * 100)}
@@ -145,8 +146,8 @@ export default function ModalVoucherDetail({ type, data, opened, onClose }: Moda
               <Box className='w-full border-t border-gray-100 bg-gray-100 px-1 py-2'>
                 <Text size='xs' className='text-red-500'>
                   Đơn của bạn còn thiếu{' '}
-                  <b> {formatPriceLocaleVi(voucher?.minOrderPrice - calculateMoney(productCaculates))}đ</b> để sử dụng
-                  voucher.
+                  <b> {formatPriceLocaleVi(toNumber(voucher?.minOrderPrice) - calculateMoney(productCaculates))}đ</b> để
+                  sử dụng voucher.
                 </Text>
               </Box>
             )}
@@ -185,7 +186,7 @@ export default function ModalVoucherDetail({ type, data, opened, onClose }: Moda
               </Text>
               <Text fw={500} size='sm' c={'dimmed'}>
                 Áp dụng cho toàn bộ sản phẩm với tổng đơn hàng tối thiểu là{' '}
-                {formatPriceLocaleVi(voucher?.minOrderPrice)}
+                {formatPriceLocaleVi(toNumber(voucher?.minOrderPrice))}
               </Text>
             </Box>
 
@@ -203,9 +204,9 @@ export default function ModalVoucherDetail({ type, data, opened, onClose }: Moda
                 Xem chi tiết
               </Text>
               <Text fw={500} size='sm' c={'dimmed'}>
-                Voucher giảm tối đa {formatPriceLocaleVi(voucher?.maxDiscount)} cho đơn hàng hợp lệ từ{' '}
-                {formatPriceLocaleVi(voucher?.minOrderPrice)} áp dụng cho toàn bộ sản phẩm trong cửa hàng Phụng Food.
-                HSD: {formatDateViVN(voucher?.endDate)}. Số lượng có hạn chỉ còn{' '}
+                Voucher giảm tối đa {formatPriceLocaleVi(toNumber(voucher?.maxDiscount))} cho đơn hàng hợp lệ từ{' '}
+                {formatPriceLocaleVi(toNumber(voucher?.minOrderPrice))} áp dụng cho toàn bộ sản phẩm trong cửa hàng
+                Phụng Food. HSD: {formatDateViVN(voucher?.endDate)}. Số lượng có hạn chỉ còn{' '}
                 {voucher?.quantity - voucher?.usedQuantity} cái.
               </Text>
             </Box>

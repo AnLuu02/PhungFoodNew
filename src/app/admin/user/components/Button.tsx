@@ -2,11 +2,11 @@
 import { ActionIcon, Button, Modal, Title, Tooltip } from '@mantine/core';
 import { IconEdit, IconKey, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
+import UpdatePermissionUser from '~/app/admin/user/components/forms/update-permission-user';
+import UserUpsert from '~/app/admin/user/components/forms/user-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError } from '~/lib/helpers/ui/toast';
 import { api } from '~/trpc/react';
-import UpdatePermissionUser from '~/app/admin/user/components/forms/update-permission-user';
-import UserUpsert from '~/app/admin/user/components/forms/user-upsert';
 
 export function CreateUserButton() {
   const [opened, setOpened] = useState(false);

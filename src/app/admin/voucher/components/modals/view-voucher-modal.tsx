@@ -3,9 +3,10 @@
 import { Badge, Box, Modal, Text } from '@mantine/core';
 import { VoucherType } from '@prisma/client';
 import { Dispatch, SetStateAction } from 'react';
-import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { getPromotionStatus } from '~/lib/helpers/order/vouchers-calculate';
-import { FindVoucher } from '~/shared/types/trpc/voucher.types';
+import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { VoucherSafe } from '~/shared';
 
 export const ViewVoucherModal = ({
   selectedPromotion,
@@ -13,12 +14,12 @@ export const ViewVoucherModal = ({
 }: {
   selectedPromotion: {
     type: 'edit' | 'view';
-    data: FindVoucher['vouchers'][number];
+    data: VoucherSafe;
   } | null;
   setSelectedPromotion: Dispatch<
     SetStateAction<{
       type: 'edit' | 'view';
-      data: FindVoucher['vouchers'][number];
+      data: VoucherSafe;
     } | null>
   >;
 }) => {
@@ -57,8 +58,8 @@ export const ViewVoucherModal = ({
                 <Text size='sm'>
                   <strong>Giảm:</strong>{' '}
                   {selectedPromotion?.data?.type === 'PERCENTAGE'
-                    ? `${selectedPromotion?.data?.discountValue}%`
-                    : `$${formatPriceLocaleVi(selectedPromotion?.data?.discountValue || 0)}`}
+                    ? `${toNumber(selectedPromotion?.data?.discountValue)}%`
+                    : `$${formatPriceLocaleVi(toNumber(selectedPromotion?.data?.discountValue))}`}
                 </Text>
                 <Text size='sm'>
                   <strong>Mã:</strong> <code className='rounded bg-gray-100 px-1'>{selectedPromotion?.data?.code}</code>
@@ -91,9 +92,10 @@ export const ViewVoucherModal = ({
                 <Text size='sm'>
                   <strong>Ngày kết thúc:</strong> {formatDateViVN(selectedPromotion?.data?.endDate)}
                 </Text>
-                {selectedPromotion?.data?.minOrderPrice && (
+                {toNumber(selectedPromotion?.data?.minOrderPrice) && (
                   <Text size='sm'>
-                    <strong>Đơn tối thiểu:</strong> {formatPriceLocaleVi(selectedPromotion?.data?.minOrderPrice || 0)}
+                    <strong>Đơn tối thiểu:</strong>{' '}
+                    {formatPriceLocaleVi(toNumber(selectedPromotion?.data?.minOrderPrice))}
                   </Text>
                 )}
               </Box>

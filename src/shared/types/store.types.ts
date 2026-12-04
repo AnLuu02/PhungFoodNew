@@ -1,7 +1,4 @@
 import { VoucherType } from '@prisma/client';
-import { RouterOutputs } from '~/trpc/react';
-
-export type VoucherApplyStorage = RouterOutputs['Voucher']['getVoucherForUser'][number];
 
 export type ProductCart = {
   id: string;

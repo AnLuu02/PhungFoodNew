@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import { CartItem, VoucherApplyStorage } from './store.types';
+import { VoucherSafe } from '..';
+import { CartItem } from './store.types';
 
 export type ModalType =
   | 'comments'
@@ -31,6 +32,6 @@ export type ModalActions = {
 };
 
 export type VoucherModalDataProps = {
-  voucher: VoucherApplyStorage;
+  voucher: VoucherSafe;
   products: CartItem[];
 };

@@ -34,9 +34,9 @@ export const categoryRouter = createTRPCRouter({
     .input(z.string())
     .mutation(async ({ ctx, input }) => await deleteCategoryService(ctx.db, input)),
 
-  getByIdOrTag: publicProcedure.input(z.string()).query(async ({ ctx, input }) => await getByIdOrTag(ctx.db, input)),
+  getByIdOrTag: protectedProcedure.input(z.string()).query(async ({ ctx, input }) => await getByIdOrTag(ctx.db, input)),
 
-  createMany: publicProcedure
+  createMany: protectedProcedure
     .use(requirePermission('create:category'))
     .input(
       z.object({

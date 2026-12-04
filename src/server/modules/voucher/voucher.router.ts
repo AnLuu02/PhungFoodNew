@@ -8,16 +8,17 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { viewPreset1Schema } from '~/shared';
 import { baseVoucherSchema } from '~/shared/schema/voucher.schema';
+import { listVoucherInputSchema } from './voucher.schema';
 import {
   adminGetVoucherSummaryService,
   createVoucherService,
   deleteVoucherService,
-  findVoucherService,
-  getOneVoucherService,
-  getVoucherAppliedAllService,
+  getVoucherById,
   getVoucherForUserByUniqueService,
   getVoucherForUserService,
+  listVoucherService,
   updateVoucherService
 } from './voucher.service';
 
@@ -27,26 +28,26 @@ const adminVoucherRouter = createTRPCRouter({
 
 export const voucherRouter = createTRPCRouter({
   admin: adminVoucherRouter,
-  find: publicProcedure
+
+  list: publicProcedure
+    .input(listVoucherInputSchema)
+    .query(async ({ ctx, input }) => await listVoucherService(ctx.db, input)),
+
+  getVoucherForUser: publicProcedure
     .input(
       z.object({
-        page: z.number().default(1),
-        limit: z.number().default(5),
-        filters: z.object({
-          s: z.string().optional(),
-          status: z.array(z.string()).default([]),
-          type: z.string().optional()
-        }),
-        include: z.custom<Prisma.VoucherInclude>().optional()
+        userId: z.string().optional(),
+        view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await findVoucherService(ctx.db, input)),
-  create: publicProcedure
+    .query(async ({ ctx, input }) => await getVoucherForUserService(ctx.db, input)),
+
+  create: protectedProcedure
     .use(requirePermission('create:voucher'))
     .use(activityLogger)
     .input(baseVoucherSchema)
     .mutation(async ({ ctx, input }) => await createVoucherService(ctx.db, input)),
-  delete: publicProcedure
+  delete: protectedProcedure
     .use(requirePermission('delete:voucher'))
     .use(activityLogger)
     .input(
@@ -56,31 +57,10 @@ export const voucherRouter = createTRPCRouter({
     )
     .mutation(async ({ ctx, input }) => await deleteVoucherService(ctx.db, input)),
 
-  getVoucherAppliedAll: publicProcedure
-    .input(
-      z
-        .object({
-          include: z.custom<Prisma.VoucherInclude>().optional()
-        })
-        .optional()
-    )
-    .query(async ({ ctx, input }) => await getVoucherAppliedAllService(ctx.db, input)),
-  getOne: publicProcedure
-    .input(
-      z.object({
-        id: z.string(),
-        include: z.custom<Prisma.VoucherInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getOneVoucherService(ctx.db, input)),
-  getVoucherForUser: publicProcedure
-    .input(
-      z.object({
-        userId: z.string().optional(),
-        include: z.custom<Prisma.VoucherInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getVoucherForUserService(ctx.db, input)),
+  getById: publicProcedure
+    .input(z.object({ id: z.string(), view: viewPreset1Schema }))
+    .query(async ({ ctx, input }) => await getVoucherById(ctx.db, input)),
+
   getVoucherForUserByUnique: publicProcedure
     .input(
       z.object({

@@ -4,11 +4,12 @@ import { ActionIcon, Box, Button, Card, Flex, Group, Highlight, Stack, Text } fr
 import { VoucherType } from '@prisma/client';
 import { IconCopy, IconEdit, IconEye, IconTrash } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useState } from 'react';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { getPromotionStatus, getStatusColor } from '~/lib/helpers/order/vouchers-calculate';
-import { FindVoucher } from '~/shared/types/trpc/voucher.types';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { VoucherSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function CardVoucher({
@@ -16,12 +17,12 @@ export default function CardVoucher({
   s,
   setSelectedPromotion
 }: {
-  promotion: FindVoucher['vouchers'][number];
+  promotion: VoucherSafe;
   s: string;
   setSelectedPromotion: Dispatch<
     SetStateAction<{
       type: 'edit' | 'view';
-      data: FindVoucher['vouchers'][number];
+      data: VoucherSafe;
     } | null>
   >;
 }) {
@@ -58,8 +59,8 @@ export default function CardVoucher({
       ? promotion.description
       : `Áp dụng voucher giảm ${
           promotion.type === VoucherType.PERCENTAGE
-            ? `${promotion.discountValue}%`
-            : `${formatPriceLocaleVi(promotion.discountValue)}`
+            ? `${toNumber(promotion.discountValue)}%`
+            : `${formatPriceLocaleVi(toNumber(promotion.discountValue))}`
         } cho đơn hàng trong thời gian khuyến mãi.`;
   const utils = api.useUtils();
   return (
@@ -109,8 +110,8 @@ export default function CardVoucher({
               </Text>
               <Text fw={900} className='text-xl text-mainColor'>
                 {promotion.type === VoucherType.PERCENTAGE
-                  ? `${promotion.discountValue}%`
-                  : `${formatPriceLocaleVi(promotion.discountValue)}`}
+                  ? `${toNumber(promotion.discountValue)}%`
+                  : `${formatPriceLocaleVi(toNumber(promotion.discountValue))}`}
               </Text>
               <Box className='relative inline-flex items-center overflow-hidden rounded-xl border border-dashed border-mainColor/50 px-3 py-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.04)]'>
                 <Highlight

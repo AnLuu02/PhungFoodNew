@@ -8,7 +8,7 @@ import { ListPaginationResult, ProductDetail, ProductOption, ProductSafe, ViewPr
 import { UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ProductFromDb } from '~/shared/schema/product.schema';
-import { DirectProductSortField, ProductSearchParam } from './product.schema';
+import { ProductSearchParam } from './product.schema';
 import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';
 
 const BASE_SELECT = {
@@ -138,13 +138,6 @@ const buildWhereProduct = (input: ProductSearchParam, isManager?: boolean): Pris
   return where;
 };
 
-const buildSortProduct = (
-  sortObjs?: { by: DirectProductSortField; order: 'asc' | 'desc' }[]
-): Prisma.ProductOrderByWithRelationInput[] | undefined => {
-  if (!sortObjs) return undefined;
-  return sortObjs.map(s => ({ [s.by]: s.order })) satisfies Prisma.ProductOrderByWithRelationInput[];
-};
-
 export const listProductService = async (
   db: PrismaClient,
   input: ProductSearchParam,
@@ -157,7 +150,6 @@ export const listProductService = async (
     session?.user?.permissions?.includes('view:product:all');
 
   const where = buildWhereProduct(input, isManager);
-  const orderBy = buildSortProduct(sort);
 
   const [totalProducts, totalProductsQuery, products] = await db.$transaction([
     db.product.count({ ...(isManager ? {} : { where: { isActive: true } }) }),
@@ -169,7 +161,7 @@ export const listProductService = async (
       where,
       select:
         view === 'detail' ? PRODUCT_DETAIL_SELECT : view === 'option' ? PRODUCT_OPTION_SELECT : PRODUCT_SAFE_SELECT,
-      orderBy
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
     })
   ]);
   const totalPages = Math.ceil(
@@ -676,14 +668,13 @@ export const listInfiniteProductService = async (
     session?.user?.permissions?.includes('view:product:all');
 
   const where = buildWhereProduct(input, isManager);
-  const orderBy = buildSortProduct(sort);
   const { cursor } = input;
   const items = await db.product.findMany({
     take: limit + 1,
     where,
     cursor: cursor ? { id: cursor } : undefined,
     select: view === 'detail' ? PRODUCT_DETAIL_SELECT : view === 'option' ? PRODUCT_OPTION_SELECT : PRODUCT_SAFE_SELECT,
-    orderBy
+    orderBy: sort.map(s => ({ [s.by]: s.order }))
   });
   let nextCursor: typeof cursor | undefined = undefined;
   if (items.length > limit) {

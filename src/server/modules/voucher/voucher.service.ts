@@ -1,94 +1,73 @@
 import { Prisma, PrismaClient, VoucherType } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { toNumber } from '~/lib/utils/number';
-import { STATUS_VOUCHER } from '~/shared/constants/voucher.constants';
+import { ListPaginationResult, ViewPreset1, VoucherDetail, VoucherOption, VoucherSafe } from '~/shared';
 import { VoucherInput } from '~/shared/schema/voucher.schema';
+import { ListVoucherInput } from './voucher.schema';
+import { VOUCHER_DETAIL_SELECT, VOUCHER_OPTION_SELECT, VOUCHER_SAFE_SELECT } from './voucher.select';
 
-export const findVoucherService = async (
+export const listVoucherService = async (
   db: PrismaClient,
-  input: {
-    page: number;
-    limit: number;
-    filters: {
-      s?: string;
-      status: string[];
-      type?: string;
-    };
-    include?: Prisma.VoucherInclude;
-  }
-) => {
-  const {
-    page,
-    limit,
-    filters: { s, status, type },
-    include
-  } = input;
-  const searchQuery = s?.trim();
+  input: ListVoucherInput
+): Promise<ListPaginationResult<VoucherOption | VoucherDetail | VoucherSafe>> => {
+  const { page, limit, status, type, sort, view, isAll, search, applyAll } = input;
   const where: Prisma.VoucherWhereInput = {
+    ...(applyAll ? { applyAll } : {}),
     type: (type?.toUpperCase() ?? undefined) as VoucherType | undefined,
-    ...(status.includes(STATUS_VOUCHER.ACTIVE)
+    ...(status.includes('active')
       ? {
           isActive: true
         }
-      : status.includes(STATUS_VOUCHER.INACTIVE)
+      : status.includes('inactive')
         ? {
             isActive: false
           }
-        : status.includes(STATUS_VOUCHER.EXPIRED)
+        : status.includes('expired')
           ? {
               endDate: {
                 lt: new Date()
               }
             }
-          : status.includes(STATUS_VOUCHER.SCHEDULE)
+          : status.includes('schedule')
             ? {
                 startDate: {
                   gt: new Date()
                 }
               }
             : {}),
-    OR: [
-      {
-        name: { contains: searchQuery, mode: 'insensitive' }
-      },
-      {
-        description: { contains: searchQuery, mode: 'insensitive' }
-      },
-      { code: { contains: searchQuery, mode: 'insensitive' } }
-    ]
+    ...(search
+      ? {
+          OR: [
+            {
+              name: { contains: search, mode: 'insensitive' }
+            },
+            {
+              description: { contains: search, mode: 'insensitive' }
+            },
+            { code: { contains: search, mode: 'insensitive' } }
+          ]
+        }
+      : {})
   };
   const [totalVouchers, totalVouchersQuery, vouchers] = await db.$transaction([
     db.voucher.count(),
-    db.voucher.count({
-      where
-    }),
+    db.voucher.count({ where }),
     db.voucher.findMany({
-      skip: (page - 1) * limit,
-      take: limit,
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      include,
-      orderBy: {
-        createdAt: 'desc'
-      }
+      select:
+        view === 'detail' ? VOUCHER_DETAIL_SELECT : view === 'option' ? VOUCHER_OPTION_SELECT : VOUCHER_SAFE_SELECT,
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
     })
   ]);
-  const totalPages = Math.ceil(
-    searchQuery || status.length > 0 || type
-      ? totalVouchersQuery == 0
-        ? 1
-        : totalVouchersQuery / limit
-      : totalVouchers / limit
-  );
+  const totalPages = Math.ceil((totalVouchers !== totalVouchersQuery ? totalVouchersQuery : totalVouchers) / limit);
 
   return {
-    vouchers: vouchers.map(v => ({
-      ...v,
-      minOrderPrice: toNumber(v.minOrderPrice),
-      discountValue: toNumber(v.discountValue),
-      maxDiscount: toNumber(v.maxDiscount)
-    })),
+    items: vouchers,
     pagination: {
       hasNext: Boolean(totalPages > page),
+      total: totalVouchers,
+      totalFilter: totalVouchersQuery,
       totalPages
     }
   };
@@ -113,43 +92,24 @@ export const deleteVoucherService = async (db: PrismaClient, input: { id: string
   };
 };
 
-export const getVoucherAppliedAllService = async (db: PrismaClient, input?: { include?: Prisma.VoucherInclude }) => {
-  const vouhcers = await db.voucher.findMany({ where: { applyAll: true }, include: input?.include });
-  return vouhcers.map(v => ({
-    ...v,
-    maxDiscount: toNumber(v.maxDiscount),
-    minOrderPrice: toNumber(v.minOrderPrice),
-    discountValue: toNumber(v.discountValue)
-  }));
-};
-
-export const getOneVoucherService = async (
-  db: PrismaClient,
-  input: { id: string; include?: Prisma.VoucherInclude }
-) => {
+export const getVoucherById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+  const { id, view } = input;
   const voucher = await db.voucher.findUnique({
     where: {
-      id: input.id
+      id
     },
-    include: input.include
+    select: view === 'detail' ? VOUCHER_DETAIL_SELECT : view === 'option' ? VOUCHER_OPTION_SELECT : VOUCHER_SAFE_SELECT
   });
   if (!voucher) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như voucher không tồn tại.' });
-  return {
-    ...voucher,
-    maxDiscount: toNumber(voucher.maxDiscount),
-    minOrderPrice: toNumber(voucher.minOrderPrice),
-    discountValue: toNumber(voucher.discountValue)
-  };
+  return voucher;
 };
-export const getVoucherForUserService = async (
-  db: PrismaClient,
-  input: { userId?: string; include?: Prisma.VoucherInclude }
-) => {
+export const getVoucherForUserService = async (db: PrismaClient, input: { userId?: string; view: ViewPreset1 }) => {
+  const { userId, view } = input;
   let users_db = null;
-  if (input.userId && input.userId !== '') {
+  if (input.userId && userId !== '') {
     users_db = await db.user.findUnique({
       where: {
-        id: input.userId
+        id: userId
       },
       select: { pointUser: true }
     });
@@ -168,7 +128,7 @@ export const getVoucherForUserService = async (
         {
           voucherForUser: {
             some: {
-              userId: input.userId
+              userId
             }
           }
         },
@@ -181,27 +141,14 @@ export const getVoucherForUserService = async (
         }
       ]
     },
-    include: {
-      voucherForUser: {
-        select: {
-          id: true,
-          userId: true,
-          quantityForUser: true
-        }
-      }
-    }
+    select: view === 'detail' ? VOUCHER_DETAIL_SELECT : view === 'option' ? VOUCHER_OPTION_SELECT : VOUCHER_SAFE_SELECT
   });
-  return vouchers.map(v => ({
-    ...v,
-    maxDiscount: toNumber(v.maxDiscount),
-    minOrderPrice: toNumber(v.minOrderPrice),
-    discountValue: toNumber(v.discountValue)
-  }));
+  return vouchers;
 };
 export const getVoucherForUserByUniqueService = async (
   db: PrismaClient,
   input: { key: string; totalOrderPrice: number; userId?: string }
-) => {
+): Promise<VoucherSafe> => {
   const { key, userId, totalOrderPrice } = input;
   const voucher = await db.voucher.findFirst({
     where: {
@@ -217,15 +164,7 @@ export const getVoucherForUserByUniqueService = async (
       },
       OR: [{ id: key }, { code: key }]
     },
-    include: {
-      voucherForUser: {
-        select: {
-          id: true,
-          userId: true,
-          quantityForUser: true
-        }
-      }
-    }
+    select: VOUCHER_SAFE_SELECT
   });
   if (!voucher) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Voucher không khả dụng hoặc đã hết hạn.' });
 
@@ -238,12 +177,7 @@ export const getVoucherForUserByUniqueService = async (
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Oops! Voucher đã được sử dụng hết.' });
   }
 
-  return {
-    ...validValue,
-    maxDiscount: toNumber(validValue.maxDiscount),
-    minOrderPrice: toNumber(validValue.minOrderPrice),
-    discountValue: toNumber(validValue.discountValue)
-  };
+  return validValue;
 };
 export const upsertVoucherService = async (
   db: PrismaClient,

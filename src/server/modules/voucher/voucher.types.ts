@@ -1,6 +1,6 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
+import { Prisma } from '@prisma/client';
+import { VOUCHER_DETAIL_SELECT, VOUCHER_OPTION_SELECT, VOUCHER_SAFE_SELECT } from './voucher.select';
 
-export type FindVoucher = RouterOutputs['Voucher']['find'];
-export type GetOneVoucher = RouterOutputs['Voucher']['getOne'];
-export type GetVoucherAppliedAllVoucher = RouterOutputs['Voucher']['getVoucherAppliedAll'];
-export type VoucherForUser = RouterOutputs['Voucher']['getVoucherForUser'];
+export type VoucherOption = Prisma.VoucherGetPayload<{ select: typeof VOUCHER_OPTION_SELECT }>;
+export type VoucherSafe = Prisma.VoucherGetPayload<{ select: typeof VOUCHER_SAFE_SELECT }>;
+export type VoucherDetail = Prisma.VoucherGetPayload<{ select: typeof VOUCHER_DETAIL_SELECT }>;

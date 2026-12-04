@@ -2,8 +2,8 @@
 
 import { Modal, ScrollAreaAutosize, Title } from '@mantine/core';
 import { Dispatch, SetStateAction } from 'react';
-import { FindVoucher } from '~/shared/types/trpc/voucher.types';
 import UpdateVoucher from '~/app/admin/voucher/components/forms/update-voucher';
+import { VoucherSafe } from '~/shared';
 
 export const UpdateVoucherModal = ({
   selectedPromotion,
@@ -11,12 +11,12 @@ export const UpdateVoucherModal = ({
 }: {
   selectedPromotion: {
     type: 'edit' | 'view';
-    data: FindVoucher['vouchers'][number];
+    data: VoucherSafe;
   } | null;
   setSelectedPromotion: Dispatch<
     SetStateAction<{
       type: 'edit' | 'view';
-      data: FindVoucher['vouchers'][number];
+      data: VoucherSafe;
     } | null>
   >;
 }) => {

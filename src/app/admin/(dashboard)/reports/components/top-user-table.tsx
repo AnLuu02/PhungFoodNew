@@ -32,7 +32,7 @@ export const TopUserTable = ({ startTime, endTime }: { startTime?: number; endTi
               </Table.Td>
             </Table.Tr>
           ) : topUsers?.length > 0 ? (
-            topUsers?.map((customer: any, index: number) => (
+            topUsers?.map((customer, index: number) => (
               <Table.Tr key={index}>
                 <Table.Td>{customer?.user?.name || 'Đang cập nhật'}</Table.Td>
                 <Table.Td>{formatPriceLocaleVi(Number(customer?.totalSpent || 0))}</Table.Td>

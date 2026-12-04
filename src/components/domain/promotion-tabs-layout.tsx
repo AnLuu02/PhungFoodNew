@@ -6,25 +6,26 @@ import { IconGift } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useMemo, useState } from 'react';
 import Empty from '~/components/common/empty';
-import VoucherTemplate from '~/components/templates/voucher-template';
-import { VoucherForUser } from '~/shared/types/trpc/voucher.types';
-import { api } from '~/trpc/react';
-import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import PaginationLocal from '~/components/common/pagination-local';
+import { CommonSkeleton } from '~/components/loading/loading-skeleton';
+import VoucherTemplate from '~/components/templates/voucher-template';
+import { VoucherSafe } from '~/shared/types/trpc/voucher.types';
+import { api } from '~/trpc/react';
 
 export function PromotionTabLayout() {
   const { data: session, status } = useSession();
   const userId = session?.user?.id;
   const { data, isLoading } = api.Voucher.getVoucherForUser.useQuery({
-    userId: userId || ''
+    userId: String(userId),
+    view: 'safe'
   });
-  const vouchers = data || [];
+  const vouchers = (data || []) as VoucherSafe[];
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(4);
   const [activeTab, setActiveTab] = useState<string | null>('all');
   const filteredPromotions = useMemo(() => {
     if (activeTab === 'all') return vouchers;
-    return vouchers.filter((promo: VoucherForUser[number]) => promo.type === activeTab);
+    return vouchers.filter((promo: VoucherSafe) => promo.type === activeTab);
   }, [activeTab, vouchers]);
 
   const totalPages = Math.ceil(filteredPromotions.length / perPage);
@@ -128,7 +129,7 @@ export function PromotionTabLayout() {
             <CommonSkeleton.InfoGrid />
           ) : displayedPromotions?.length > 0 ? (
             <Grid mt='md'>
-              {displayedPromotions.map((promo: VoucherForUser[number]) => (
+              {displayedPromotions.map((promo: VoucherSafe) => (
                 <GridCol span={{ base: 12, sm: 6, md: 6, lg: 6 }} key={promo.id}>
                   <VoucherTemplate voucher={promo} products={[]} />
                 </GridCol>

@@ -3,6 +3,7 @@ import { IconDownload } from '@tabler/icons-react';
 import { Metadata } from 'next';
 import { CreateVoucherButton } from '~/app/admin/voucher/components/button';
 import VoucherClient from '~/app/admin/voucher/components/page-client';
+import { STATUS_FILTER_VOUCHER } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
@@ -23,12 +24,12 @@ export default async function VoucherManagementPage({
   const s = searchParams?.s || '';
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
-  const status = searchParams?.status ?? [];
-  const type = searchParams?.type ?? undefined;
+  const status = (searchParams?.status ?? []) as (keyof typeof STATUS_FILTER_VOUCHER)[];
+  const type = (searchParams?.type ?? undefined) as 'PERCENTAGE' | 'FIXED' | undefined;
 
   await Promise.all([
     api.Voucher.admin.getSummary.prefetch(),
-    api.Voucher.find.prefetch({ page: +page, limit: +limit, filters: { s, status, type } })
+    api.Voucher.list.prefetch({ page: +page, limit: +limit, search: s, status, type, view: 'safe' })
   ]);
 
   return (

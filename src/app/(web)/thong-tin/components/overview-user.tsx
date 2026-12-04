@@ -4,11 +4,11 @@ import { OrderStatus } from '@prisma/client';
 import { IconStar } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useMemo } from 'react';
+import { AlertUnpaidOrder } from '~/app/(web)/thong-tin/components/alert-unpaid-order';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { api } from '~/trpc/react';
-import { AlertUnpaidOrder } from '~/app/(web)/thong-tin/components/alert-unpaid-order';
 
 export const OverviewUser = () => {
   const { data: session } = useSession();
@@ -67,9 +67,10 @@ export const OverviewUser = () => {
   const utils = api.useUtils();
   useEffect(() => {
     if (userId) {
-      void utils.Order.getFilter.prefetch({ s: userId || '' });
+      void utils.Order.getFilter.prefetch({ s: String(userId) });
       void utils.Voucher.getVoucherForUser.prefetch({
-        userId: userId || ''
+        userId: String(userId),
+        view: 'safe'
       });
     }
   }, [userId]);

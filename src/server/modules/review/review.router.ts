@@ -43,7 +43,7 @@ export const reviewRouter = createTRPCRouter({
     .use(activityLogger)
     .use(requirePermission('delete:review'))
     .input(z.string())
-    .mutation(async ({ ctx, input }) => await deleteReviewService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) => await deleteReviewService(ctx.db, input, ctx.session)),
 
   getReviewsOnlyForOwner: publicProcedure
     .input(

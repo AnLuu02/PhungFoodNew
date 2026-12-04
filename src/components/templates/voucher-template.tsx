@@ -4,13 +4,14 @@ import { VoucherType } from '@prisma/client';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess, NotifyWarning } from '~/lib/helpers/ui/toast';
+import { DateVoucher } from '~/components/domain/date-voucher';
 import { allowedVoucher, hoursRemainingVoucher } from '~/lib/helpers/order/vouchers-calculate';
+import { NotifyError, NotifySuccess, NotifyWarning } from '~/lib/helpers/ui/toast';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { VoucherModalDataProps } from '~/shared/types/modal.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
-import { VoucherModalDataProps } from '~/shared/types/modal.types';
-import { DateVoucher } from '~/components/domain/date-voucher';
 
 const VoucherTemplate = ({ voucher, products }: VoucherModalDataProps) => {
   const openModal = useModalStore(s => s.open);
@@ -24,7 +25,7 @@ const VoucherTemplate = ({ voucher, products }: VoucherModalDataProps) => {
   });
   const isReceived = voucher?.voucherForUser?.length > 0;
   const isAllowed = allowedVoucher(
-    voucher?.minOrderPrice || 0,
+    toNumber(voucher?.minOrderPrice),
     products.map(p => ({ price: p.product.price, quantity: p.quantity }))
   );
   const utils = api.useUtils();
@@ -146,12 +147,12 @@ const VoucherTemplate = ({ voucher, products }: VoucherModalDataProps) => {
               )}
             </Group>
             <Tooltip
-              label={` Đơn tối thiểu ${formatPriceLocaleVi(voucher?.minOrderPrice)}, giảm tối đa 
-                                               ${formatPriceLocaleVi(voucher?.maxDiscount)}`}
+              label={` Đơn tối thiểu ${formatPriceLocaleVi(toNumber(voucher?.minOrderPrice || 0))}, giảm tối đa 
+                                               ${formatPriceLocaleVi(toNumber(voucher?.maxDiscount))}`}
             >
               <Text size='xs' c='dimmed' lineClamp={1}>
-                Đơn tối thiểu {formatPriceLocaleVi(voucher?.minOrderPrice)}, giảm tối đa{' '}
-                {formatPriceLocaleVi(voucher?.maxDiscount)}
+                Đơn tối thiểu {formatPriceLocaleVi(toNumber(voucher?.minOrderPrice || 0))}, giảm tối đa{' '}
+                {formatPriceLocaleVi(toNumber(voucher?.maxDiscount))}
               </Text>
             </Tooltip>
             <Stack gap={1} mt={8}>

@@ -13,7 +13,7 @@ import PageSizeSelector from '~/components/common/per-page';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { SearchInput } from '~/components/search/search-input';
 import { STATUS_FILTER_VOUCHER } from '~/shared/constants/voucher.constants';
-import { FindVoucher } from '~/shared/types/trpc/voucher.types';
+import { VoucherSafe } from '~/shared/types/trpc/voucher.types';
 import { api } from '~/trpc/react';
 
 type StatusFilterVoucher = typeof STATUS_FILTER_VOUCHER;
@@ -26,26 +26,24 @@ export default function VoucherClient() {
   const s = searchParams.get('s') || '';
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
-  const status = searchParams?.getAll('status');
-  const type = searchParams?.get('type') ?? undefined;
-
-  const { data, isLoading } = api.Voucher.find.useQuery({
+  const status = searchParams?.getAll('status') as (keyof typeof STATUS_FILTER_VOUCHER)[];
+  const type = (searchParams?.get('type') ?? undefined) as 'PERCENTAGE' | 'FIXED' | undefined;
+  const { data, isLoading } = api.Voucher.list.useQuery({
     page: +page,
     limit: +limit,
-    filters: {
-      s: s,
-      status,
-      type
-    }
+    search: s,
+    status,
+    type,
+    view: 'safe'
   });
   const { data: summary } = api.Voucher.admin.getSummary.useQuery();
   const [selectedPromotion, setSelectedPromotion] = useState<{
     type: 'edit' | 'view';
-    data: FindVoucher['vouchers'][number];
+    data: VoucherSafe;
   } | null>(null);
   const [statusFilter, setStatusFilter] = useState<keyof StatusFilterVoucher>('all');
   const [typeFilter, setTypeFilter] = useState('all');
-  const vouchers = data?.vouchers || [];
+  const vouchers = (data?.items || []) as VoucherSafe[];
 
   const dataFilter = useMemo(() => {
     if (!summary) return [];
@@ -81,14 +79,13 @@ export default function VoucherClient() {
   const utils = api.useUtils();
   useEffect(() => {
     if (data?.pagination?.hasNext) {
-      void utils.Voucher.find.prefetch({
+      void utils.Voucher.list.prefetch({
         page: +page + 1,
         limit: +limit,
-        filters: {
-          s,
-          status,
-          type
-        }
+        search: s,
+        status,
+        type,
+        view: 'safe'
       });
     }
   }, [page]);
@@ -172,7 +169,7 @@ export default function VoucherClient() {
         <Empty hasButton={false} title='Không có kết quả phù hợp' content='' />
       ) : (
         <SimpleGrid cols={3}>
-          {vouchers.map((promotion: FindVoucher['vouchers'][number]) => {
+          {vouchers.map((promotion: VoucherSafe) => {
             return (
               <CardVoucher key={promotion.id} promotion={promotion} s={s} setSelectedPromotion={setSelectedPromotion} />
             );

@@ -6,8 +6,9 @@ import { useSession } from 'next-auth/react';
 import { useState } from 'react';
 import { useVoucherItems } from '~/components/hooks/use-cart';
 import ModalListVoucher from '~/components/modals/modal-list-voucher';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { useCartStore } from '~/stores/cart.store';
 import { api } from '~/trpc/react';
 
@@ -36,9 +37,9 @@ export const ApplyVoucher = ({ totalOrderPrice }: { totalOrderPrice: number }) =
         if (!existed) {
           addVoucher({
             id: voucher?.id,
-            maxDiscount: voucher?.maxDiscount,
-            minOrderPrice: voucher?.minOrderPrice,
-            discountValue: voucher?.discountValue,
+            maxDiscount: toNumber(voucher?.maxDiscount),
+            minOrderPrice: toNumber(voucher?.minOrderPrice),
+            discountValue: toNumber(voucher?.discountValue),
             type: voucher?.type,
             code: voucher?.code
           });

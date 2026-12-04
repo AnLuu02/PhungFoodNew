@@ -10,8 +10,8 @@ import { listProductService } from '~/server/modules/product/product.service';
 import { listReviewService } from '~/server/modules/review/review.service';
 import { listSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
 import { findUserService } from '~/server/modules/user/user.service';
-import { findVoucherService } from '~/server/modules/voucher/voucher.service';
-import { CategorySafe, MaterialSafe, ProductDetail, ReviewSafe, SubCategorySafe } from '~/shared';
+import { listVoucherService } from '~/server/modules/voucher/voucher.service';
+import { CategorySafe, MaterialSafe, ProductDetail, ReviewSafe, SubCategorySafe, VoucherSafe } from '~/shared';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
   const data = await findUserService(db, {
@@ -168,21 +168,24 @@ export async function getContactData({ limit, page, search }: { limit: number; p
 }
 
 export async function getVoucherData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findVoucherService(db, {
+  const data = await listVoucherService(db, {
     limit,
     page,
-    filters: {
-      s,
-      status: []
-    }
+    search: s,
+    status: [],
+    sort: [],
+    view: 'safe'
   });
-  return data.vouchers.map(item => ({
+
+  const vouchers = (data?.items ?? []) as VoucherSafe[];
+  return vouchers.map(item => ({
     ID: item.id,
     Tên: item.name,
     Mã: item.code,
-    'Đơn tối thiểu': formatPriceLocaleVi(item.minOrderPrice),
-    'Giảm giá tối đa': formatPriceLocaleVi(item.maxDiscount),
-    'Giá trị giảm giá': item.type === 'FIXED' ? formatPriceLocaleVi(item.discountValue) : item.discountValue + '%',
+    'Đơn tối thiểu': formatPriceLocaleVi(toNumber(item.minOrderPrice)),
+    'Giảm giá tối đa': formatPriceLocaleVi(toNumber(item.maxDiscount)),
+    'Giá trị giảm giá':
+      item.type === 'FIXED' ? formatPriceLocaleVi(toNumber(item.discountValue)) : toNumber(item.discountValue) + '%',
     Loại: item.type === 'FIXED' ? 'Tiền mặt' : 'Phần trăm',
     'Mô tả': item.description,
     'Ngày bắt đầu': dayjs(item.startDate).format('DD-MM-YYYY'),
