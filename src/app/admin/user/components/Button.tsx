@@ -3,7 +3,7 @@ import { ActionIcon, Button, Modal, Title, Tooltip } from '@mantine/core';
 import { IconEdit, IconKey, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import UpdatePermissionUser from '~/app/admin/user/components/forms/update-permission-user';
-import UserUpsert from '~/app/admin/user/components/forms/user-upsert';
+import UserUpdate from '~/app/admin/user/components/forms/user-update';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError } from '~/lib/helpers/ui/toast';
 import { api } from '~/trpc/react';
@@ -27,7 +27,8 @@ export function CreateUserButton() {
           </Title>
         }
       >
-        <UserUpsert setOpened={setOpened} method='create' />
+        {/* // */}
+        {/* <UserUpsert setOpened={setOpened} method='create' /> */}
       </Modal>
     </>
   );
@@ -97,7 +98,7 @@ export function UpdateUserButton({
           </Title>
         }
       >
-        <UserUpsert email={email.toString()} setOpened={setOpened} method='update' />
+        <UserUpdate email={email.toString()} setOpened={setOpened} />
       </Modal>
     </>
   );
@@ -105,9 +106,18 @@ export function UpdateUserButton({
 
 export function DeleteUserButton({ id }: { id: string }) {
   const utils = api.useUtils();
-  const mutationDelete = api.User.delete.useMutation({
+  const mutationSoftDelete = api.User.admin.softDelete.useMutation({
     onSuccess: () => {
-      utils.User.invalidate();
+      utils.User.admin.list.invalidate();
+    },
+    onError: e => {
+      NotifyError(e?.message);
+    }
+  });
+
+  const mutationHardDelete = api.User.admin.hardDelete.useMutation({
+    onSuccess: () => {
+      utils.User.admin.list.invalidate();
     },
     onError: e => {
       NotifyError(e?.message);
@@ -116,7 +126,7 @@ export function DeleteUserButton({ id }: { id: string }) {
 
   return (
     <>
-      <Tooltip label='Xóa người dùng'>
+      <Tooltip label='Tạm xóa'>
         <ActionIcon
           variant='subtle'
           color='red'
@@ -126,7 +136,27 @@ export function DeleteUserButton({ id }: { id: string }) {
                 type: 'delete',
                 customProps: {
                   onConfirm: async () => {
-                    await mutationDelete.mutateAsync({ id });
+                    await mutationSoftDelete.mutateAsync({ id });
+                  }
+                }
+              });
+          }}
+        >
+          <IconTrash size={24} />
+        </ActionIcon>
+      </Tooltip>
+
+      <Tooltip label='Xóa vĩnh viễn'>
+        <ActionIcon
+          variant='subtle'
+          color='red'
+          onClick={() => {
+            id &&
+              onHandleModalAction({
+                type: 'delete',
+                customProps: {
+                  onConfirm: async () => {
+                    await mutationHardDelete.mutateAsync({ id });
                   }
                 }
               });

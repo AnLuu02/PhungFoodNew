@@ -108,9 +108,9 @@ export default function TableProduct() {
           <Group>
             <Select
               allowDeselect={false}
-              value={searchParams.get('filter') || 'all'}
+              value={searchParams.get('status') || 'all'}
               onChange={value => {
-                if (value === 'all') params.delete('filter');
+                if (value === 'all') params.delete('status');
                 else {
                   params.set('status', value as string);
                   params.delete('page');
@@ -120,8 +120,8 @@ export default function TableProduct() {
               }}
               data={[
                 { value: 'all', label: 'Tất cả trạng thái' },
-                { value: 'ACTIVE', label: 'Hoạt động' },
-                { value: 'INACTIVE', label: 'Không hoạt động' }
+                { value: 'active', label: 'Hoạt động' },
+                { value: 'inactive', label: 'Không hoạt động' }
               ]}
             />
             <Select

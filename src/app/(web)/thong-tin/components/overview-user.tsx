@@ -8,6 +8,7 @@ import { AlertUnpaidOrder } from '~/app/(web)/thong-tin/components/alert-unpaid-
 import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { api } from '~/trpc/react';
 
 export const OverviewUser = () => {
@@ -15,7 +16,7 @@ export const OverviewUser = () => {
 
   const userId = session?.user?.id;
 
-  const { data: overviewUser, isLoading } = api.User.getOverviewUser.useQuery(
+  const { data: overviewUser, isLoading } = api.User.me.getOverviewUser.useQuery(
     {
       key: userId ?? ''
     },
@@ -24,7 +25,7 @@ export const OverviewUser = () => {
     }
   );
   const user = overviewUser?.user;
-  const orders = user?.orders ?? [];
+  const orders = overviewUser?.orders ?? [];
 
   const { currentLevel, nextLevel, progressRemainingValue, isMaxLevel } = caculateLevelUser({
     level: user?.level,
@@ -37,7 +38,7 @@ export const OverviewUser = () => {
     const completedOrdersCount = completedOrders.length ?? 0;
 
     const totalCompletedSpent = completedOrders.reduce((sum, order) => {
-      return sum + order?.finalAmount;
+      return sum + toNumber(order?.finalAmount);
     }, 0);
     const completedOrdersThisMonth = completedOrders.filter(order => {
       const now = new Date();

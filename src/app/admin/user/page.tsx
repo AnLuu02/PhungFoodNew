@@ -1,9 +1,11 @@
 import { Box, Button, Divider, Flex, Group, Stack, Text, Title } from '@mantine/core';
 import { IconDownload } from '@tabler/icons-react';
 import { Metadata } from 'next';
-import { api, HydrateClient } from '~/trpc/server';
 import { CreateUserButton } from '~/app/admin/user/components/button';
 import TableUser from '~/app/admin/user/components/tables/table-user';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
+import { DirectUserSortField } from '~/server/modules/user';
+import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
   title: 'Quản lý người dùng '
@@ -17,26 +19,28 @@ export default async function UserManagementPage({
     page?: string;
     limit?: string;
     sort?: string;
-    filter?: string;
+    status?: string;
+    role?: string;
   };
 }) {
   const s = searchParams?.s || '';
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
-  const sortArr: string[] = (
-    searchParams?.sort && Array.isArray(searchParams?.sort) ? searchParams?.sort : [searchParams?.sort]
-  )?.filter(Boolean);
-  const filter = searchParams?.filter ? searchParams?.filter + '@#@$@@' : undefined;
+  const sort = buildSortStandard<DirectUserSortField>(searchParams?.sort);
+  const status = searchParams?.status ? (searchParams?.status as 'active' | 'inactive') : undefined;
+  const role = searchParams?.role ? (searchParams?.role as any) : undefined;
 
   await Promise.allSettled([
-    api.User.find.prefetch({
+    api.User.admin.list.prefetch({
       page: +page,
       limit: +limit,
-      s,
-      sort: sortArr,
-      filter
+      search: s,
+      status,
+      role: Array.isArray(role) ? role : [role],
+      sort,
+      view: 'safe'
     }),
-    api.User.getUsersWithRelationBase.prefetch()
+    api.User.admin.list.prefetch({ isAll: true, view: 'safe' })
   ]);
 
   return (

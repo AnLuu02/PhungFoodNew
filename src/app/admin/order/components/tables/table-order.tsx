@@ -129,11 +129,11 @@ export default function TableOrder() {
             <Select
               allowDeselect={false}
               placeholder='Status'
-              value={searchParams.get('filter') || 'all'}
+              value={searchParams.get('status') || 'all'}
               onChange={value => {
-                if (value === 'all') params.delete('filter');
+                if (value === 'all') params.delete('status');
                 else {
-                  params.set('filter', value as string);
+                  params.set('status', value as string);
                   params.delete('page');
                 }
                 const url = `${location.pathname}?${params.toString()}`;

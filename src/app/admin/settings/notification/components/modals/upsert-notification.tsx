@@ -15,13 +15,14 @@ import {
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { notificationTypeOptions } from '~/app/admin/settings/notification/helpers';
 import LoadingSpiner from '~/components/loading/loading-spinner';
-import { generateNotifyHtml } from '~/lib/integrations/mail/generate-notify-html';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { generateNotifyHtml } from '~/lib/integrations/mail/generate-notify-html';
+import { UserOption } from '~/shared';
 import { Notification, notificationSchema } from '~/shared/schema/notification.schema';
 import type { NotificationBase } from '~/shared/types/trpc/notification.types';
 import { api } from '~/trpc/react';
-import { notificationTypeOptions } from '~/app/admin/settings/notification/helpers';
 
 interface NotificationModalProps {
   opened: boolean;
@@ -52,9 +53,12 @@ export const UpsertNotificationModal = ({
     resolver: zodResolver(notificationSchema),
     defaultValues
   });
-  const { data, isLoading: isLoadingUsers } = api.User.getNotGuest.useQuery(undefined, {
-    enabled: !!watch('recipient')
-  });
+  const { data, isLoading: isLoadingUsers } = api.User.admin.list.useQuery(
+    { isAll: true, view: 'option', excludeGuests: true },
+    {
+      enabled: !!watch('recipient')
+    }
+  );
   const { data: templates, isLoading: isLoadingTemplate } = api.NotificationTemplate.getTemplatesBase.useQuery(
     undefined,
     {
@@ -62,7 +66,7 @@ export const UpsertNotificationModal = ({
     }
   );
 
-  const allUsers = data ?? [];
+  const allUsers = (data?.items ?? []) as UserOption[];
   const templateData = templates || [];
   const utils = api.useUtils();
   const mutationCreate = api.Notification.create.useMutation({

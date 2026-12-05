@@ -7,10 +7,11 @@ import { IconMail } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import PeriodControl from '~/app/(web)/(auth)/components/period-control';
 import OtpModal from '~/components/modals/modal-otp';
 import { NotifyError } from '~/lib/helpers/ui/toast';
 import { api } from '~/trpc/react';
-import PeriodControl from '~/app/(web)/(auth)/components/period-control';
+import { ModalResetPassword } from '../../components/modal-reset-password';
 
 const TIME_EXPIRED_MINUTES = 3;
 
@@ -18,8 +19,10 @@ export default function ForgotPassword() {
   const { data: user } = useSession();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [opened, { open, close }] = useDisclosure();
+  const [opened1, { open: open1, close: close1 }] = useDisclosure();
 
   useEffect(() => {
     const email = user?.user.email || searchParams.get('email');
@@ -28,9 +31,19 @@ export default function ForgotPassword() {
     }
   }, [user]);
 
-  const requestPasswordReset = api.User.verifyEmail.useMutation({
+  const mutationVerifyOtp = api.User.account.verifyOtpFromEmail.useMutation({
     onSuccess: () => {
+      open1();
+    },
+    onError: error => {
+      NotifyError(error.message);
+    }
+  });
+
+  const mutationRequestOtp = api.User.account.requestOtp.useMutation({
+    onSuccess: resp => {
       setLoading(false);
+      setOtp(resp.otp);
       open();
     },
     onError: error => {
@@ -38,15 +51,11 @@ export default function ForgotPassword() {
       NotifyError(error.message);
     }
   });
-  const verifyUser = api.User.updateCustom.useMutation({
-    onError: e => {
-      NotifyError(e.message);
-    }
-  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    requestPasswordReset.mutate({ email, timeExpiredMinutes: TIME_EXPIRED_MINUTES, type: TokenType.PASSWORD_RESET });
+    mutationRequestOtp.mutate({ email, expiresInMinutes: TIME_EXPIRED_MINUTES, type: TokenType.PASSWORD_RESET });
   };
 
   return (
@@ -105,24 +114,10 @@ export default function ForgotPassword() {
         onClose={close}
         email={email}
         timeExpiredMinutes={TIME_EXPIRED_MINUTES}
-        onAfterVerify={async (token, user) => {
-          if (!user?.isVerified) {
-            const resp = await verifyUser.mutateAsync({
-              where: {
-                id: user?.id
-              },
-              data: {
-                isVerified: true
-              }
-            });
-            if (resp) {
-              window.location.href = `/dang-nhap?email=${resp.email}&status=verify-success`;
-            }
-          } else {
-            window.location.href = `/reset-password?email=${encodeURIComponent(email)}&token=${token}`;
-          }
-        }}
+        type='PASSWORD_RESET'
+        onHandle={(email, otp) => mutationVerifyOtp.mutate({ email, otp, type: 'PASSWORD_RESET' })}
       />
+      <ModalResetPassword opened={opened1} onClose={close1} email={email} otp={otp} />
     </>
   );
 }

@@ -24,7 +24,7 @@ export default async function PaymentManagementPage({
 
   await Promise.allSettled([
     api.Payment.list.prefetch({ isAll: true, view: 'option', sort: [] }),
-    api.Payment.list.prefetch({ page: +page, limit: +limit, search, sort: [] })
+    api.Payment.list.prefetch({ page: +page, limit: +limit, search, sort: [], view: 'detail' })
   ]);
 
   return (

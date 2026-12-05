@@ -1,13 +1,24 @@
-import type { RouterOutputs } from '~/server/types/trpc.types';
-import { UserRole } from '~/shared/constants/user.constants';
+import type { Prisma } from '@prisma/client';
+import type { RouterInputs, RouterOutputs } from '~/server/types/trpc.types';
+import type { USER_AUTH_SELECT, USER_DETAIL_SELECT, USER_OPTION_SELECT, USER_SAFE_SELECT } from './user.select';
 
-export type FindUser = RouterOutputs['User']['find'];
+export type GetOverviewUser = RouterOutputs['User']['me']['getOverviewUser'];
 
-export type GetAllUser = RouterOutputs['User']['getAll'];
-export type GetFilterUser = RouterOutputs['User']['getFilter'];
-export type GetNotGuestUser = RouterOutputs['User']['getNotGuest'];
-export type GetOneUser = RouterOutputs['User']['getOne'];
-export type GetSalerUser = RouterOutputs['User']['getSaler'];
-export type GetOverviewUser = RouterOutputs['User']['getOverviewUser'];
+export type UserMyProfile = RouterOutputs['User']['me']['getProfile'];
+export type UserMyStats = RouterOutputs['User']['me']['getStats'];
+export type UserAdminOptions = RouterOutputs['User']['admin']['options'];
+export type UserAdminOptionItem = UserAdminOptions['items'][number];
+export type UserAdminList = RouterOutputs['User']['admin']['list'];
+export type UserAdminListItem = UserAdminList['items'][number];
+export type UserAdminSummary = RouterOutputs['User']['admin']['getSummary'];
 
-export type TUserRole = (typeof UserRole)[keyof typeof UserRole];
+export type UserRegisterInput = RouterInputs['User']['account']['register'];
+export type UserUpdateProfileInput = RouterInputs['User']['me']['updateProfile'];
+export type UserAdminOptionsInput = RouterInputs['User']['admin']['options'];
+export type UserAdminListInput = RouterInputs['User']['admin']['list'];
+export type UserAdminUpdateInput = RouterInputs['User']['admin']['update'];
+
+export type UserOption = Prisma.UserGetPayload<{ select: typeof USER_OPTION_SELECT }>;
+export type UserSafe = Prisma.UserGetPayload<{ select: typeof USER_SAFE_SELECT }>;
+export type UserDetail = Prisma.UserGetPayload<{ select: typeof USER_DETAIL_SELECT }>;
+export type UserAuth = Prisma.UserGetPayload<{ select: typeof USER_AUTH_SELECT }>;

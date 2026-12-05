@@ -39,7 +39,7 @@ export const ButtonCheckout = ({
     }
   });
   const orderItems = data ?? [];
-  const guestCreateMutation = api.User.create.useMutation({
+  const guestCreateMutation = api.User.public.create.useMutation({
     onError: e => {
       NotifyError(e.message);
     }

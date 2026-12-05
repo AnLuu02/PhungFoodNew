@@ -25,7 +25,7 @@ import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { OrderDetail, PaymentOption } from '~/shared';
+import { OrderDetail, PaymentOption, UserOption } from '~/shared';
 import { baseOrderSchema, OrderInput } from '~/shared/schema/order.schema';
 import { api } from '~/trpc/react';
 
@@ -108,7 +108,8 @@ export default function OrderUpsert({
 
   const { data: dataPayment } = api.Payment.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const payment = (dataPayment?.items ?? []) as PaymentOption[];
-  const { data: users = [] } = api.User.getUsersOnly.useQuery();
+  const { data: fetchUsers } = api.User.admin.list.useQuery({ isAll: true, view: 'option' });
+  const users = (fetchUsers?.items ?? []) as UserOption[];
   const utils = api.useUtils();
   const updateMutation = api.Order.upsert.useMutation({
     onSuccess: () => {

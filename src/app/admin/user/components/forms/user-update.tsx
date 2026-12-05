@@ -1,18 +1,6 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  Alert,
-  Button,
-  Grid,
-  GridCol,
-  NumberInput,
-  PasswordInput,
-  Select,
-  Stack,
-  Switch,
-  Text,
-  TextInput
-} from '@mantine/core';
+import { Alert, Button, Grid, GridCol, NumberInput, Select, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { useDebouncedValue } from '@mantine/hooks';
 import { EntityType, Gender, ImageType, UserLevel } from '@prisma/client';
@@ -27,21 +15,20 @@ import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { RoleOption } from '~/server/modules/role';
+import { UserDetail } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
-import { UserInput, userInputSchema } from '~/shared/schema/user.schema';
+import { UserUpdateInput, userUpdateInputSchema } from '~/shared/schema/user.schema';
 import { TRPCErrorCode } from '~/shared/types/response.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
-export default function UserUpsert({
+export default function UserUpdate({
   email,
-  setOpened,
-  method
+  setOpened
 }: {
   email?: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
-  method: 'create' | 'update';
 }) {
   const openModal = useModalStore(s => s.open);
   const [error, setError] = useState<{ code: TRPCErrorCode | undefined; message: string }>({
@@ -49,10 +36,13 @@ export default function UserUpsert({
     message: ''
   });
   const { data: session } = useSession();
-  const { data: user } = api.User.getOne.useQuery({ key: email || '' }, { enabled: !!email });
+  const { data } = api.User.admin.getByIdOrEmail.useQuery({ key: String(email), view: 'detail' }, { enabled: !!email });
+
+  const user = data as UserDetail;
+
   const pathname = usePathname();
-  const formFields = useForm<UserInput>({
-    resolver: zodResolver(userInputSchema),
+  const formFields = useForm<UserUpdateInput>({
+    resolver: zodResolver(userUpdateInputSchema),
     defaultValues: {
       id: '',
       name: '',
@@ -61,7 +51,6 @@ export default function UserUpsert({
       gender: Gender.OTHER,
       dateOfBirth: new Date('2000-01-01'),
       isActive: true,
-      password: '',
       phone: '',
       roleId: '',
       address: undefined,
@@ -75,7 +64,6 @@ export default function UserUpsert({
         id: user?.id,
         name: user?.name,
         email: user?.email,
-        password: user?.password,
         dateOfBirth: user?.dateOfBirth || new Date(),
         gender: user?.gender || Gender.OTHER,
         phone: user?.phone || '',
@@ -97,7 +85,7 @@ export default function UserUpsert({
     }
   }, [user, formFields.reset]);
   const utils = api.useUtils();
-  const upsertMutation = api.User.upsert.useMutation({
+  const upsertMutation = api.User.admin.update.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn thực hiện thao tác thành công.');
       setOpened(false);
@@ -112,7 +100,7 @@ export default function UserUpsert({
     }
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async formData => {
+  const onSubmit: SubmitHandler<UserUpdateInput> = async formData => {
     const imageFile = formFields.getValues('avatarImage.urlFile');
     const imagePublicId = formFields.getValues('avatarImage.publicId');
     const imageToSave = await handleUploadFromClient(imageFile, utils, {
@@ -321,21 +309,6 @@ export default function UserUpsert({
               </GridCol>
               {pathname.includes('/admin/user') && (
                 <>
-                  <GridCol span={4}>
-                    <Controller
-                      control={formFields.control}
-                      name='password'
-                      render={({ field, formState: { errors } }) => (
-                        <PasswordInput
-                          label='Mật khẩu'
-                          withAsterisk
-                          placeholder='Nhập mật khẩu người dùng'
-                          error={errors.password?.message}
-                          {...field}
-                        />
-                      )}
-                    />
-                  </GridCol>
                   <GridCol span={4}>
                     <Controller
                       control={formFields.control}

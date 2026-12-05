@@ -1,7 +1,7 @@
 import z from 'zod';
 
 export const viewPresetSchema = z.enum(['option', 'table', 'detail']).default('table');
-export const viewPreset1Schema = z.enum(['option', 'safe', 'detail']).default('safe');
+export const viewPreset1Schema = z.enum(['option', 'safe', 'detail']);
 
 export const strongPasswordSchema = z
   .string({ required_error: 'Mật khẩu không được để trống.' })

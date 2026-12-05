@@ -26,50 +26,38 @@ import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
+import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
 import { formatDateViVN } from '~/lib/utils/format';
+import { DirectUserSortField } from '~/server/modules/user';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { FindUser } from '~/shared/types/trpc/user.types';
+import { UserSafe } from '~/shared/types/trpc/user.types';
 import { api } from '~/trpc/react';
 export default function TableUser() {
   const searchParams = useSearchParams();
   const params = new URLSearchParams(searchParams);
   const router = useRouter();
 
-  const s = searchParams?.get('s') || '';
+  const s = searchParams?.get('s') ?? undefined;
   const page = searchParams?.get('page') || '1';
   const limit = searchParams?.get('limit') ?? '5';
-  const filter = searchParams?.get('filter') ? searchParams?.get('filter') + '@#@$@@' : undefined;
-  const sortArr = searchParams?.getAll('sort');
+  const status = searchParams?.get('status') ? (searchParams?.get('status') as 'active' | 'inactive') : undefined;
+  const role = searchParams?.get('role') ? (searchParams?.get('role') as any) : undefined;
+  const sort = buildSortStandard<DirectUserSortField>(searchParams?.getAll('sort'));
 
-  const { data: dataClient, isLoading } = api.User.find.useQuery({
+  const { data: dataClient, isLoading } = api.User.admin.list.useQuery({
     page: +page,
     limit: +limit,
-    s,
-    sort: sortArr,
-    filter
+    search: s,
+    status,
+    role: Array.isArray(role) ? role : [role],
+    sort,
+    view: 'safe'
   });
-  const { data: allDataClient } = api.User.getUsersWithRelationBase.useQuery(undefined);
-  const currentItems = dataClient?.users || [];
+  const { data: summary } = api.User.admin.getSummary.useQuery();
+  const currentItems = (dataClient?.items || []) as UserSafe[];
 
   const dataFilter = useMemo(() => {
-    if (!allDataClient) return [];
-    const summary = allDataClient.reduce(
-      (acc: { total: number; customers: number; staff: number; block: number }, item) => {
-        acc.total += 1;
-        if (item.role?.name === UserRole.CUSTOMER) {
-          acc.customers += 1;
-        }
-        if (item.role?.name === UserRole.STAFF) {
-          acc.staff += 1;
-        }
-        if (!item.isActive) {
-          acc.block += 1;
-        }
-
-        return acc;
-      },
-      { total: 0, customers: 0, staff: 0, block: 0 }
-    );
+    if (!summary) return [];
 
     return [
       {
@@ -79,30 +67,50 @@ export default function TableUser() {
         color: '#446DAE'
       },
       {
-        label: 'Khách hàng',
-        value: summary.customers,
+        label: 'Hoạt động',
+        value: summary.active,
         icon: IconCircleCheck,
         color: '#499764'
       },
       {
-        label: 'Nhân viên',
-        value: summary.staff,
+        label: 'Tạm khóa',
+        value: summary.inactive,
         icon: IconAlertTriangle,
         color: '#C0A453'
       },
       {
         label: 'Bị cấm',
-        value: summary.block,
+        value: summary.locked,
+        icon: IconForbid2,
+        color: '#CA041D'
+      },
+      {
+        label: 'Chưa kích hoạt',
+        value: summary.unverified,
+        icon: IconForbid2,
+        color: '#CA041D'
+      },
+      {
+        label: 'Đã xóa',
+        value: summary.deleted,
         icon: IconForbid2,
         color: '#CA041D'
       }
     ];
-  }, [allDataClient]);
+  }, [summary]);
 
   const utils = api.useUtils();
   useEffect(() => {
     if (dataClient?.pagination?.hasNext) {
-      void utils.User.find.prefetch({ page: +page + 1, limit: +limit, s });
+      void utils.User.admin.list.prefetch({
+        page: +page + 1,
+        limit: +limit,
+        search: s,
+        status,
+        role: Array.isArray(role) ? role : [role],
+        sort,
+        view: 'safe'
+      });
     }
   }, [page]);
 
@@ -159,11 +167,11 @@ export default function TableUser() {
             <Select
               allowDeselect={false}
               placeholder='Bộ lọc'
-              value={searchParams.get('filter') || 'all'}
+              value={searchParams.get('role') || 'all'}
               onChange={value => {
-                if (value === 'all') params.delete('filter');
+                if (value === 'all') params.delete('role');
                 else {
-                  params.set('filter', value as string);
+                  params.set('role', value as string);
                   params.delete('page');
                 }
                 const url = `${location.pathname}?${params.toString()}`;
@@ -171,14 +179,6 @@ export default function TableUser() {
               }}
               data={[
                 { value: 'all', label: 'Tất cả' },
-                {
-                  value: 'ACTIVE',
-                  label: 'Hoaạt động'
-                },
-                {
-                  value: 'INACTIVE',
-                  label: 'Tạm khóa'
-                },
                 {
                   value: 'STAFF',
                   label: 'Nhân viên'
@@ -189,6 +189,32 @@ export default function TableUser() {
                 }
               ]}
             />
+
+            <Select
+              allowDeselect={false}
+              placeholder='Bộ lọc'
+              value={searchParams.get('status') || 'all'}
+              onChange={value => {
+                if (value === 'all') params.delete('status');
+                else {
+                  params.set('status', value as string);
+                  params.delete('page');
+                }
+                const url = `${location.pathname}?${params.toString()}`;
+                router.push(url, { scroll: false });
+              }}
+              data={[
+                { value: 'all', label: 'Tất cả' },
+                {
+                  value: 'active',
+                  label: 'Hoaạt động'
+                },
+                {
+                  value: 'inactive',
+                  label: 'Tạm khóa'
+                }
+              ]}
+            />
           </Group>
         </Group>
       </Paper>
@@ -196,7 +222,7 @@ export default function TableUser() {
         {isLoading ? (
           <CommonSkeleton.Table count={5} />
         ) : currentItems.length > 0 ? (
-          currentItems.map((item: FindUser['users'][number]) => (
+          currentItems.map(item => (
             <Paper
               key={item.id}
               withBorder
@@ -225,12 +251,12 @@ export default function TableUser() {
                     <Highlight
                       size='md'
                       fw={700}
-                      highlight={s}
+                      highlight={s ?? ''}
                       className='tracking-tight text-slate-900 dark:text-white'
                     >
                       {item.name || 'Đang cập nhật...'}
                     </Highlight>
-                    <Highlight size='xs' c='dimmed' highlight={s} className='font-medium'>
+                    <Highlight size='xs' c='dimmed' highlight={s ?? ''} className='font-medium'>
                       {item.email || 'Đang cập nhật...'}
                     </Highlight>
                   </Stack>
@@ -263,7 +289,7 @@ export default function TableUser() {
                     <Text size='xs' c='dimmed' fw={600} className='text-[11px] uppercase tracking-wider'>
                       Điện thoại
                     </Text>
-                    <Highlight size='sm' highlight={s} className='font-medium text-slate-700 dark:text-slate-200'>
+                    <Highlight size='sm' highlight={s ?? ''} className='font-medium text-slate-700 dark:text-slate-200'>
                       {item.phone || 'Đang cập nhật...'}
                     </Highlight>
                   </Stack>
@@ -309,7 +335,11 @@ export default function TableUser() {
                         control: 'mt-0.5 text-xs font-medium text-blue-600 hover:underline dark:text-blue-400'
                       }}
                     >
-                      <Highlight size='sm' highlight={s} className='leading-snug text-slate-700 dark:text-slate-200'>
+                      <Highlight
+                        size='sm'
+                        highlight={s ?? ''}
+                        className='leading-snug text-slate-700 dark:text-slate-200'
+                      >
                         {item.address?.fullAddress || 'Đang cập nhật...'}
                       </Highlight>
                     </Spoiler>

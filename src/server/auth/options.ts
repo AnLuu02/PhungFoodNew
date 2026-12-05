@@ -4,16 +4,17 @@ import { randomBytes } from 'crypto';
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
-import { StatusImage } from '~/shared/schema/image.info.schema';
-import { db } from '../db';
 import {
   createUserService,
-  getOneUserService,
+  getUserByIdOrEmail,
   handleFailedLogin,
   handleUserLock,
   updateUserCustomService,
   uploadImageUserService
 } from '~/server/modules/user/user.service';
+import { UserAuth } from '~/shared';
+import { StatusImage } from '~/shared/schema/image.info.schema';
+import { db } from '../db';
 
 export const authOptions: NextAuthOptions = {
   session: {
@@ -32,14 +33,20 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         const { email, password } = credentials as { email: string; password: string };
-        const user = await getOneUserService(db, { key: email || '' });
+        const user = (await getUserByIdOrEmail(db, {
+          key: String(email),
+          view: 'auth',
+          excludeGuest: undefined,
+          role: undefined
+        })) as UserAuth;
+
         if (!user) {
           throw new Error('Người dùng không tồn tại.');
         }
         const refreshed = await handleUserLock(user);
 
         const isValid = await compare(password, refreshed.password);
-        if (!isValid) await handleFailedLogin(refreshed);
+        if (!isValid) await handleFailedLogin(refreshed as UserAuth);
         if (!refreshed.isActive) throw new Error('Tài khoản của bạn hiện đang bị vô hiệu hóa.');
         if (!refreshed.isVerified)
           throw new Error(
@@ -72,7 +79,12 @@ export const authOptions: NextAuthOptions = {
         if (!user?.email) return false;
         const { email, image, name } = user;
 
-        let userFromDb = await getOneUserService(db, { key: email });
+        let userFromDb = (await getUserByIdOrEmail(db, {
+          key: email,
+          view: 'auth',
+          excludeGuest: undefined,
+          role: undefined
+        })) as UserAuth;
         if (!userFromDb) {
           const randomPass = randomBytes(8).toString('hex');
           await createUserService(
@@ -120,7 +132,12 @@ export const authOptions: NextAuthOptions = {
 
     async jwt({ token }) {
       try {
-        const userFromDb = await getOneUserService(db, { key: token?.email || '' });
+        const userFromDb = (await getUserByIdOrEmail(db, {
+          key: token?.email || '',
+          view: 'auth',
+          excludeGuest: undefined,
+          role: undefined
+        })) as UserAuth;
         if (userFromDb?.id) {
           token.role = userFromDb?.role?.name;
           token.id = userFromDb?.id;

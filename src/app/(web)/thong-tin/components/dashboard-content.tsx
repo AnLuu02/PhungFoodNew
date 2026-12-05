@@ -41,7 +41,7 @@ const tabs = [
 export function DashboardContent() {
   const { data: session } = useSession();
   const userId = session?.user?.id;
-  const { data: overviewUser, isLoading } = api.User.getOverviewUser.useQuery(
+  const { data: overviewUser, isLoading } = api.User.me.getOverviewUser.useQuery(
     {
       key: userId ?? ''
     },
@@ -50,6 +50,7 @@ export function DashboardContent() {
     }
   );
   const user = overviewUser?.user;
+  const orders = overviewUser?.orders ?? [];
 
   const [activeTab, setActiveTab] = useState<string | null>('user-info');
 
@@ -63,9 +64,9 @@ export function DashboardContent() {
       case 'promotions':
         return <Promotions session={session} />;
       case 'user-info':
-        return <UserInfo user={user} session={session} />;
+        return <UserInfo user={user} orders={orders} session={session} />;
       default:
-        return <UserInfo user={user} session={session} />;
+        return <UserInfo user={user} orders={orders} session={session} />;
     }
   }, [user, activeTab]);
 

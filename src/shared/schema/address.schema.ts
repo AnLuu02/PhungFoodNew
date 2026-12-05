@@ -2,17 +2,17 @@ import { AddressType } from '@prisma/client';
 import z from 'zod';
 
 export const baseAddressSchema = z.object({
-  id: z.string().optional().nullable(),
+  id: z.string().optional(),
   type: z.nativeEnum(AddressType).default(AddressType.USER),
-  provinceId: z.string().optional().nullable(),
-  districtId: z.string().optional().nullable(),
-  wardId: z.string().optional().nullable(),
-  province: z.string().optional().nullable(),
-  district: z.string().optional().nullable(),
-  ward: z.string().optional().nullable(),
-  detail: z.string().optional().nullable(),
-  postalCode: z.string().optional().nullable().or(z.literal('')),
-  fullAddress: z.string().optional().nullable()
+  provinceId: z.string().optional(),
+  districtId: z.string().optional(),
+  wardId: z.string().optional(),
+  province: z.string().optional(),
+  district: z.string().optional(),
+  ward: z.string().optional(),
+  detail: z.string().optional(),
+  postalCode: z.string().optional().or(z.literal('')),
+  fullAddress: z.string().optional()
 });
 
 export const deliveryAddressSchema = baseAddressSchema.extend({

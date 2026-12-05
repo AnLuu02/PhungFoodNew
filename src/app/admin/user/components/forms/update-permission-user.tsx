@@ -7,6 +7,7 @@ import { FilterPermission, SelectedPermissions } from '~/app/admin/role/componen
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { UserDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function UpdatePermissionUser({
@@ -16,12 +17,16 @@ export default function UpdatePermissionUser({
   email: string;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data: user, isLoading: isLoadingUser } = api.User.getOne.useQuery({ key: email }, { enabled: !!email });
+  const { data, isLoading: isLoadingUser } = api.User.admin.getByIdOrEmail.useQuery(
+    { key: email, view: 'detail' },
+    { enabled: !!email }
+  );
   const [loading, setLoading] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<FilterPermission>();
   const [selectedPermissions, setSelectedPermissions] = useState<SelectedPermissions[]>([]);
 
+  const user = data as UserDetail;
   const defaultPermissions = useRef<Map<string, SelectedPermissions>>(new Map());
 
   useEffect(() => {

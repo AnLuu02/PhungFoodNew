@@ -1,12 +1,13 @@
 import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import cloudinary from '~/lib/config/cloudinary/server';
-import { ImageServerInput } from '~/shared/schema/image.schema';
-import { ImageAssociation, ImageWithAssociationInput, ImageWithAssociations } from '~/shared/types/image.types';
 import { getServerAuthSession } from '~/server/auth';
 import { getOneBannerService } from '~/server/modules/restaurant/restaurant.banner.service';
 import { getRestaurantOnlyService } from '~/server/modules/restaurant/restaurant.service';
-import { getOneUserService } from '~/server/modules/user/user.service';
+import { getUserByIdOrEmail } from '~/server/modules/user/user.service';
+import { UserOption } from '~/shared';
+import { ImageServerInput } from '~/shared/schema/image.schema';
+import { ImageAssociation, ImageWithAssociationInput, ImageWithAssociations } from '~/shared/types/image.types';
 
 const ENTITY_RELATION_MAP: Partial<
   Record<EntityType, { type: 'N_TO_N'; fkField: string; selectField: string } | { type: 'DIRECT'; fieldName: string }>
@@ -676,7 +677,7 @@ export const connectedEntityService = async (
       return;
 
     case EntityType.USER:
-      const user = await getOneUserService(db, { key: entityId });
+      const user = (await getUserByIdOrEmail(db, { key: entityId, view: 'option' })) as UserOption;
       if (user) {
         return await db.$transaction(
           images.map(img => {
@@ -686,7 +687,7 @@ export const connectedEntityService = async (
               },
               data: {
                 users: {
-                  ...(img.mode === 'connect' ? { connect: { id: entityId } } : { disconnect: { id: entityId } })
+                  ...(img.mode === 'connect' ? { connect: { id: user?.id } } : { disconnect: { id: user?.id } })
                 }
               }
             });

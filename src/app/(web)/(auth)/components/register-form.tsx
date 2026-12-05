@@ -16,18 +16,17 @@ import {
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { useDisclosure } from '@mantine/hooks';
-import { Gender, UserLevel } from '@prisma/client';
 import { IconCalendar, IconInfoCircle, IconKey, IconMail, IconPhone } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import AddressSection from '~/components/forms/address-section';
 import OtpModal from '~/components/modals/modal-otp';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { UserInput, userInputSchema } from '~/shared/schema/user.schema';
-import { api } from '~/trpc/react';
+import { TokenType } from '~/shared/constants/account.constants';
+import { RegisterAccountInput, registerAccountSchema } from '~/shared/schema/user.schema';
 import { TRPCErrorCode } from '~/shared/types/response.types';
-import AddressSection from '~/components/forms/address-section';
-
+import { api } from '~/trpc/react';
 export default function RegisterForm() {
   const [opened, { open, close }] = useDisclosure();
   const [error, setError] = useState<{ code: TRPCErrorCode | undefined; message: string }>({
@@ -41,27 +40,22 @@ export default function RegisterForm() {
     getValues,
     setValue,
     formState: { errors, isSubmitting, isDirty }
-  } = useForm<UserInput>({
-    resolver: zodResolver(userInputSchema),
+  } = useForm<RegisterAccountInput>({
+    resolver: zodResolver(registerAccountSchema),
     mode: 'onChange',
     defaultValues: {
-      id: '',
       name: '',
       email: '',
-      avatarImage: undefined,
-      gender: Gender.OTHER,
+      gender: 'OTHER',
       dateOfBirth: new Date(),
-      isActive: true,
       password: '',
       phone: '',
-      address: undefined,
-      pointUser: 0,
-      level: UserLevel.BRONZE
+      address: undefined
     }
   });
 
-  const mutation = api.User.create.useMutation({
-    onSuccess: () => {
+  const mutationRequestOtp = api.User.account.requestOtp.useMutation({
+    onSuccess: async () => {
       open();
     },
     onError: e => {
@@ -73,25 +67,42 @@ export default function RegisterForm() {
     }
   });
 
-  const onSubmit: SubmitHandler<UserInput> = async formData => {
-    try {
-      await mutation.mutateAsync({
-        ...formData,
-        avatarImage: undefined
+  const mutation = api.User.account.register.useMutation({
+    onSuccess: async data => {
+      if (data?.user) {
+        mutationRequestOtp.mutateAsync({
+          email: data?.user?.email,
+          type: TokenType.EMAIL_VERIFICATION,
+          expiresInMinutes: 3
+        });
+      }
+    },
+    onError: e => {
+      setError({
+        code: e.data?.code,
+        message: e.message
       });
+      NotifyError(e.message);
+    }
+  });
+
+  const mutationVerifyOtpByEmail = api.User.account.verifyEmailByOtp.useMutation({
+    onSuccess: async res => {
+      NotifySuccess('Chúc mừng bạn đã đăng ký tài khoản thành công.');
+    },
+    onError: error => {
+      NotifyError(error.message);
+    }
+  });
+
+  const onSubmit: SubmitHandler<RegisterAccountInput> = async formData => {
+    try {
+      await mutation.mutateAsync(formData);
     } catch {
       NotifyError('Đã xảy ra ngoại lệ. Hãy kiểm tra lại.');
     }
   };
-  const updateMutation = api.User.updateCustom.useMutation({
-    onSuccess: () => {
-      NotifySuccess('Xác thực tài khoản thành công!');
-      window.location.href = '/dang-nhap';
-    },
-    onError: e => {
-      NotifyError(e.message);
-    }
-  });
+
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -227,9 +238,9 @@ export default function RegisterForm() {
                         placeholder='Giới tính'
                         {...field}
                         data={[
-                          { value: Gender.MALE, label: 'Nam' },
-                          { value: Gender.FEMALE, label: 'Nữ' },
-                          { value: Gender.OTHER, label: 'Khác' }
+                          { value: 'MALE', label: 'Nam' },
+                          { value: 'FEMALE', label: 'Nữ' },
+                          { value: 'OTHER', label: 'Khác' }
                         ]}
                       />
                     )}
@@ -253,7 +264,7 @@ export default function RegisterForm() {
                 <GridCol span={12}>
                   <Button
                     disabled={!isDirty}
-                    loading={isSubmitting}
+                    loading={isSubmitting || mutationRequestOtp.isPending}
                     type='submit'
                     fullWidth
                     size='md'
@@ -270,15 +281,9 @@ export default function RegisterForm() {
         onClose={close}
         email={getValues('email')}
         timeExpiredMinutes={3}
-        onAfterVerify={async () => {
-          await updateMutation.mutateAsync({
-            where: {
-              email: getValues('email')
-            },
-            data: {
-              isVerified: true
-            }
-          });
+        type={'EMAIL_VERIFICATION'}
+        onHandle={async (email, otp) => {
+          await mutationVerifyOtpByEmail.mutateAsync({ email, otp, type: 'EMAIL_VERIFICATION' });
         }}
       />
     </>

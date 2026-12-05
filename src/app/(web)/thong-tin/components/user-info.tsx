@@ -32,12 +32,20 @@ import { formatDateViVN } from '~/lib/utils/format';
 import { INFO_LEVEL_USER } from '~/shared/constants/user.constants';
 import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 
-export function UserInfo({ user, session }: { user: NonNullable<GetOverviewUser>['user']; session: Session | null }) {
+export function UserInfo({
+  user,
+  orders,
+  session
+}: {
+  user: NonNullable<GetOverviewUser>['user'];
+  orders: NonNullable<GetOverviewUser>['orders'];
+  session: Session | null;
+}) {
   const userInfo = user;
   const [opened, setOpened] = useState(false);
   const { statusObj } = useMemo(() => {
     const orderData =
-      userInfo?.orders?.map((order: NonNullable<GetOverviewUser['user']>['orders'][number]) => {
+      orders?.map((order: NonNullable<GetOverviewUser>['orders'][number]) => {
         if (!order) return {};
         return {
           id: order.id,

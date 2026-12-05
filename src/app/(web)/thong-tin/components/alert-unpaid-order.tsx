@@ -15,14 +15,15 @@ import {
 import dayjs from 'dayjs';
 import Link from 'next/link';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
 import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 
-export const AlertUnpaidOrder = ({ orders }: { orders: NonNullable<GetOverviewUser['user']>['orders'] }) => {
+export const AlertUnpaidOrder = ({ orders }: { orders: NonNullable<GetOverviewUser>['orders'] }) => {
   const [openedUnpaidOrders, { toggle: toggleUnpaidOrders }] = useDisclosure(false);
   const unpaidOrders = orders.filter(order => order.status === OrderStatus.UNPAID);
   const unpaidOrdersCount = unpaidOrders.length;
   const unpaidTotal = unpaidOrders.reduce((sum, order) => {
-    return sum + order.finalAmount;
+    return sum + toNumber(order.finalAmount);
   }, 0);
   return (
     <>
@@ -149,7 +150,7 @@ export const AlertUnpaidOrder = ({ orders }: { orders: NonNullable<GetOverviewUs
 
                             <Text size='xs'>•</Text>
 
-                            <Text size='xs'>{order?.orderItems?.length ?? 0} món</Text>
+                            <Text size='xs'>{order?._count.orderItems} món</Text>
                           </Group>
                         </Box>
                       </Group>
@@ -161,7 +162,7 @@ export const AlertUnpaidOrder = ({ orders }: { orders: NonNullable<GetOverviewUs
                           </Text>
 
                           <Text fw={950} className='font-quicksand text-lg text-orange-700 dark:text-orange-200'>
-                            {formatPriceLocaleVi(order?.finalAmount)}
+                            {formatPriceLocaleVi(toNumber(order?.finalAmount))}
                           </Text>
                         </Box>
 

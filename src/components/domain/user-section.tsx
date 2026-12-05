@@ -35,7 +35,7 @@ export default function UserSection({ responsive, width }: { responsive?: boolea
   const utils = api.useUtils();
   useEffect(() => {
     if (userId) {
-      void utils.User.getOverviewUser.prefetch({
+      void utils.User.me.getOverviewUser.prefetch({
         key: userId ?? ''
       });
     }

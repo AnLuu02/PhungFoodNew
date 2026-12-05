@@ -9,7 +9,7 @@ import { listOrderService } from '~/server/modules/order/order.service';
 import { listProductService } from '~/server/modules/product/product.service';
 import { listReviewService } from '~/server/modules/review/review.service';
 import { listSubCategoryService } from '~/server/modules/sub-category/sub-category.service';
-import { findUserService } from '~/server/modules/user/user.service';
+import { adminListUserService } from '~/server/modules/user/user.service';
 import { listVoucherService } from '~/server/modules/voucher/voucher.service';
 import {
   CategorySafe,
@@ -18,16 +18,22 @@ import {
   ProductDetail,
   ReviewSafe,
   SubCategorySafe,
+  UserSafe,
   VoucherSafe
 } from '~/shared';
 
 export async function getUserData({ limit, page, s }: { limit: number; page: number; s?: string }) {
-  const data = await findUserService(db, {
+  const data = await adminListUserService(db, {
     limit,
     page,
-    s
+    search: s,
+    view: 'safe',
+    includeDeleted: false,
+    excludeGuests: true,
+    sort: []
   });
-  return data.users.map(item => ({
+  const users = (data?.items ?? []) as UserSafe[];
+  return users.map(item => ({
     'Mã định danh': item.id,
     'Khách hàng': item.name,
     'Email khách hàng': item.email,
@@ -36,7 +42,7 @@ export async function getUserData({ limit, page, s }: { limit: number; page: num
     'Địa chỉ': item.address?.fullAddress ?? 'Đang cập nhật',
     'Cấp thành viên': item.level,
     'Vai trò': item.role?.name,
-    'Số lượng đơn hàng': item.orders.length ?? 0 + ' đơn',
+    'Số lượng đơn hàng': item._count.orders + ' đơn',
     'Ngày tạo': dayjs(item.createdAt).format('DD-MM-YYYY')
   }));
 }

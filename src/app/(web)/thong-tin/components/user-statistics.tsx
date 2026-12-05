@@ -8,11 +8,11 @@ import { ManipulateType } from 'dayjs';
 import { Session } from 'next-auth';
 import { useMemo, useState } from 'react';
 import dayjs from '~/lib/config/dayjs';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { getDatesObjBetween } from '~/lib/helpers/statistics';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { DATA_SELECT_PERIOD } from '~/shared/constants/filter.constants';
-import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 import { Period } from '~/shared/types';
+import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 import { api } from '~/trpc/react';
 
 export function UserStatistics({
@@ -81,7 +81,7 @@ export function UserStatistics({
     };
   }, [data, isLoadingRevenue]);
 
-  const totalOrders = user?.orders?.length ?? 0;
+  const totalOrders = user?._count?.orders ?? 0;
   const averageOrderValue = (totalOrders > 0 ? Number(totalSpent) / totalOrders : 0)?.toFixed(0);
   const hasSelectedRange = Boolean(selectedPeriod.startTime && selectedPeriod.endTime);
 

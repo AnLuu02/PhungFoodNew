@@ -17,28 +17,20 @@ export default function OtpModal({
   opened,
   onClose,
   email,
+  type,
   timeExpiredMinutes,
-  onAfterVerify
+  onHandle
 }: {
   opened: boolean;
   onClose: () => void;
   email: string;
+  type: TokenType;
   timeExpiredMinutes?: number;
-  onAfterVerify?: (params: any, user: any) => void;
+  onHandle: (email: string, otp: string) => void;
 }) {
   const [otp, setOtp] = useState('');
   const [timeLeft, setTimeLeft] = useState((timeExpiredMinutes || 3) * 60);
   const [loading, setLoading] = useState<{ type: 'submit' | 'resend'; value: boolean } | null>(null);
-  const verifyOtp = api.User.verifyOtp.useMutation({
-    onSuccess: async res => {
-      onAfterVerify?.(res.tokenHash, res.user);
-      NotifySuccess('Xác thực OTP thành công!');
-    },
-    onError: error => {
-      NotifyError(error.message);
-      setLoading({ type: 'submit', value: false });
-    }
-  });
 
   useEffect(() => {
     if (!opened) return;
@@ -55,11 +47,16 @@ export default function OtpModal({
       NotifyError('Vui lòng nhập đầy đủ 6 chữ số.');
       return;
     }
-    setLoading({ type: 'submit', value: true });
-    verifyOtp.mutate({ email, otp });
+    try {
+      setLoading({ type: 'submit', value: true });
+      onHandle(email, otp);
+    } catch {
+    } finally {
+      setLoading({ type: 'submit', value: false });
+    }
   };
 
-  const requestPasswordReset = api.User.verifyEmail.useMutation({
+  const mutationRequestOtp = api.User.account.requestOtp.useMutation({
     onSuccess: () => {
       setLoading({ type: 'resend', value: false });
       NotifySuccess('Mã OTP đã được gửi lại!');
@@ -127,7 +124,11 @@ export default function OtpModal({
             loading={loading?.type === 'resend' && loading.value}
             onClick={() => {
               setLoading({ type: 'resend', value: true });
-              requestPasswordReset.mutate({ email, timeExpiredMinutes, type: TokenType.PASSWORD_RESET });
+              mutationRequestOtp.mutate({
+                email,
+                expiresInMinutes: timeExpiredMinutes,
+                type
+              });
             }}
           >
             Gửi lại

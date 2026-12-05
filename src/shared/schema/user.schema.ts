@@ -1,6 +1,7 @@
 import { Gender, UserLevel } from '@prisma/client';
 import z from 'zod';
 import { baseAddressSchema } from './address.schema';
+import { phoneSchema, strongPasswordSchema } from './common.schema';
 import { StatusImage } from './image.info.schema';
 import { imageClientInputSchema } from './image.schema';
 
@@ -26,6 +27,16 @@ export const baseUserSchema = z.object({
   level: z.nativeEnum(UserLevel).default(UserLevel.BRONZE)
 });
 
+export const registerAccountSchema = z.object({
+  name: z.string().trim().min(1, 'Tên người dùng là bắt buộc.').max(120),
+  email: z.string().trim().toLowerCase().email('Email không hợp lệ.'),
+  password: strongPasswordSchema,
+  phone: phoneSchema.optional(),
+  gender: z.nativeEnum(Gender).default(Gender.OTHER),
+  dateOfBirth: z.coerce.date().optional(),
+  address: baseAddressSchema.optional()
+});
+
 export const userInputSchema = baseUserSchema.extend({
   avatarImage: imageClientInputSchema
     .extend({
@@ -34,4 +45,11 @@ export const userInputSchema = baseUserSchema.extend({
     .optional()
 });
 
+export const userUpdateInputSchema = userInputSchema.omit({ password: true }).extend({
+  id: z.string()
+});
+
 export type UserInput = z.infer<typeof userInputSchema>;
+export type UserUpdateInput = z.infer<typeof userUpdateInputSchema>;
+
+export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;

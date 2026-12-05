@@ -4,7 +4,7 @@ import { Button, Flex, Grid, NumberInput, Rating, Select, Textarea } from '@mant
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { ReviewSafe } from '~/shared';
+import { ReviewSafe, UserOption } from '~/shared';
 import { baseReviewSchema, ReviewInput } from '~/shared/schema/review.schema';
 import { ProductOption } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
@@ -22,8 +22,9 @@ export default function ReviewUpsert({
     view: 'option',
     sort: []
   });
-  const { data: users } = api.User.getUsersOnly.useQuery();
+  const { data: fetchUsers } = api.User.admin.list.useQuery({ isAll: true, view: 'option' });
 
+  const users = (fetchUsers?.items ?? []) as UserOption[];
   const products = (fetchProducts?.items ?? []) as ProductOption[];
   const review = data as ReviewSafe;
 

@@ -22,8 +22,8 @@ import { UserLevel } from '@prisma/client';
 import { IconLogin2 } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { benefitLevel } from '~/lib/data/promotion-level';
+import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { api } from '~/trpc/react';
 
 const rewardRules = [
@@ -82,7 +82,7 @@ export default function InfoLevelUser() {
 
   const userId = session?.user.email;
 
-  const { data, isLoading } = api.User.getOverviewUser.useQuery(
+  const { data, isLoading } = api.User.me.getOverviewUser.useQuery(
     {
       key: userId ?? ''
     },
@@ -98,7 +98,7 @@ export default function InfoLevelUser() {
       level: userData?.level,
       pointUser: userData?.pointUser
     });
-  const orderCount = userData?.orders?.length || 0;
+  const orderCount = userData?._count.orders;
   const isLoggedIn = !!userData?.id;
   const currentPromotionLevel = benefitLevel[(userData?.level as UserLevel) || UserLevel.BRONZE];
 
