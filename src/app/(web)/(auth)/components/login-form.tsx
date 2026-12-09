@@ -21,15 +21,20 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { checkLoginCooldown, setLoginCooldown } from '~/lib/helpers/auth/login-limiter';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import LoginServices from '~/components/auth/login-services';
+import { checkLoginCooldown, setLoginCooldown } from '~/lib/helpers/auth/login-limiter';
+import { NotifyError } from '~/lib/helpers/ui/toast';
+import { RedirectOverlayProps } from '~/shared';
+import { useModalStore } from '~/stores/modal.store';
 
 export default function LoginForm() {
   const [error, setError] = useState('');
   const [cooldown, setCooldown] = useState(0);
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const openRedirectOverplay = useModalStore(s => s.open);
+
   const { callbackUrl, email, status } = useMemo(() => {
     const url = searchParams.get('callbackUrl') || '/';
     return {
@@ -85,7 +90,13 @@ export default function LoginForm() {
       if (result?.error) {
         setError(result.error);
       } else if (result?.ok && result.url) {
-        NotifySuccess('Đăng nhập thành công!');
+        openRedirectOverplay<RedirectOverlayProps>('redirect-overplay', {
+          label: 'Đăng nhập thành công! Đợi trong giây lát...',
+          isSuccess: true,
+          redirectUrl: result.url,
+          destinationLabel: 'trang đích',
+          countdownSeconds: 10
+        });
         router.replace(result.url);
         router.refresh();
       }

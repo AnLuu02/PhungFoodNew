@@ -31,7 +31,7 @@ import {
   DeactivateMyAccountInput,
   ListUserInput,
   RequestOtpInput,
-  ResetPasswordByTokenInput,
+  resetPasswordInput,
   UpdateMyAddressInput,
   UpdateMyAvatarInput,
   UpdateMyProfileInput,
@@ -370,7 +370,7 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
     otp = '';
   if (!regexCheckGuest.test(input.email) && isCredential) {
     ({ otp, otpExpired, otpHash } = createOTP());
-    const emailContent = getOtpEmail(otp, input, 3);
+    const emailContent = getOtpEmail(otp, input.name, 3);
     await sendEmail(input.email, 'Mã OTP kích hoạt tài khoản', emailContent);
   }
   const passwordHash = await hashPassword(input.password);
@@ -557,64 +557,6 @@ export const uploadImageUserService = async (
   });
 };
 
-export const resetPasswordService = async (
-  db: PrismaClient,
-  input: {
-    email: string;
-    password: string;
-    token: string;
-  }
-) => {
-  const token = await db.token.findUnique({
-    where: {
-      email: input.email,
-      tokenHash: input.token
-    },
-    include: {
-      user: true
-    }
-  });
-  if (!token) {
-    throw new TRPCError({
-      code: 'TIMEOUT',
-      message: 'Mã OTP không hợp lệ.'
-    });
-  }
-
-  const isTokenValid = dayjs(token.expires).isAfter(dayjs());
-
-  if (!isTokenValid) {
-    throw new TRPCError({
-      code: 'TIMEOUT',
-      message: 'Mã OTP đã hết hạn.'
-    });
-  }
-
-  const isSameAsCurrent = await compare(input.password, token.user.password);
-  if (isSameAsCurrent) {
-    throw new TRPCError({
-      code: 'UNAUTHORIZED',
-      message: 'Gần đây bạn đã sử dụng mật khẩu này. Vui lòng sử dụng mật khẩu khác.'
-    });
-  }
-
-  const hashedPassword = await hashPassword(input.password);
-
-  await db.user.update({
-    where: { id: token.user.id },
-    data: {
-      password: hashedPassword,
-      tokens: {
-        delete: {
-          id: token.id
-        }
-      }
-    }
-  });
-  const { password, ...rest } = token.user;
-  return rest;
-};
-
 export const verifyOtpService = async (db: PrismaClient, input: { email: string; otp?: string; token?: string }) => {
   const { email, otp, token } = input;
   const now = dayjs().toDate();
@@ -645,19 +587,18 @@ export const verifyOtpService = async (db: PrismaClient, input: { email: string;
   };
 };
 
-export const getOverviewUserService = async (db: PrismaClient, input: { key: string }) => {
-  const { key } = input;
+export const getOverviewUserService = async (db: PrismaClient, userId: string) => {
   const [user, overview, orders] = await Promise.all([
-    getUserByIdOrEmail(db, { key, view: 'safe' }),
+    getUserByIdOrEmail(db, { key: userId, view: 'safe' }),
     db.order.aggregate({
-      where: { userId: key },
+      where: { userId },
       _count: { id: true },
       _sum: { finalAmount: true },
       _max: { finalAmount: true },
       _avg: { finalAmount: true }
     }),
     db.order.findMany({
-      where: { userId: key },
+      where: { userId },
       select: {
         id: true,
         status: true,
@@ -694,10 +635,6 @@ const resolveUserLevelByPoints = (points: number): UserLevel => {
   if (safePoints >= INFO_LEVEL_USER.SILVER.minPoint) return UserLevel.SILVER;
   return UserLevel.BRONZE;
 };
-
-// ============================================================================
-// 1. Public Account Lifecycle Services
-// ============================================================================
 
 export const checkEmailAvailabilityService = async (db: PrismaClient, email: string) => {
   const existing = await db.user.findUnique({
@@ -814,7 +751,7 @@ export const requestOtpStandardService = async (db: PrismaClient, input: Request
   });
 
   const subject = input.type === TokenType.EMAIL_VERIFICATION ? 'Mã OTP xác thực tài khoản' : 'Mã OTP đặt lại mật khẩu';
-  const emailContent = getOtpEmail(otp, user, input.expiresInMinutes);
+  const emailContent = getOtpEmail(otp, user?.name, input.expiresInMinutes);
   await sendEmail(normalizedEmail, subject, emailContent);
 
   return {
@@ -853,7 +790,9 @@ export const verifyOtpFromEmailService = async (db: PrismaClient, input: VerifyE
   }
 
   return {
-    otp: input.otp
+    otp: input.otp,
+    email: token.email,
+    token: token.tokenHash
   };
 };
 
@@ -903,9 +842,9 @@ export const verifyEmailByOtpService = async (db: PrismaClient, input: VerifyEma
   };
 };
 
-export const resetPasswordByTokenService = async (db: PrismaClient, input: ResetPasswordByTokenInput) => {
+export const resetPasswordService = async (db: PrismaClient, input: resetPasswordInput) => {
   const normalizedEmail = input.email.trim().toLowerCase();
-  const otpHash = hashOTP(input.otp);
+  const otpHash = input.token;
 
   const token = await db.token.findUnique({
     where: {
@@ -952,10 +891,6 @@ export const resetPasswordByTokenService = async (db: PrismaClient, input: Reset
 
   return { success: true };
 };
-
-// ============================================================================
-// 2. Self-Service (`me`) Services — Always scoped to session userId
-// ============================================================================
 
 export const getMyProfileService = async (db: PrismaClient, userId: string) => {
   const user = await db.user.findFirst({
@@ -1492,10 +1427,6 @@ export const adminGetUserSummaryService = async (db: PrismaClient) => {
   };
 };
 
-// ============================================================================
-// 4. Dynamic Projection & Minimal / Dropdown Query Services
-// ============================================================================
-
 const buildUserWhereFilter = (input: {
   search?: string;
   roleId?: string;
@@ -1526,10 +1457,6 @@ const buildUserWhereFilter = (input: {
     : {})
 });
 
-/**
- * Ultra-light cursor-paginated options for Dropdown / <Select> / Autocomplete.
- * Avoids downloading entire user table; max 50 items per request.
- */
 export const getUserOptionsService = async (db: PrismaClient, input: UserOptionsInput) => {
   const { search, roleId, roleName, onlyActive, excludeGuests, limit, cursor } = input;
 
@@ -1568,9 +1495,6 @@ export const getUserOptionsService = async (db: PrismaClient, input: UserOptions
   };
 };
 
-/**
- * Public-safe single user profile (comments, reviews, author cards — zero PII).
- */
 export const getPublicUserByIdService = async (db: PrismaClient, id: string) => {
   const user = await db.user.findFirst({
     where: { id, deletedAt: null, isActive: true },
@@ -1587,9 +1511,6 @@ export const getPublicUserByIdService = async (db: PrismaClient, id: string) => 
   return user;
 };
 
-/**
- * Public-safe batch user profiles by `ids[]` (zero PII).
- */
 export const getPublicUsersByIdsService = async (db: PrismaClient, ids: string[]) => {
   const uniqueIds = Array.from(new Set(ids));
   return db.user.findMany({

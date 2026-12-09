@@ -14,7 +14,6 @@ export const DiffChange = ({ expanded, log }: { expanded: boolean; log: Activity
   return (
     <Paper className='mt-3 border bg-gray-50 p-3 dark:bg-dark-card'>
       <Text ff='monospace' size='xs' component='div'>
-        {/* Danh sách các trường thay đổi */}
         {metadata.changes && metadata.changes.length > 0 && (
           <Box className='mb-3'>
             <strong className='mb-1 block'>Trường thay đổi:</strong>

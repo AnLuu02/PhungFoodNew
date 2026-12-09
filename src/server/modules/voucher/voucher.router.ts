@@ -33,14 +33,13 @@ export const voucherRouter = createTRPCRouter({
     .input(listVoucherInputSchema)
     .query(async ({ ctx, input }) => await listVoucherService(ctx.db, input)),
 
-  getVoucherForUser: publicProcedure
+  getVoucherForUser: protectedProcedure
     .input(
       z.object({
-        userId: z.string().optional(),
         view: viewPreset1Schema
       })
     )
-    .query(async ({ ctx, input }) => await getVoucherForUserService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await getVoucherForUserService(ctx.db, ctx.session.user.id, input)),
 
   create: protectedProcedure
     .use(requirePermission('create:voucher'))

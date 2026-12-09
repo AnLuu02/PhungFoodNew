@@ -160,12 +160,12 @@ const MemberGuestCard = () => {
 };
 export const SectionMember = () => {
   const { data: session } = useSession();
-  const userId = session?.user?.id;
-  const { data, isLoading } = api.User.me.getOverviewUser.useQuery({ key: userId ?? '' }, { enabled: !!userId });
 
-  const isLoggedIn = !!session?.user;
+  const { data, isLoading } = api.User.me.getOverviewUser.useQuery(undefined, { enabled: !!session?.user });
 
   const user = data?.user;
+
+  const isLoggedIn = !!user;
 
   const {
     progressRemainingValue,

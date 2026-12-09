@@ -42,7 +42,7 @@ export default function OtpModal({
     return () => clearInterval(interval);
   }, [opened]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (otp.length !== 6) {
       NotifyError('Vui lòng nhập đầy đủ 6 chữ số.');
       return;
@@ -69,72 +69,74 @@ export default function OtpModal({
   });
 
   return (
-    <Modal
-      opened={opened}
-      title={
-        <Text fw={700} style={{ color: timeLeft === 0 ? 'red' : '' }}>
-          Còn lại: {formatTime(timeLeft)}
-        </Text>
-      }
-      onClose={onClose}
-    >
-      {timeLeft === 0 && (
-        <Alert
-          variant='light'
-          color='yellow'
-          title='Mã OTP đã hết hạn. Vui lòng thử lại.'
-          icon={<IconInfoCircle />}
-          mb={'md'}
-        ></Alert>
-      )}
-      <Stack className='text-center' px={'md'} gap={'lg'} pb={'lg'}>
-        <Center>
-          <IconMail size={50} className='text-mainColor' />
-        </Center>
-        <Stack gap={3}>
-          <Title order={2} fw={700} className='font-quicksand'>
-            Xác thực OTP
-          </Title>
-          <Box my={'sm'}>
-            <PeriodControl period={'verify'} />
-          </Box>
+    <>
+      <Modal
+        opened={opened}
+        title={
+          <Text fw={700} style={{ color: timeLeft === 0 ? 'red' : '' }}>
+            Còn lại: {formatTime(timeLeft)}
+          </Text>
+        }
+        onClose={onClose}
+      >
+        {timeLeft === 0 && (
+          <Alert
+            variant='light'
+            color='yellow'
+            title='Mã OTP đã hết hạn. Vui lòng thử lại.'
+            icon={<IconInfoCircle />}
+            mb={'md'}
+          ></Alert>
+        )}
+        <Stack className='text-center' px={'md'} gap={'lg'} pb={'lg'}>
+          <Center>
+            <IconMail size={50} className='text-mainColor' />
+          </Center>
+          <Stack gap={3}>
+            <Title order={2} fw={700} className='font-quicksand'>
+              Xác thực OTP
+            </Title>
+            <Box my={'sm'}>
+              <PeriodControl period={'verify'} />
+            </Box>
 
-          <Text>Nhập mã xác minh được gửi đến</Text>
-          <Text fw={700}>{email.slice(0, 3) + '***' + email.slice(email.length - 11)}</Text>
-        </Stack>
-        <Center my={'md'}>
-          <PinInput length={6} value={otp} onChange={setOtp} error={timeLeft === 0} />
-        </Center>
+            <Text>Nhập mã xác minh được gửi đến</Text>
+            <Text fw={700}>{email.slice(0, 3) + '***' + email.slice(email.length - 11)}</Text>
+          </Stack>
+          <Center my={'md'}>
+            <PinInput length={6} value={otp} onChange={setOtp} error={timeLeft === 0} />
+          </Center>
 
-        <Button
-          fullWidth
-          size='md'
-          onClick={handleSubmit}
-          disabled={timeLeft === 0}
-          loading={loading?.type === 'submit' && loading.value}
-          children={'Xác nhận'}
-        />
-        <Group justify='center' gap={'xs'} align='center'>
-          <Text size='sm'>Không nhận được mã OTP?</Text>
           <Button
-            w={'max-content'}
-            variant='transparent'
-            size='xs'
-            disabled={timeLeft !== 0}
-            loading={loading?.type === 'resend' && loading.value}
-            onClick={() => {
-              setLoading({ type: 'resend', value: true });
-              mutationRequestOtp.mutate({
-                email,
-                expiresInMinutes: timeExpiredMinutes,
-                type
-              });
-            }}
-          >
-            Gửi lại
-          </Button>
-        </Group>
-      </Stack>
-    </Modal>
+            fullWidth
+            size='md'
+            onClick={handleSubmit}
+            disabled={timeLeft === 0}
+            loading={loading?.type === 'submit' && loading.value}
+            children={'Xác nhận'}
+          />
+          <Group justify='center' gap={'xs'} align='center'>
+            <Text size='sm'>Không nhận được mã OTP?</Text>
+            <Button
+              w={'max-content'}
+              variant='transparent'
+              size='xs'
+              disabled={timeLeft !== 0}
+              loading={loading?.type === 'resend' && loading.value}
+              onClick={() => {
+                setLoading({ type: 'resend', value: true });
+                mutationRequestOtp.mutate({
+                  email,
+                  expiresInMinutes: timeExpiredMinutes,
+                  type
+                });
+              }}
+            >
+              Gửi lại
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </>
   );
 }

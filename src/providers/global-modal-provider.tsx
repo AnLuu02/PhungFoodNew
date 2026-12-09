@@ -16,6 +16,8 @@ const ModalSuccessAddToCart = dynamic(() => import('~/components/modals/modal-su
 
 const ModalImageLibrary = dynamic(() => import('~/components/modals/modal-image-library'), { ssr: false });
 
+const RedirectOverplay = dynamic(() => import('~/components/modals/redirect-overplay'), { ssr: false });
+
 export const GlobalModalProvider: React.FC = () => {
   const { opened, type, data, close } = useModalStore();
 
@@ -27,6 +29,7 @@ export const GlobalModalProvider: React.FC = () => {
       <ModalOrderDetails type={type} opened={opened && type === 'orders'} onClose={close} data={data} />
       <ModalSuccessAddToCart type={type} opened={opened && type === 'success'} onClose={close} data={data} />
       <ModalImageLibrary type={type} opened={opened && type === 'images_library'} onClose={close} data={data} />
+      <RedirectOverplay type={type} opened={opened && type === 'redirect-overplay'} onClose={close} data={data} />
     </>
   );
 };

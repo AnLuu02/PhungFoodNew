@@ -20,7 +20,7 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
   });
 };
 
-export const getOtpEmail = (otp: string, user: any, timeExpiredMinutes: number) => `
+export const getOtpEmail = (otp: string, userName: string, timeExpiredMinutes: number) => `
   <div style="font-family: Arial, sans-serif; background-color: #f6f6f6; padding: 40px 0;">
     <table width="100%" cellpadding="0" cellspacing="0">
       <tr>
@@ -37,8 +37,8 @@ export const getOtpEmail = (otp: string, user: any, timeExpiredMinutes: number) 
             <tr>
               <td style="padding: 30px 40px;">
                 ${
-                  user?.name
-                    ? `<p style="margin: 0 0 16px; font-size: 16px; color: #333;">Xin chào <strong>${user.name}</strong>,</p>`
+                  userName
+                    ? `<p style="margin: 0 0 16px; font-size: 16px; color: #333;">Xin chào <strong>${userName}</strong>,</p>`
                     : ''
                 }
                 <p style="margin: 0 0 24px; font-size: 16px; color: #4a4a4a; line-height: 1.6;">

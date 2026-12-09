@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { createTRPCRouter, publicProcedure } from '~/server/api/trpc';
+import { createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
+import { Period } from '~/shared/types';
 import {
   getDistributionProductsService,
   getOverviewDetailRevenueService,
@@ -11,20 +12,18 @@ import {
   getTopProductsService,
   getTopUsersService
 } from './revenue.service';
-import { Period } from '~/shared/types';
 
 export const revenueRouter = createTRPCRouter({
-  getStatisticsSpentUser: publicProcedure
+  getStatisticsSpentUser: protectedProcedure
     .input(
       z.object({
-        userId: z.string(),
         startTime: z.number().optional(),
         endTime: z.number().optional(),
         period: z.custom<Period>()
       })
     )
 
-    .query(async ({ ctx, input }) => await getStatisticsSpentUserService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await getStatisticsSpentUserService(ctx.db, ctx.session.user.id, input)),
 
   getTopUsers: publicProcedure
     .input(

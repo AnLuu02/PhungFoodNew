@@ -7,7 +7,6 @@ import { listActivityLogService } from './activity.service';
 const CURSOR_LIMIT = 20;
 
 export const activityRouter = createTRPCRouter({
-  // feed
   list: protectedProcedure
     .input(listActivityLogInputSchema)
     .query(async ({ ctx, input }) => await listActivityLogService(ctx.db, input)),

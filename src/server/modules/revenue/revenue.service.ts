@@ -19,9 +19,10 @@ const buildQuery = (startTime?: number, endTime?: number) => {
 
 export const getStatisticsSpentUserService = async (
   db: PrismaClient,
-  input: { userId: string; startTime?: number; endTime?: number; period: Period }
+  userId: string,
+  input: { startTime?: number; endTime?: number; period: Period }
 ) => {
-  const { userId, startTime, endTime, period } = input;
+  const { startTime, endTime, period } = input;
   let startTimeToDate = undefined,
     endTimeToDate = undefined,
     firstRevenue = undefined;

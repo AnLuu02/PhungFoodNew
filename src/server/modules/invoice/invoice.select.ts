@@ -48,7 +48,6 @@ export const INVOICE_SAFE_SELECT = {
   createdAt: true
 } satisfies Prisma.InvoiceSelect;
 
-// 2. Dùng cho trang chi tiết hóa đơn (Detail)
 export const INVOICE_DETAIL_SELECT = {
   ...INVOICE_SAFE_SELECT,
   buyerPhone: true,
@@ -74,7 +73,7 @@ export const INVOICE_DETAIL_SELECT = {
       },
       _count: {
         select: {
-          voucherUsages: true // Không cần đếm orderItems nữa vì đã lấy mảng ở trên
+          voucherUsages: true
         }
       }
     }

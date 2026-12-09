@@ -46,7 +46,7 @@ export const RoleSection = () => {
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
 
-  const { data, isLoading } = api.Role.list.useQuery({
+  const { data, isLoading } = api.Role.admin.list.useQuery({
     page: +page,
     limit: +limit,
     search: s,
@@ -61,9 +61,9 @@ export const RoleSection = () => {
 
   const currentItems = (data?.items || []) as RoleDetail[];
   const utils = api.useUtils();
-  const mutationDeleteRole = api.Role.deleteRole.useMutation({
+  const mutationDeleteRole = api.Role.admin.deleteRole.useMutation({
     onSuccess: () => {
-      utils.Role.list.invalidate();
+      utils.Role.admin.list.invalidate();
       utils.Role.admin.getRoleSummary.invalidate();
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
     },
@@ -74,7 +74,7 @@ export const RoleSection = () => {
 
   useEffect(() => {
     if (data?.pagination?.hasNext) {
-      void utils.Role.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail', sort: [] });
+      void utils.Role.admin.list.prefetch({ page: +page + 1, limit: +limit, search: s, view: 'detail', sort: [] });
     }
   }, [page]);
 

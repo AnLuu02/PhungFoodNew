@@ -13,9 +13,10 @@ import { ORDER_DETAIL_SELECT, ORDER_OPTION_SELECT, ORDER_SAFE_SELECT } from './o
 
 export const listOrderService = async (
   db: PrismaClient,
-  input: ListOrderInput
+  input: ListOrderInput,
+  userId?: string
 ): Promise<ListPaginationResult<OrderOption | OrderSafe | OrderDetail>> => {
-  const { page, limit, period, sort, view, isAll, search, status, userId, periodValue } = input;
+  const { page, limit, period, sort, view, isAll, search, onlyMine, status, periodValue } = input;
 
   const where: Prisma.OrderWhereInput = {
     ...(periodValue
@@ -26,7 +27,7 @@ export const listOrderService = async (
           }
         }
       : {}),
-    ...(userId ? { userId } : {}),
+    ...(userId && onlyMine ? { userId } : {}),
     ...(period
       ? {
           createdAt: {

@@ -22,7 +22,7 @@ import {
 } from '@mantine/core';
 import { OrderStatus } from '@prisma/client';
 import { IconTrash } from '@tabler/icons-react';
-import { Session } from 'next-auth';
+import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import Empty from '~/components/common/empty';
@@ -37,8 +37,14 @@ import { OrderSafe } from '~/shared/types/trpc/order.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
-export default function MyOrderPageClient({ session }: { session: Session | null }) {
-  const { data } = api.Order.list.useQuery({ userId: String(session?.user?.id), isAll: true, view: 'safe' });
+export default function MyOrderPageClient() {
+  const { status } = useSession();
+
+  const { data } = api.Order.list.useQuery(
+    { onlyMine: true, isAll: true, view: 'safe' },
+    { enabled: status === 'authenticated' }
+  );
+
   const openModal = useModalStore(s => s.open);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(5);

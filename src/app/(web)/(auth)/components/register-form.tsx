@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Center,
+  Collapse,
   Grid,
   GridCol,
   PasswordInput,
@@ -16,19 +17,30 @@ import {
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { useDisclosure } from '@mantine/hooks';
-import { IconCalendar, IconInfoCircle, IconKey, IconMail, IconPhone } from '@tabler/icons-react';
+import {
+  IconCalendar,
+  IconChevronDown,
+  IconChevronUp,
+  IconInfoCircle,
+  IconKey,
+  IconMail,
+  IconPhone
+} from '@tabler/icons-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import AddressSection from '~/components/forms/address-section';
 import OtpModal from '~/components/modals/modal-otp';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { NotifyError } from '~/lib/helpers/ui/toast';
+import { RedirectOverlayProps } from '~/shared';
 import { TokenType } from '~/shared/constants/account.constants';
 import { RegisterAccountInput, registerAccountSchema } from '~/shared/schema/user.schema';
 import { TRPCErrorCode } from '~/shared/types/response.types';
+import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 export default function RegisterForm() {
   const [opened, { open, close }] = useDisclosure();
+  const [openedShowmore, { open: openShowmore, close: closeShowmore }] = useDisclosure();
   const [error, setError] = useState<{ code: TRPCErrorCode | undefined; message: string }>({
     code: undefined,
     message: ''
@@ -46,13 +58,12 @@ export default function RegisterForm() {
     defaultValues: {
       name: '',
       email: '',
-      gender: 'OTHER',
-      dateOfBirth: new Date(),
       password: '',
-      phone: '',
-      address: undefined
+      phone: ''
     }
   });
+
+  const openRedirectOverplay = useModalStore(s => s.open);
 
   const mutationRequestOtp = api.User.account.requestOtp.useMutation({
     onSuccess: async () => {
@@ -67,7 +78,7 @@ export default function RegisterForm() {
     }
   });
 
-  const mutation = api.User.account.register.useMutation({
+  const mutationRegister = api.User.account.register.useMutation({
     onSuccess: async data => {
       if (data?.user) {
         mutationRequestOtp.mutateAsync({
@@ -88,7 +99,14 @@ export default function RegisterForm() {
 
   const mutationVerifyOtpByEmail = api.User.account.verifyEmailByOtp.useMutation({
     onSuccess: async res => {
-      NotifySuccess('Chúc mừng bạn đã đăng ký tài khoản thành công.');
+      openRedirectOverplay<RedirectOverlayProps>('redirect-overplay', {
+        label: 'Đăng ký thành công! Đợi trong giây lát...',
+        isSuccess: true,
+        redirectUrl: '/dang-nhap',
+        destinationLabel: 'trang đăng nhập',
+        countdownSeconds: 10
+      });
+      window.location.href = `/dang-nhap`;
     },
     onError: error => {
       NotifyError(error.message);
@@ -97,7 +115,7 @@ export default function RegisterForm() {
 
   const onSubmit: SubmitHandler<RegisterAccountInput> = async formData => {
     try {
-      await mutation.mutateAsync(formData);
+      await mutationRegister.mutateAsync(formData);
     } catch {
       NotifyError('Đã xảy ra ngoại lệ. Hãy kiểm tra lại.');
     }
@@ -121,6 +139,7 @@ export default function RegisterForm() {
                     ĐĂNG KÍ
                   </Title>
                 </GridCol>
+
                 {error.code && (
                   <GridCol span={12} className='flex justify-center'>
                     <Alert w={'100%'} variant='outline' color='yellow' icon={<IconInfoCircle />}>
@@ -142,7 +161,8 @@ export default function RegisterForm() {
                     </Alert>
                   </GridCol>
                 )}
-                <GridCol span={6}>
+
+                <GridCol span={{ base: 12, sm: 6 }}>
                   <Controller
                     control={control}
                     name='name'
@@ -158,7 +178,7 @@ export default function RegisterForm() {
                   />
                 </GridCol>
 
-                <GridCol span={6}>
+                <GridCol span={{ base: 12, sm: 6 }}>
                   <Controller
                     control={control}
                     name='email'
@@ -175,7 +195,8 @@ export default function RegisterForm() {
                     )}
                   />
                 </GridCol>
-                <GridCol span={6}>
+
+                <GridCol span={{ base: 12, sm: 6 }}>
                   <Controller
                     control={control}
                     name='phone'
@@ -191,7 +212,8 @@ export default function RegisterForm() {
                     )}
                   />
                 </GridCol>
-                <GridCol span={6}>
+
+                <GridCol span={{ base: 12, sm: 6 }}>
                   <Controller
                     control={control}
                     name='password'
@@ -200,54 +222,76 @@ export default function RegisterForm() {
                         label='Mật khẩu'
                         withAsterisk
                         leftSection={<IconKey size={18} stroke={1.5} />}
-                        placeholder='Nhập mặt khẩu'
+                        placeholder='Nhập mật khẩu'
                         {...field}
                         error={errors.password?.message}
                       />
                     )}
                   />
                 </GridCol>
-                <GridCol span={6}>
-                  <Controller
-                    control={control}
-                    name='dateOfBirth'
-                    render={({ field }) => {
-                      const dateValue = field.value ? new Date(field.value) : null;
-                      return (
-                        <DateTimePicker
-                          valueFormat='DD-MM-YYYY'
-                          leftSection={<IconCalendar size={18} stroke={1.5} />}
-                          dropdownType='modal'
-                          label='Năm sinh'
-                          placeholder='Chọn năm sinh'
-                          {...field}
-                          value={dateValue}
-                        />
-                      );
-                    }}
-                  />
-                </GridCol>
-                <GridCol span={6}>
-                  <Controller
-                    control={control}
-                    name='gender'
-                    render={({ field }) => (
-                      <Select
-                        label='Giới tính'
-                        searchable
-                        placeholder='Giới tính'
-                        {...field}
-                        data={[
-                          { value: 'MALE', label: 'Nam' },
-                          { value: 'FEMALE', label: 'Nữ' },
-                          { value: 'OTHER', label: 'Khác' }
-                        ]}
-                      />
-                    )}
-                  />
-                </GridCol>
+
                 <GridCol span={12}>
-                  <AddressSection control={control} setValue={setValue} />
+                  <Button
+                    type='button'
+                    variant='transparent'
+                    size='xs'
+                    px={0}
+                    onClick={() => (openedShowmore ? closeShowmore() : openShowmore())}
+                    rightSection={openedShowmore ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
+                  >
+                    {openedShowmore ? 'Ẩn thông tin bổ sung' : 'Khai báo thêm thông tin (không bắt buộc)'}
+                  </Button>
+                </GridCol>
+
+                <GridCol span={12} py={0}>
+                  <Collapse in={openedShowmore}>
+                    <Grid w={'100%'} pt='xs'>
+                      <GridCol span={{ base: 12, sm: 6 }}>
+                        <Controller
+                          control={control}
+                          name='dateOfBirth'
+                          render={({ field }) => {
+                            const dateValue = field.value ? new Date(field.value) : null;
+                            return (
+                              <DateTimePicker
+                                valueFormat='DD-MM-YYYY'
+                                leftSection={<IconCalendar size={18} stroke={1.5} />}
+                                dropdownType='modal'
+                                label='Năm sinh'
+                                placeholder='Chọn năm sinh'
+                                {...field}
+                                value={dateValue}
+                              />
+                            );
+                          }}
+                        />
+                      </GridCol>
+
+                      <GridCol span={{ base: 12, sm: 6 }}>
+                        <Controller
+                          control={control}
+                          name='gender'
+                          render={({ field }) => (
+                            <Select
+                              label='Giới tính'
+                              searchable
+                              placeholder='Giới tính'
+                              {...field}
+                              data={[
+                                { value: 'MALE', label: 'Nam' },
+                                { value: 'FEMALE', label: 'Nữ' },
+                                { value: 'OTHER', label: 'Khác' }
+                              ]}
+                            />
+                          )}
+                        />
+                      </GridCol>
+
+                      <GridCol span={12}>
+                        <AddressSection control={control} setValue={setValue} />
+                      </GridCol>
+                    </Grid>
+                  </Collapse>
                 </GridCol>
 
                 <GridCol span={12} className='flex justify-end'>
@@ -261,6 +305,7 @@ export default function RegisterForm() {
                     </Text>
                   </Link>
                 </GridCol>
+
                 <GridCol span={12}>
                   <Button
                     disabled={!isDirty}
@@ -268,23 +313,25 @@ export default function RegisterForm() {
                     type='submit'
                     fullWidth
                     size='md'
-                    children={'ĐĂNG KÍ'}
-                  />
+                  >
+                    ĐĂNG KÍ
+                  </Button>
                 </GridCol>
               </Grid>
             </Card.Section>
           </Card>
         </Center>
       </form>
+
       <OtpModal
         opened={opened}
         onClose={close}
         email={getValues('email')}
         timeExpiredMinutes={3}
         type={'EMAIL_VERIFICATION'}
-        onHandle={async (email, otp) => {
-          await mutationVerifyOtpByEmail.mutateAsync({ email, otp, type: 'EMAIL_VERIFICATION' });
-        }}
+        onHandle={async (email, otp) =>
+          await mutationVerifyOtpByEmail.mutateAsync({ email, otp, type: 'EMAIL_VERIFICATION' })
+        }
       />
     </>
   );

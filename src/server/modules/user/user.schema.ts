@@ -45,9 +45,9 @@ export const verifyEmailOtpSchema = z.object({
   otp: z.string().trim().length(6, 'Mã OTP phải gồm 6 chữ số.')
 });
 
-export const resetPasswordByTokenSchema = z.object({
+export const resetPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email('Email không hợp lệ.'),
-  otp: z.string().trim().length(6, 'Mã OTP phải gồm 6 chữ số.'),
+  token: z.string().trim(),
   newPassword: strongPasswordSchema
 });
 
@@ -65,10 +65,6 @@ export const userAddressDto = z.object({
   fullAddress: z.string().optional()
 });
 
-// ============================================================================
-// 1. Account (Public) DTOs
-// ============================================================================
-
 export const checkEmailDto = z.object({
   email: z.string().trim().email('Email không hợp lệ.')
 });
@@ -78,10 +74,6 @@ export const requestOtpDto = z.object({
   type: z.nativeEnum(TokenType),
   expiresInMinutes: z.number().int().min(1).max(30).default(5)
 });
-
-// ============================================================================
-// 2. Self-Service (Authenticated `me`) DTOs
-// ============================================================================
 
 export const updateMyProfileDto = z.object({
   name: z.string().trim().min(1, 'Tên người dùng là bắt buộc.').max(120).optional(),
@@ -105,17 +97,14 @@ export const updateMyAvatarDto = z.object({
 
 export const changeMyPasswordDto = z.object({
   currentPassword: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại.'),
-  newPassword: strongPasswordSchema
+  newPassword: strongPasswordSchema,
+  token: z.string()
 });
 
 export const deactivateMyAccountDto = z.object({
   password: z.string().min(1, 'Vui lòng nhập mật khẩu để xác nhận.'),
   reason: z.string().max(500).optional()
 });
-
-// ============================================================================
-// 3. Admin Management DTOs
-// ============================================================================
 
 export const adminListUsersDto = z.object({
   page: z.number().int().min(1).default(1),
@@ -190,10 +179,6 @@ export const adminAdjustPointsDto = z.object({
   points: z.number().int().min(0)
 });
 
-// ============================================================================
-// 4. Dynamic Query & Projection DTOs (Minimal / Dropdown / Dynamic Expand)
-// ============================================================================
-
 export const userExpandSchema = z.enum(['avatar', 'role', 'permissions', 'address', 'counts', 'recentOrders']);
 
 export const userFilterFieldsSchema = z.object({
@@ -226,7 +211,7 @@ export type ListUserInput = z.infer<typeof listUserInputSchema>;
 export type DirectUserSortField = z.infer<typeof directUserSortFieldtSchema>;
 export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 export type VerifyEmailOtpInput = z.infer<typeof verifyEmailOtpSchema>;
-export type ResetPasswordByTokenInput = z.infer<typeof resetPasswordByTokenSchema>;
+export type resetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 //
 

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getServerSession } from 'next-auth';
 import MyOrderPageClient from '~/app/(web)/don-hang-cua-toi/page-client';
+import { AuthProvider } from '~/providers/auth-provider';
 import { authOptions } from '~/server/auth/options';
 import { api, HydrateClient } from '~/trpc/server';
 export const metadata: Metadata = {
@@ -9,10 +10,16 @@ export const metadata: Metadata = {
 };
 export default async function MyOrderPage() {
   const session = await getServerSession(authOptions);
-  await api.Order.list.prefetch({ userId: String(session?.user?.id), isAll: true, view: 'safe' });
+
+  if (session?.user?.id) {
+    await api.Order.list.prefetch({ onlyMine: true, isAll: true, view: 'safe' });
+  }
+
   return (
     <HydrateClient>
-      <MyOrderPageClient session={session} />
+      <AuthProvider session={session}>
+        <MyOrderPageClient />
+      </AuthProvider>
     </HydrateClient>
   );
 }

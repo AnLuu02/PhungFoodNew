@@ -3,9 +3,8 @@ import { Metadata } from 'next';
 
 import { DashboardContent } from '~/app/(web)/thong-tin/components/dashboard-content';
 import { OverviewUser } from '~/app/(web)/thong-tin/components/overview-user';
-
-export const revalidate = 60 * 60;
-export const dynamic = 'force-static';
+import { AuthProvider } from '~/providers/auth-provider';
+import { getServerAuthSession } from '~/server/auth';
 
 export const metadata: Metadata = {
   title: 'Thông tin cá nhân - Phụng Food',
@@ -13,10 +12,14 @@ export const metadata: Metadata = {
 };
 
 export default async function CustomerProfile() {
+  const session = await getServerAuthSession();
+
   return (
-    <Box py={{ base: 0, md: 'xs' }}>
-      <OverviewUser />
-      <DashboardContent />
-    </Box>
+    <AuthProvider session={session}>
+      <Box py={{ base: 0, md: 'xs' }}>
+        <OverviewUser />
+        <DashboardContent />
+      </Box>
+    </AuthProvider>
   );
 }

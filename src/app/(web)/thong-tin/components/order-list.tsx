@@ -22,7 +22,6 @@ import {
 } from '@mantine/core';
 import { OrderStatus } from '@prisma/client';
 import { IconCheck, IconChevronDown, IconMoodEmpty, IconTrash } from '@tabler/icons-react';
-import { Session } from 'next-auth';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import PaginationLocal from '~/components/common/pagination-local';
@@ -52,9 +51,8 @@ const moreOrderTabs = [
   { value: OrderStatus.CANCELLED, label: 'Đã hủy' }
 ];
 
-export function OrderList({ session }: { session: Session | null }) {
-  const userId = session?.user?.id;
-  const { data, isLoading } = api.Order.list.useQuery({ userId: String(userId), isAll: true, view: 'safe' });
+export function OrderList() {
+  const { data, isLoading } = api.Order.list.useQuery({ onlyMine: true, isAll: true, view: 'safe' });
   const [activeTab, setActiveTab] = useState<string>('all');
   const isMoreActive = moreOrderTabs.some(tab => tab.value === activeTab);
   const [page, setPage] = useState(1);

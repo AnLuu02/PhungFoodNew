@@ -26,23 +26,31 @@ import { api } from '~/trpc/react';
 
 export default function ModalListVoucher({ opened, data, onClose }: ModalProps<{ userId: string }>) {
   const { userId } = data;
-  const { data: fetchData, isLoading } = api.Voucher.getVoucherForUser.useQuery({
-    userId,
-    view: 'safe'
-  });
+  const { data: fetchData, isLoading } = api.Voucher.getVoucherForUser.useQuery(
+    {
+      view: 'safe'
+    },
+    { enabled: !!userId }
+  );
   const vouchers = (fetchData ?? []) as VoucherSafe[];
   const { voucherValid, voucherIsRecived } = useMemo(() => {
-    return vouchers.reduce(
-      (acc: { voucherValid: VoucherSafe[]; voucherIsRecived: VoucherSafe[] }, item) => {
-        if (item.voucherForUser.some(vfu => vfu?.userId === userId)) {
-          acc.voucherIsRecived.push(item);
-        } else {
-          acc.voucherValid.push(item);
-        }
-        return acc;
-      },
-      { voucherValid: [], voucherIsRecived: [] }
-    );
+    if (userId) {
+      return vouchers.reduce(
+        (acc: { voucherValid: VoucherSafe[]; voucherIsRecived: VoucherSafe[] }, item) => {
+          if (item.voucherForUser.some(vfu => vfu?.userId === userId)) {
+            acc.voucherIsRecived.push(item);
+          } else {
+            acc.voucherValid.push(item);
+          }
+          return acc;
+        },
+        { voucherValid: [], voucherIsRecived: [] }
+      );
+    }
+    return {
+      voucherValid: [],
+      voucherIsRecived: []
+    };
   }, [JSON.stringify(fetchData)]);
 
   const cart = useCartItems();

@@ -5,7 +5,7 @@ type ModalStore = {
   type: ModalType | null;
   opened: boolean;
   data: any;
-  open: (type: ModalType, data?: any) => void;
+  open: <T>(type: ModalType, data?: T | null) => void;
   close: () => void;
 };
 

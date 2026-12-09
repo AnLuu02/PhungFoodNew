@@ -34,7 +34,6 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
-// Middleware tự động serialize Decimal -> number và cập nhật Return Type
 const serializeDecimalMiddleware = t.middleware(async ({ next }) => {
   const result = await next();
 
@@ -126,7 +125,7 @@ export const activityLogger = t.middleware(async opts => {
                 after: item?.metaData
               };
               const action =
-                logContent?.before?.id === logContent?.after?.id?.id ? 'update' : !logContent?.before ? 'create' : path;
+                logContent?.before?.id === logContent?.after?.id ? 'update' : !logContent?.before?.id ? 'create' : path;
               const entityId = logContent?.before?.id || logContent?.after?.id || (input as any)?.id;
               return entityId
                 ? logActivity({

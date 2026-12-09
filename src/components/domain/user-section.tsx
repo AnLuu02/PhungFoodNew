@@ -29,17 +29,15 @@ export default function UserSection({ responsive, width }: { responsive?: boolea
   const clearCart = useCartStore(s => s.clearCart);
 
   const { data: session, status } = useSession();
+
   const email = session?.user?.email;
-  const userId = session?.user?.id;
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (userId) {
-      void utils.User.me.getOverviewUser.prefetch({
-        key: userId ?? ''
-      });
+    if (email) {
+      void utils.User.me.getOverviewUser.prefetch();
     }
-  }, [userId]);
+  }, [email]);
 
   if (status === 'loading') {
     return (

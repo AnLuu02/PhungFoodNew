@@ -11,6 +11,7 @@ export type ModalType =
   | 'recipe'
   | 'voucher'
   | 'images_library'
+  | 'redirect-overplay'
   | null;
 
 export type ModalProps<T> = {
@@ -34,4 +35,12 @@ export type ModalActions = {
 export type VoucherModalDataProps = {
   voucher: VoucherSafe;
   products: CartItem[];
+};
+
+export type RedirectOverlayProps = {
+  label: string;
+  isSuccess: boolean;
+  redirectUrl?: string;
+  destinationLabel?: string;
+  countdownSeconds?: number;
 };

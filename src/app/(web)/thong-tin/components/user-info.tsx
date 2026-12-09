@@ -21,7 +21,6 @@ import {
   Tooltip
 } from '@mantine/core';
 import { IconCircleCheck, IconUpload } from '@tabler/icons-react';
-import { Session } from 'next-auth';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
@@ -34,12 +33,10 @@ import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 
 export function UserInfo({
   user,
-  orders,
-  session
+  orders
 }: {
   user: NonNullable<GetOverviewUser>['user'];
   orders: NonNullable<GetOverviewUser>['orders'];
-  session: Session | null;
 }) {
   const userInfo = user;
   const [opened, setOpened] = useState(false);

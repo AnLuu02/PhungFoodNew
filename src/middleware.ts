@@ -1,5 +1,6 @@
 import { getToken } from 'next-auth/jwt';
 import { NextRequest, NextResponse } from 'next/server';
+import { CHANGE_PASSWORD_ROUTE } from './shared/constants/auth.constants';
 import { ADMIN_ROLES } from './shared/constants/user.constants';
 
 const ADMIN_LOGIN_PATH = '/admin/dang-nhap';
@@ -7,7 +8,12 @@ const CLIENT_LOGIN_PATH = '/dang-nhap';
 
 const authPages = ['/dang-nhap', '/dang-ky'];
 
-const protectedClientRoutes = ['/thong-tin', '/don-hang-cua-toi', '/yeu-thich'];
+const protectedClientRoutes = [
+  '/thong-tin',
+  '/don-hang-cua-toi',
+  '/yeu-thich',
+  ...CHANGE_PASSWORD_ROUTE.map(r => '/password' + (r.startsWith('/') ? r : '/' + r))
+];
 
 const isStartsWith = (pathname: string, routes: string[]) => {
   return routes.some(route => pathname === route || pathname.startsWith(`${route}/`));
@@ -30,9 +36,6 @@ export async function middleware(request: NextRequest) {
   const isAuthPage = isStartsWith(pathname, authPages);
   const isProtectedClientRoute = isStartsWith(pathname, protectedClientRoutes);
 
-  /**
-   * Admin login page
-   */
   if (isAdminLoginPage) {
     if (!token) return NextResponse.next();
 
@@ -45,9 +48,6 @@ export async function middleware(request: NextRequest) {
     return redirectTo('/', request);
   }
 
-  /**
-   * Admin protected routes
-   */
   if (isAdminRoute) {
     if (!token) {
       const loginUrl = new URL(ADMIN_LOGIN_PATH, request.url);
@@ -65,9 +65,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  /**
-   * Client auth pages
-   */
   if (isAuthPage) {
     if (token) {
       return redirectTo('/', request);
@@ -76,9 +73,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  /**
-   * Client protected routes
-   */
   if (isProtectedClientRoute) {
     if (!token) {
       const loginUrl = new URL(CLIENT_LOGIN_PATH, request.url);

@@ -24,7 +24,7 @@ export default function UpdatePermissionForRole({
     } | null>
   >;
 }) {
-  const { data, isLoading: isLoadingRole } = api.Role.getById.useQuery({ id, view: 'detail' }, { enabled: !!id });
+  const { data, isLoading: isLoadingRole } = api.Role.admin.getById.useQuery({ id, view: 'detail' }, { enabled: !!id });
   const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery(
     { isAll: true, view: 'option', sort: [] },
     {
@@ -65,11 +65,11 @@ export default function UpdatePermissionForRole({
   }, [selectedPermissions]);
 
   const utils = api.useUtils();
-  const mutationUpdate = api.Role.upsertRole.useMutation({
+  const mutationUpdate = api.Role.admin.upsertRole.useMutation({
     onSuccess: () => {
       setOpened(null);
       NotifySuccess('Cập nhật quyền thành công');
-      utils.Role.list.invalidate();
+      utils.Role.admin.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

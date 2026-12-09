@@ -9,10 +9,10 @@ import { OrderSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export const ModalRecentOrder = ({ opened, onClose }: { opened: boolean; onClose: () => void }) => {
-  const { data: session } = useSession();
+  const { status } = useSession();
   const { data: orders, isLoading: isLoadingOrders } = api.Order.list.useQuery(
-    { userId: String(session?.user?.id), periodValue: 30, isAll: true, view: 'safe' },
-    { enabled: !!session?.user.email }
+    { onlyMine: true, periodValue: 30, isAll: true, view: 'safe' },
+    { enabled: status === 'authenticated' }
   );
 
   const orderData = (orders?.items || []) as OrderSafe[];
@@ -41,7 +41,7 @@ export const ModalRecentOrder = ({ opened, onClose }: { opened: boolean; onClose
         body: 'min-h-0 flex-1 overflow-hidden p-0'
       }}
     >
-      {isLoadingOrders ? (
+      {isLoadingOrders || status === 'loading' ? (
         <Center h='100%'>
           <LoadingSpiner />
         </Center>

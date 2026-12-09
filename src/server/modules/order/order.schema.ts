@@ -23,7 +23,7 @@ export const listOrderInputSchema = listInputSchema.extend({
     )
     .default([]),
   status: z.nativeEnum(OrderStatus).optional(),
-  userId: z.string().optional(),
+  onlyMine: z.boolean().optional(),
   periodValue: z.number().int().optional(),
   period: z
     .object({

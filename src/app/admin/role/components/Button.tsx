@@ -28,10 +28,10 @@ export function CreateManyRoleButton() {
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInput) fileInput.value = '';
   };
-  const importMutation = api.Role.createManyRole.useMutation({
+  const importMutation = api.Role.admin.createManyRole.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
-      utils.Role.list.invalidate();
+      utils.Role.admin.list.invalidate();
       setOpened(false);
       setData([]);
       setLoading(false);
@@ -105,7 +105,7 @@ export function CreateManyRoleButton() {
       NotifyError('Import thất bại! Sai định dạng dữ liệu.');
     }
   };
-  const { data: fetchRole } = api.Role.list.useQuery({ isAll: true, view: 'safe', sort: [] });
+  const { data: fetchRole } = api.Role.admin.list.useQuery({ isAll: true, view: 'safe', sort: [] });
   const roles = (fetchRole?.items ?? []) as RoleSafe[];
   const handleExport = async () => {
     if (roles.length === 0) {
@@ -228,10 +228,10 @@ export function CreateRoleButton() {
 
 export function DeleteRoleButton({ id }: { id: string }) {
   const utils = api.useUtils();
-  const mutationDelete = api.Role.deleteRole.useMutation({
+  const mutationDelete = api.Role.admin.deleteRole.useMutation({
     onSuccess: () => {
       utils.Permission.list.invalidate();
-      utils.Role.list.invalidate();
+      utils.Role.admin.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);
@@ -482,7 +482,7 @@ export function DeletePermissionButton({ id }: { id: string }) {
   const mutationDelete = api.Permission.deletePermission.useMutation({
     onSuccess: () => {
       utils.Permission.list.invalidate();
-      utils.Role.list.invalidate();
+      utils.Role.admin.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

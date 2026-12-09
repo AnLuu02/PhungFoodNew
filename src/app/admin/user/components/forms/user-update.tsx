@@ -124,7 +124,7 @@ export default function UserUpdate({
           : undefined
     });
   };
-  const { data: fetchRoles, isLoading: rolesLoading } = api.Role.list.useQuery({
+  const { data: fetchRoles, isLoading: rolesLoading } = api.Role.admin.list.useQuery({
     isAll: true,
     view: 'option',
     sort: []

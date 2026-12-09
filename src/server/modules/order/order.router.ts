@@ -37,9 +37,9 @@ const adminOrderRouter = createTRPCRouter({
 export const orderRouter = createTRPCRouter({
   admin: adminOrderRouter,
 
-  list: publicProcedure
+  list: protectedProcedure
     .input(listOrderInputSchema)
-    .query(async ({ ctx, input }) => await listOrderService(ctx.db, input)),
+    .query(async ({ ctx, input }) => await listOrderService(ctx.db, input, ctx?.session?.user?.id)),
 
   upsert: publicProcedure
     .use(activityLogger)

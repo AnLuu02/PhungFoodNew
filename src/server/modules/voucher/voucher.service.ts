@@ -103,17 +103,14 @@ export const getVoucherById = async (db: PrismaClient, input: { id: string; view
   if (!voucher) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như voucher không tồn tại.' });
   return voucher;
 };
-export const getVoucherForUserService = async (db: PrismaClient, input: { userId?: string; view: ViewPreset1 }) => {
-  const { userId, view } = input;
-  let users_db = null;
-  if (input.userId && userId !== '') {
-    users_db = await db.user.findUnique({
-      where: {
-        id: userId
-      },
-      select: { pointUser: true }
-    });
-  }
+export const getVoucherForUserService = async (db: PrismaClient, userId: string, input: { view: ViewPreset1 }) => {
+  const { view } = input;
+  let users_db = await db.user.findUnique({
+    where: {
+      id: userId
+    },
+    select: { pointUser: true }
+  });
   const vouchers = await db.voucher.findMany({
     where: {
       isActive: true,

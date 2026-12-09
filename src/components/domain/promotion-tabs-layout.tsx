@@ -13,12 +13,13 @@ import { VoucherSafe } from '~/shared/types/trpc/voucher.types';
 import { api } from '~/trpc/react';
 
 export function PromotionTabLayout() {
-  const { data: session, status } = useSession();
-  const userId = session?.user?.id;
-  const { data, isLoading } = api.Voucher.getVoucherForUser.useQuery({
-    userId: String(userId),
-    view: 'safe'
-  });
+  const { status } = useSession();
+  const { data, isLoading } = api.Voucher.getVoucherForUser.useQuery(
+    {
+      view: 'safe'
+    },
+    { enabled: status === 'authenticated' }
+  );
   const vouchers = (data || []) as VoucherSafe[];
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(4);

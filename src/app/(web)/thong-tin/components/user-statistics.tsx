@@ -5,7 +5,6 @@ import { Box, Flex, Group, Paper, Select, SimpleGrid, Skeleton, Stack, Text, The
 import { DatePickerInput } from '@mantine/dates';
 import { IconCalendarStats } from '@tabler/icons-react';
 import { ManipulateType } from 'dayjs';
-import { Session } from 'next-auth';
 import { useMemo, useState } from 'react';
 import dayjs from '~/lib/config/dayjs';
 import { getDatesObjBetween } from '~/lib/helpers/statistics';
@@ -15,25 +14,17 @@ import { Period } from '~/shared/types';
 import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 import { api } from '~/trpc/react';
 
-export function UserStatistics({
-  user,
-  session
-}: {
-  user: NonNullable<GetOverviewUser>['user'];
-  session: Session | null;
-}) {
-  const userId = session?.user?.id;
+export function UserStatistics({ user }: { user: NonNullable<GetOverviewUser>['user'] }) {
   const [selectedPeriod, setSelectedPeriod] = useState<{ startTime?: number; endTime?: number; period: Period }>({
     period: '_all'
   });
   const { data, isLoading: isLoadingRevenue } = api.Revenue.getStatisticsSpentUser.useQuery(
     {
-      userId: userId || '',
       period: selectedPeriod.period,
       startTime: selectedPeriod?.startTime,
       endTime: selectedPeriod?.endTime
     },
-    { enabled: !!selectedPeriod, placeholderData: previousData => previousData }
+    { enabled: !!selectedPeriod && !!user, placeholderData: previousData => previousData }
   );
   const { spendingTrendData, orderFrequencyData, averageSpendingData, totalSpent } = useMemo(() => {
     let totalSpent = 0;

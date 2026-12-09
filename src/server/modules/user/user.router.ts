@@ -20,7 +20,7 @@ import {
   deactivateMyAccountDto,
   listUserInputSchema,
   requestOtpSchema,
-  resetPasswordByTokenSchema,
+  resetPasswordSchema,
   updateMyAddressDto,
   updateMyAvatarDto,
   updateMyProfileDto,
@@ -52,7 +52,6 @@ import {
   getUserOptionsService,
   registerAccountService,
   requestOtpStandardService,
-  resetPasswordByTokenService,
   resetPasswordService,
   updateMyAddressService,
   updateMyAvatarService,
@@ -86,9 +85,9 @@ const userAccountRouter = createTRPCRouter({
     .input(verifyEmailOtpSchema)
     .mutation(({ ctx, input }) => verifyEmailByOtpService(ctx.db, input)),
 
-  resetPasswordByToken: publicProcedure
-    .input(resetPasswordByTokenSchema)
-    .mutation(({ ctx, input }) => resetPasswordByTokenService(ctx.db, input))
+  resetPassword: publicProcedure
+    .input(resetPasswordSchema)
+    .mutation(({ ctx, input }) => resetPasswordService(ctx.db, input))
 });
 
 const userMeRouter = createTRPCRouter({
@@ -115,13 +114,9 @@ const userMeRouter = createTRPCRouter({
 
   getStats: protectedProcedure.query(({ ctx }) => getMyStatsService(ctx.db, ctx.session.user.id)),
 
-  getOverviewUser: protectedProcedure
-    .input(
-      z.object({
-        key: z.string()
-      })
-    )
-    .query(async ({ ctx, input }) => await getOverviewUserService(ctx.db, input)),
+  getOverviewUser: protectedProcedure.query(
+    async ({ ctx }) => await getOverviewUserService(ctx.db, ctx.session.user.id)
+  ),
 
   deactivateAccount: protectedProcedure
     .use(activityLogger)
@@ -253,16 +248,6 @@ export const userRouter = createTRPCRouter({
       const user = await updateUserCustomService(ctx.db, input);
       return user;
     }),
-
-  resetPassword: publicProcedure
-    .input(
-      z.object({
-        email: z.string().email(),
-        password: z.string().min(6),
-        token: z.string()
-      })
-    )
-    .mutation(async ({ ctx, input }) => await resetPasswordService(ctx.db, input)),
 
   verifyOtp: publicProcedure
     .input(

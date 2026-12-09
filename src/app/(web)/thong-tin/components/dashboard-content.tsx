@@ -39,16 +39,10 @@ const tabs = [
 ];
 
 export function DashboardContent() {
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
-  const { data: overviewUser, isLoading } = api.User.me.getOverviewUser.useQuery(
-    {
-      key: userId ?? ''
-    },
-    {
-      enabled: !!userId
-    }
-  );
+  const { status } = useSession();
+  const { data: overviewUser, isLoading } = api.User.me.getOverviewUser.useQuery(undefined, {
+    enabled: status === 'authenticated'
+  });
   const user = overviewUser?.user;
   const orders = overviewUser?.orders ?? [];
 
@@ -58,23 +52,25 @@ export function DashboardContent() {
     if (!user) return;
     switch (activeTab) {
       case 'statistics':
-        return <UserStatistics user={user} session={session} />;
+        return <UserStatistics user={user} />;
       case 'orders':
-        return <OrderList session={session} />;
+        return <OrderList />;
       case 'promotions':
-        return <Promotions session={session} />;
+        return <Promotions />;
       case 'user-info':
-        return <UserInfo user={user} orders={orders} session={session} />;
+        return <UserInfo user={user} orders={orders} />;
       default:
-        return <UserInfo user={user} orders={orders} session={session} />;
+        return <UserInfo user={user} orders={orders} />;
     }
   }, [user, activeTab]);
 
   const utils = api.useUtils();
 
   useEffect(() => {
-    void utils.Order.list.prefetch({ userId: String(userId), isAll: true, view: 'safe' });
-  }, [userId]);
+    if (status === 'authenticated') {
+      void utils.Order.list.prefetch({ onlyMine: true, isAll: true, view: 'safe' });
+    }
+  }, [status]);
 
   return (
     <Tabs value={activeTab} onChange={setActiveTab} mt='lg' variant='unstyled'>

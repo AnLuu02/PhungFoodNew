@@ -27,7 +27,6 @@ export const ApplyVoucher = ({ totalOrderPrice }: { totalOrderPrice: number }) =
     try {
       setLoading(true);
       const voucher = await utils.Voucher.getVoucherForUserByUnique.fetch({
-        userId: user?.user.id,
         key: voucherCode,
         totalOrderPrice
       });

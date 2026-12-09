@@ -12,18 +12,11 @@ import { toNumber } from '~/lib/utils/number';
 import { api } from '~/trpc/react';
 
 export const OverviewUser = () => {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
-  const userId = session?.user?.id;
-
-  const { data: overviewUser, isLoading } = api.User.me.getOverviewUser.useQuery(
-    {
-      key: userId ?? ''
-    },
-    {
-      enabled: !!userId
-    }
-  );
+  const { data: overviewUser, isLoading } = api.User.me.getOverviewUser.useQuery(undefined, {
+    enabled: status === 'authenticated'
+  });
   const user = overviewUser?.user;
   const orders = overviewUser?.orders ?? [];
 
@@ -67,14 +60,11 @@ export const OverviewUser = () => {
 
   const utils = api.useUtils();
   useEffect(() => {
-    if (userId) {
-      void utils.Order.list.prefetch({ userId: String(userId), isAll: true, view: 'safe' });
-      void utils.Voucher.getVoucherForUser.prefetch({
-        userId: String(userId),
-        view: 'safe'
-      });
+    if (status === 'authenticated') {
+      void utils.Order.list.prefetch({ onlyMine: true, isAll: true, view: 'safe' });
+      void utils.Voucher.getVoucherForUser.prefetch({ view: 'safe' });
     }
-  }, [userId]);
+  }, [status]);
 
   return (
     <>

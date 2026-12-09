@@ -20,12 +20,12 @@ export default async function RoleManagementPage({
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
   await Promise.allSettled([
-    api.Role.list.prefetch({
+    api.Role.admin.list.prefetch({
       isAll: true,
       view: 'detail',
       sort: []
     }),
-    api.Role.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail', sort: [] }),
+    api.Role.admin.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail', sort: [] }),
     api.Permission.list.prefetch({ page: +page, limit: +limit, search: s, view: 'detail', sort: [] })
   ]);
 

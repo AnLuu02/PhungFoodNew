@@ -37,7 +37,7 @@ export default function RoleUpsert({
   setOpened: Dispatch<SetStateAction<any>>;
 }) {
   const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option', sort: [] });
-  const { data, isLoading: isLoadingRole } = api.Role.getById.useQuery(
+  const { data, isLoading: isLoadingRole } = api.Role.admin.getById.useQuery(
     { id: roleId || '', view: 'detail' },
     { enabled: !!roleId }
   );
@@ -97,11 +97,11 @@ export default function RoleUpsert({
   }, [role, reset]);
 
   const utils = api.useUtils();
-  const createRoleMutation = api.Role.upsertRole.useMutation({
+  const createRoleMutation = api.Role.admin.upsertRole.useMutation({
     onSuccess: () => {
       NotifySuccess('Tạo vai trò thành công');
       setOpened(null);
-      utils.Role.list.invalidate();
+      utils.Role.admin.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);

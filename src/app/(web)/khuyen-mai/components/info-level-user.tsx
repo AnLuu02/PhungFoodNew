@@ -80,16 +80,9 @@ const pointExamples = [
 export default function InfoLevelUser() {
   const { data: session } = useSession();
 
-  const userId = session?.user.email;
-
-  const { data, isLoading } = api.User.me.getOverviewUser.useQuery(
-    {
-      key: userId ?? ''
-    },
-    {
-      enabled: !!userId
-    }
-  );
+  const { data, isLoading } = api.User.me.getOverviewUser.useQuery(undefined, {
+    enabled: !!session
+  });
 
   const userData = data?.user;
 

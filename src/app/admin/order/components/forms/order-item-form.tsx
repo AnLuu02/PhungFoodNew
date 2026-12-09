@@ -59,7 +59,6 @@ const OrderItemForm = ({ index }: { index: number }) => {
       style={{ border: '1px solid #e0e0e0', borderRadius: '8px' }}
       className='bg-gray-100 dark:bg-dark-card'
     >
-      {/* hidden input */}
       <Controller
         name={`orderItems.${index}.totalPrice`}
         control={control}
