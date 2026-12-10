@@ -18,21 +18,26 @@ import {
 import { useDebouncedValue } from '@mantine/hooks';
 import { IconCalendar, IconEdit, IconEye, IconSearch, IconTrash, IconUser, IconUsers } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useMemo, useState } from 'react';
+import {
+  getTypeIcon,
+  notificationPriorityInfo,
+  notificationStatusInfo,
+  notificationTypeOptions
+} from '~/app/admin/settings/notification/helpers';
 import Empty from '~/components/common/empty';
-import { formatDateViVN } from '~/lib/utils/format';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { NotificationBase } from '~/shared/types/trpc/notification.types';
+import { formatDateViVN } from '~/lib/utils/format';
+import { NotificationDetail } from '~/shared/types/trpc/notification.types';
 import { api } from '~/trpc/react';
-import { getTypeIcon, notificationPriorityInfo, notificationStatusInfo, notificationTypeOptions } from '~/app/admin/settings/notification/helpers';
-import { SendNotificationStateProps } from '~/app/admin/settings/notification/notification-management';
+import { SendNotificationStateProps } from '../../helpers/types';
 
 export const HistoryTabSection = ({
   notifications,
   setShowViewDialog,
   setShowSendDialog
 }: {
-  notifications: NotificationBase[];
-  setShowViewDialog: Dispatch<SetStateAction<{ open: boolean; notification?: NotificationBase }>>;
+  notifications: NotificationDetail[];
+  setShowViewDialog: Dispatch<SetStateAction<{ open: boolean; notification?: NotificationDetail }>>;
   setShowSendDialog: Dispatch<SetStateAction<SendNotificationStateProps>>;
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -91,7 +96,7 @@ export const HistoryTabSection = ({
             w={200}
             placeholder='Select status'
             value={filterStatus}
-            onChange={(value: any) => setFilterStatus(value || 'all')}
+            onChange={value => setFilterStatus(value || 'all')}
             data={[
               { value: 'all', label: 'Tất cả trạng thái' },
               { value: 'sent', label: 'Đã gửi' },
@@ -106,7 +111,7 @@ export const HistoryTabSection = ({
             w={150}
             placeholder='Select type'
             value={filterType}
-            onChange={(value: any) => setFilterType(value || 'all')}
+            onChange={value => setFilterType(value || 'all')}
             data={[
               { value: 'all', label: 'Tất cả kiểu' },
               ...Object.entries(notificationTypeOptions).map(([key, value]) => ({
@@ -235,7 +240,7 @@ export const HistoryTabSection = ({
 
                     {notification?.tags?.length > 0 && (
                       <Box className='flex gap-2 pt-2'>
-                        {notification?.tags.map((tag: any, index: number) => (
+                        {notification?.tags.map((tag, index: number) => (
                           <Badge
                             key={index}
                             classNames={{
@@ -255,11 +260,9 @@ export const HistoryTabSection = ({
                           checked={selectedNotifications.includes(notification?.id)}
                           onChange={e => {
                             if (e.target.checked) {
-                              setSelectedNotifications((prev: any) => [...prev, notification?.id]);
+                              setSelectedNotifications(prev => [...prev, notification?.id]);
                             } else {
-                              setSelectedNotifications((prev: any) =>
-                                prev.filter((id: any) => id !== notification?.id)
-                              );
+                              setSelectedNotifications(prev => prev.filter(id => id !== notification?.id));
                             }
                           }}
                         />

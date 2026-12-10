@@ -1,24 +1,25 @@
 'use client';
 
 import { Badge, Box, Button, Card, Text } from '@mantine/core';
-import { NotificationTemplate } from '@prisma/client';
 import { IconPlus } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useState } from 'react';
+import { UpsertNotificationTemplate } from '~/app/admin/settings/notification/components/modals/upsert-notification-template';
+import { getTypeIcon } from '~/app/admin/settings/notification/helpers';
 import Empty from '~/components/common/empty';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { NotificationTemplateBase } from '~/shared/types/trpc/notification.types';
+import { NotificationTemplateDetail } from '~/server/modules/notification/template';
+import { NotificationDetail, NotificationTemplate } from '~/shared';
 import { api } from '~/trpc/react';
-import { getTypeIcon } from '~/app/admin/settings/notification/helpers';
-import { SendNotificationStateProps } from '~/app/admin/settings/notification/notification-management';
-import { UpsertNotificationTemplate } from '~/app/admin/settings/notification/components/modals/upsert-notification-template';
+import { SendNotificationStateProps } from '../../helpers/types';
 
 export const TemplatesTabSection = ({
-  templates,
   setShowSendDialog
 }: {
-  templates: NotificationTemplateBase[];
   setShowSendDialog: Dispatch<SetStateAction<SendNotificationStateProps>>;
 }) => {
+  const { data: notificationTemplateData } = api.NotificationTemplate.list.useQuery({ isAll: true, view: 'detail' });
+  const templates = (notificationTemplateData?.items ?? []) as NotificationTemplateDetail[];
+
   const [loading, setLoading] = useState(false);
   const [showTemplateModal, setshowTemplateModal] = useState<{
     open: boolean;
@@ -104,7 +105,12 @@ export const TemplatesTabSection = ({
                         onClick={() =>
                           setShowSendDialog({
                             open: true,
-                            notification: { ...template, templateId: template.id } as any,
+                            notification: {
+                              title: template.title,
+                              message: template.message,
+                              type: template.type,
+                              templateId: template.id
+                            } as NotificationDetail,
                             typeAction: 'template'
                           })
                         }

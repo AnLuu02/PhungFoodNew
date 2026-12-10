@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { pusherClient } from '~/lib/config/pusher/client';
-import { NotificationBase } from '~/shared/types/trpc/notification.types';
+import { NotificationForUser } from '~/shared/types/trpc/notification.types';
 
 interface UseRealtimeNotificationProps {
   userId?: string;
-  onReceive: (data: NotificationBase) => Promise<void> | void;
+  onReceive: (data: NotificationForUser) => Promise<void> | void;
 }
 
 export function useRealtimeNotification({ userId, onReceive }: UseRealtimeNotificationProps) {

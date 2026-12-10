@@ -1,6 +1,6 @@
 import { ActivityStatus } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, viewPreset1Schema } from '~/shared';
+import { listInputSchema, viewPresetSchema } from '~/shared';
 
 export const filterActivityLogInputSchema = z.object({
   entityType: z.string().optional(),
@@ -13,7 +13,7 @@ export const filterActivityLogInputSchema = z.object({
 });
 
 export const listActivityLogInputSchema = listInputSchema.extend({
-  view: viewPreset1Schema,
+  view: viewPresetSchema,
   cursor: z.string().nullish(),
   sort: z
     .array(

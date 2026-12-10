@@ -2,7 +2,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
-import { ListPaginationResult, ReviewDetail, ReviewOption, ReviewSafe, ViewPreset1 } from '~/shared';
+import { ListPaginationResult, ReviewDetail, ReviewOption, ReviewSafe, ViewPreset } from '~/shared';
 import { PRODUCT_KEY } from '~/shared/constants/redis-keys';
 import { ReviewInput } from '~/shared/schema/review.schema';
 import { ListReviewInput } from './review.schema';
@@ -136,7 +136,7 @@ export const deleteReviewService = async (db: PrismaClient, id: string, session?
   }
 };
 
-export const getReviewById = async (db: PrismaClient, input: { key: string; view: ViewPreset1 }) => {
+export const getReviewById = async (db: PrismaClient, input: { key: string; view: ViewPreset }) => {
   const { key, view } = input;
   try {
     return await db.review.findFirst({

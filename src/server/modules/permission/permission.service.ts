@@ -1,11 +1,11 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { ListPaginationResult, ViewPreset1 } from '~/shared';
+import { ListPaginationResult, ViewPreset } from '~/shared';
 import { PermissionInput } from '~/shared/schema/permission.schema';
 import { ListPermissionInput } from './permission.schema';
 import { PERMISSION_DETAIL_SELECT, PERMISSION_OPTION_SELECT, PERMISSION_SAFE_SELECT } from './permission.select';
 import { PermissionDetail, PermissionOption, PermissionSafe } from './permission.types';
-export const getPermissionById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+export const getPermissionById = async (db: PrismaClient, input: { id: string; view: ViewPreset }) => {
   const { id, view } = input;
   return await db.permission.findUnique({
     where: { id },

@@ -1,33 +1,32 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
-import { activityLogger, createTRPCRouter, publicProcedure } from '~/server/api/trpc';
-import { notificationSchema } from '~/shared/schema/notification.schema';
+import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
+import { baseNotificationSchema } from '~/shared/schema/notification.schema';
+import { listNotificationInputSchema } from './notification.schema';
 import {
   createNotificationService,
   deleteNotificationByIdService,
   deleteNotificationRecipientService,
-  getAllNotificationService,
-  getNotificationByUserWithRelationBaseService,
+  listNotificationService,
   pushOnlineNotificationService,
   syncOfflineNotificationService,
   updateActionUserService,
   updateNotificationService
 } from './notification.service';
+
+const notificationAdminRouter = createTRPCRouter({});
+
 export const notificationRouter = createTRPCRouter({
+  admin: notificationAdminRouter,
+
+  list: publicProcedure
+    .input(listNotificationInputSchema)
+    .query(({ ctx, input }) => listNotificationService(ctx.db, input, ctx?.session?.user?.id)),
+
   create: publicProcedure
     .use(activityLogger)
-    .input(notificationSchema)
+    .input(baseNotificationSchema)
     .mutation(async ({ ctx, input }) => await createNotificationService(ctx.db, input)),
 
-  getAll: publicProcedure
-    .input(
-      z
-        .object({
-          include: z.custom<Prisma.NotificationInclude>().optional()
-        })
-        .optional()
-    )
-    .query(async ({ ctx, input }) => await getAllNotificationService(ctx.db, input)),
   pushOnline: publicProcedure
     .input(z.object({ notificationId: z.string(), userIds: z.array(z.string()).default([]) }))
     .mutation(async ({ ctx, input }) => await pushOnlineNotificationService(ctx.db, input)),
@@ -35,17 +34,9 @@ export const notificationRouter = createTRPCRouter({
     .input(z.object({ userId: z.string() }))
     .mutation(async ({ ctx, input }) => await syncOfflineNotificationService(ctx.db, input)),
 
-  getNotificationsByUserWithRelationBase: publicProcedure
-    .input(
-      z.object({
-        userId: z.string()
-      })
-    )
-    .query(async ({ ctx, input }) => await getNotificationByUserWithRelationBaseService(ctx.db, input)),
-
   update: publicProcedure
     .use(activityLogger)
-    .input(z.object({ id: z.string(), data: notificationSchema.partial() }))
+    .input(z.object({ id: z.string(), data: baseNotificationSchema.partial() }))
     .mutation(async ({ ctx, input }) => await updateNotificationService(ctx.db, input)),
   updateActionUser: publicProcedure
     .use(activityLogger)
@@ -65,7 +56,8 @@ export const notificationRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => await deleteNotificationByIdService(ctx.db, input)),
-  deleteNotificationRecipient: publicProcedure
+
+  deleteNotificationRecipient: protectedProcedure
     .use(activityLogger)
     .input(
       z.object({
@@ -76,25 +68,5 @@ export const notificationRouter = createTRPCRouter({
         })
       })
     )
-    .mutation(async ({ ctx, input }) => await deleteNotificationRecipientService(ctx.db, input)),
-
-  getBase: publicProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
-    return await ctx.db.notification.findUnique({
-      where: {
-        id: input.id
-      },
-      include: {
-        analytics: true,
-        recipients: {
-          select: {
-            id: true,
-            clickedAt: true,
-            readAt: true,
-            deliveredAt: true,
-            sentAt: true
-          }
-        }
-      }
-    });
-  })
+    .mutation(async ({ ctx, input }) => await deleteNotificationRecipientService(ctx.db, input))
 });

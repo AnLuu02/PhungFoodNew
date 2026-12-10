@@ -12,7 +12,8 @@ import { regexCheckGuest } from '~/lib/helpers/auth/generate-guest-credentials';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatTransDate } from '~/lib/utils/format';
-import { OrderDetail } from '~/shared';
+import { NotificationDetail, OrderDetail } from '~/shared';
+import { SendMailOrderPayload } from '~/shared/types/mail.types';
 import { api } from '~/trpc/react';
 export function CreateOrderButton() {
   const [opened, setOpened] = useState(false);
@@ -39,32 +40,53 @@ export function CreateOrderButton() {
   );
 }
 
-export function SendOrderButton({ order }: any) {
+export function SendOrderButton({ order }: { order: Omit<SendMailOrderPayload, 'orderTrackingUrl'> }) {
   const [loading, setLoading] = useState(false);
-  const sendTestEmail = async () => {
-    setLoading(true);
-    const transDate = formatTransDate(order.transDate ? order.transDate.toString() : '');
-    const res = await fetch('/api/send-invoice', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: order?.delivery?.email,
-        subject: 'Hóa đơn mua hàng',
-        data: order,
-        orderTrackingUrl:
-          `${process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL_DEPLOY}/vnpay-payment-result?orderId=${encodeURIComponent(order?.id?.trim())}` +
-          `&transDate=${encodeURIComponent(transDate?.trim())}` +
-          `&statusOrder=${encodeURIComponent(order?.status?.trim())}` +
-          `&useLocal=1`
-      })
-    });
+  const sendOrderToUser = async () => {
+    if (loading) return;
 
-    const data = await res.json();
-    if (data?.success) {
-      NotifySuccess('Thao tác thành công!', 'Gửi hóa đơn thành công! ');
-      setLoading(false);
-    } else {
-      NotifyError('Đã có lỗi không mong muốn!', data?.error);
+    if (!order.buyerEmail) {
+      NotifyError('Đơn hàng chưa có email người nhận.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const transDate = formatTransDate(order.paymentDate ? order.paymentDate.toString() : '');
+      const baseUrl =
+        process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL_DEPLOY || window.location.origin;
+
+      const params = new URLSearchParams({
+        orderId: (order.orderId ?? '').trim(),
+        transDate: (transDate ?? '').trim(),
+        statusOrder: (order.orderStatus ?? '').trim(),
+        useLocal: '1'
+      });
+
+      const res = await fetch('/api/send-invoice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: order.buyerEmail,
+          subject: 'Hóa đơn mua hàng',
+          data: {
+            ...order,
+            orderTrackingUrl: `${baseUrl}/vnpay-payment-result?${params.toString()}`
+          } satisfies SendMailOrderPayload
+        })
+      });
+
+      const result = await res.json().catch(() => null);
+
+      if (res.ok && result?.success) {
+        NotifySuccess('Thao tác thành công!', 'Gửi hóa đơn thành công!');
+      } else {
+        NotifyError('Đã có lỗi không mong muốn!', result?.error ?? `HTTP ${res.status}`);
+      }
+    } catch (e) {
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      NotifyError('Đã có lỗi xảy ra trong quá trình xử lý dữ liệu.', errorMessage);
+    } finally {
       setLoading(false);
     }
   };
@@ -75,9 +97,7 @@ export function SendOrderButton({ order }: any) {
         className={`!border-gray-300 !font-bold text-black duration-200 hover:bg-mainColor/10 hover:text-black/90 dark:!border-dark-dimmed dark:text-dark-text`}
         variant='subtle'
         loading={loading}
-        onClick={() => {
-          sendTestEmail();
-        }}
+        onClick={sendOrderToUser}
       >
         Gửi hóa đơn
       </Button>
@@ -217,7 +237,16 @@ export function SendMessageAllUserAdvanced() {
   );
 }
 
-export function SendMessageOrderButton({ user }: { user: any }) {
+export function SendMessageOrderButton({
+  user
+}: {
+  user: {
+    email: string;
+    id: string;
+    name: string;
+    phone: string | null;
+  };
+}) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -231,9 +260,13 @@ export function SendMessageOrderButton({ user }: { user: any }) {
         opened={opened}
         onClose={() => setOpened(false)}
         recipient='individual'
-        defaultValues={{
-          recipients: [{ user: { id: user?.id, email: user?.email } } as any]
-        }}
+        notifications={
+          {
+            title: 'Nhác nhở thanh toán',
+            message: 'Đơn hàng này cần được thanh toán trước khi bị hủy do hệ thống tự đông.',
+            recipients: [{ user: { id: user?.id, email: user?.email } }]
+          } as NotificationDetail
+        }
       />
     </>
   );

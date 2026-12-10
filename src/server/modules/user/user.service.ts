@@ -14,7 +14,7 @@ import {
   UserDetail,
   UserOption,
   UserSafe,
-  ViewPreset1
+  ViewPreset
 } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
@@ -269,7 +269,7 @@ export const getUserByIdOrEmail = async (
     key: string;
     role?: keyof typeof UserRole;
     excludeGuest?: boolean;
-    view: ViewPreset1 | 'auth';
+    view: ViewPreset | 'auth';
   }
 ) => {
   const { key, view, excludeGuest, role } = input;

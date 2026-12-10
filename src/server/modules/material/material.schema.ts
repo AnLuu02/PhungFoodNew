@@ -1,8 +1,8 @@
 import z from 'zod';
-import { listInputSchema, viewPreset1Schema } from '~/shared';
+import { listInputSchema, viewPresetSchema } from '~/shared';
 
 export const listMaterialInputSchema = listInputSchema.extend({
-  view: viewPreset1Schema.default('safe'),
+  view: viewPresetSchema.default('safe'),
   sort: z
     .array(
       z.object({

@@ -8,7 +8,7 @@ import {
 } from '@prisma/client';
 import { z } from 'zod';
 
-export const notificationTemplateSchema = z.object({
+export const baseNotificationTemplateSchema = z.object({
   id: z.string().optional(),
   name: z.string({ required_error: 'Tên template là bắt buộc' }).min(1, 'Tên template không được để trống'),
   title: z.string({ required_error: 'Tiêu đề là bắt buộc' }),
@@ -18,7 +18,8 @@ export const notificationTemplateSchema = z.object({
   variables: z.array(z.string()).default([]),
   createdAt: z.date().default(() => new Date())
 });
-export const notificationSchema = z.object({
+
+export const baseNotificationSchema = z.object({
   id: z.string().optional(),
   title: z.string({ required_error: 'Tiêu đề thông báo là bắt buộc' }).min(1, 'Tiêu đề không được để trống'),
   message: z.string({ required_error: 'Nội dung thông báo là bắt buộc' }).min(1, 'Nội dung không được để trống'),
@@ -36,13 +37,13 @@ export const notificationSchema = z.object({
   scheduledAt: z.date().nullish(),
   createdAt: z.date().default(() => new Date()),
 
-  template: notificationTemplateSchema.optional(),
+  template: baseNotificationTemplateSchema.optional(),
   templateId: z.string().optional(),
 
   tags: z.array(z.string()).default([])
 });
 
-export const notificationRecipientSchema = z.object({
+export const baseNotificationRecipientSchema = z.object({
   id: z.string().optional(),
   notificationId: z.string({ required_error: 'Thiếu ID thông báo' }),
   userId: z.string({ required_error: 'Thiếu ID người nhận' }),
@@ -55,7 +56,7 @@ export const notificationRecipientSchema = z.object({
   clickedAt: z.date().optional()
 });
 
-export const notificationPreferenceSchema = z.object({
+export const baseNotificationPreferenceSchema = z.object({
   id: z.string().optional(),
   userId: z.string({ required_error: 'userId là bắt buộc' }),
   email: z.boolean().default(true),
@@ -85,20 +86,10 @@ export const notificationPreferenceSchema = z.object({
   updatedAt: z.date().default(() => new Date())
 });
 
-export type Notification = z.infer<typeof notificationSchema>;
+export type Notification = z.infer<typeof baseNotificationSchema>;
 
-export type NotificationRecipient = z.infer<typeof notificationRecipientSchema>;
+export type NotificationRecipient = z.infer<typeof baseNotificationRecipientSchema>;
 
-export type NotificationTemplate = z.infer<typeof notificationTemplateSchema>;
+export type NotificationTemplate = z.infer<typeof baseNotificationTemplateSchema>;
 
-export type NotificationPreference = z.infer<typeof notificationPreferenceSchema>;
-
-export type NotificationClient = Notification & {
-  recipients: NotificationRecipient[] &
-    Partial<{
-      user: {
-        id: string;
-        email: string;
-      };
-    }>;
-} & NotificationTemplate;
+export type NotificationPreference = z.infer<typeof baseNotificationPreferenceSchema>;

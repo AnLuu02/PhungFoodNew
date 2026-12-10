@@ -11,26 +11,17 @@ import {
   IconTemplate
 } from '@tabler/icons-react';
 import { useCallback, useState } from 'react';
-import { useHashTabs } from '~/components/hooks/use-hash-tabs';
-import {
-  GetAllNotification,
-  NotificationBase,
-  NotificationTemplateBase
-} from '~/shared/types/trpc/notification.types';
-import { api } from '~/trpc/react';
-import { ViewNotificationDetail } from '~/components/modals/view-notification-detail';
 import { UpsertNotificationModal } from '~/app/admin/settings/notification/components/modals/upsert-notification';
 import { AnalyticsTabSection } from '~/app/admin/settings/notification/components/sections/analytics-tab-section';
 import { HistoryTabSection } from '~/app/admin/settings/notification/components/sections/history-tab-section';
 import { SendTabSection } from '~/app/admin/settings/notification/components/sections/send-tab-section';
 import { SettingsTabSection } from '~/app/admin/settings/notification/components/sections/settings-tab-section';
 import { TemplatesTabSection } from '~/app/admin/settings/notification/components/sections/templates-tab-section';
-export interface SendNotificationStateProps {
-  open: boolean;
-  typeAction: 'create' | 'update' | 'template';
-  recipient?: 'all' | 'individual' | undefined;
-  notification?: NotificationBase & { templateId?: string };
-}
+import { useHashTabs } from '~/components/hooks/use-hash-tabs';
+import { ViewNotificationDetail } from '~/components/modals/view-notification-detail';
+import { NotificationDetail } from '~/shared/types/trpc/notification.types';
+import { api } from '~/trpc/react';
+import { SendNotificationStateProps } from './helpers/types';
 
 const TABS = {
   send: { value: 'send', label: 'Gửi thông báo', icon: IconSend2 },
@@ -40,19 +31,9 @@ const TABS = {
   settings: { value: 'settings', label: 'Cài đặt thông báo', icon: IconSettings }
 };
 const DEFAULT_TAB = TABS?.['send']?.value || 'send';
-export default function NotificationManagement({
-  initData
-}: {
-  initData: { notifications: GetAllNotification; templates: NotificationTemplateBase[] };
-}) {
-  const { data: notificationData } = api.Notification.getAll.useQuery(undefined, {
-    initialData: initData.notifications
-  });
-  const { data: notificationTemplateData } = api.NotificationTemplate.getTemplatesBase.useQuery(undefined, {
-    initialData: initData.templates
-  });
-  const notifications = notificationData ?? [];
-  const templates = notificationTemplateData ?? [];
+
+export default function NotificationManagement() {
+  const { data: notificationData } = api.Notification.list.useQuery({ isAll: true, view: 'safe' });
   const { activeTab, changeTab } = useHashTabs(Object.keys(TABS), DEFAULT_TAB);
   const [showSendDialog, setShowSendDialog] = useState<SendNotificationStateProps>({
     open: false,
@@ -60,10 +41,12 @@ export default function NotificationManagement({
   });
   const [showViewDialog, setShowViewDialog] = useState<{
     open: boolean;
-    notification?: NotificationBase;
+    notification?: NotificationDetail;
   }>({
     open: false
   });
+
+  const notifications = (notificationData?.items ?? []) as NotificationDetail[];
 
   const renderTabItem = useCallback(
     (activeTab: string) => {
@@ -81,7 +64,7 @@ export default function NotificationManagement({
             />
           );
         case 'templates':
-          return <TemplatesTabSection templates={templates} setShowSendDialog={setShowSendDialog} />;
+          return <TemplatesTabSection setShowSendDialog={setShowSendDialog} />;
         case 'analytics':
           return <AnalyticsTabSection />;
         case 'settings':
@@ -100,7 +83,7 @@ export default function NotificationManagement({
     <>
       <UpsertNotificationModal
         opened={showSendDialog.open}
-        defaultValues={showSendDialog.notification}
+        notifications={showSendDialog.notification}
         mode={showSendDialog.typeAction}
         recipient={showSendDialog.recipient}
         onClose={() => setShowSendDialog({ open: false, typeAction: 'create' })}

@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { listInputSchema, viewPreset1Schema } from '~/shared';
+import { listInputSchema, viewPresetSchema } from '~/shared';
 
 export const listPaymentInputSchema = listInputSchema.extend({
-  view: viewPreset1Schema
+  view: viewPresetSchema
 });
 
 export type ListPaymentInput = z.infer<typeof listPaymentInputSchema>;

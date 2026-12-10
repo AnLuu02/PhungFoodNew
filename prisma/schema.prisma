@@ -680,23 +680,23 @@ enum TokenType {
 }
 
 model Notification {
-  id                     String                  @id @default(cuid())
-  title                  String
-  message                String
-  type                   NotificationType
-  recipient              RecipientType
-  status                 NotificationStatus
-  variables              Json?
-  priority               NotificationPriority
-  channels               NotificationChannel[]
-  createdAt              DateTime                @default(now())
-  scheduledAt            DateTime?
-  tags                   String[]
-  recipients             NotificationRecipient[]
-  template               NotificationTemplate?   @relation(fields: [notificationTemplateId], references: [id])
-  dismissed              NotificationDismissed[]
-  notificationTemplateId String?
-  analytics              NotificationAnalytics?
+  id          String                  @id @default(cuid())
+  title       String
+  message     String
+  type        NotificationType
+  recipient   RecipientType
+  status      NotificationStatus
+  variables   Json?
+  priority    NotificationPriority
+  channels    NotificationChannel[]
+  createdAt   DateTime                @default(now())
+  scheduledAt DateTime?
+  tags        String[]
+  recipients  NotificationRecipient[]
+  template    NotificationTemplate?   @relation(fields: [templateId], references: [id])
+  dismissed   NotificationDismissed[]
+  templateId  String?
+  analytics   NotificationAnalytics?
 }
 
 model NotificationAnalytics {

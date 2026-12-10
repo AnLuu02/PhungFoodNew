@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { activityLogger, createTRPCRouter, publicProcedure, requirePermission } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { basePermissionSchema } from '~/shared/schema/permission.schema';
 import { listPermissionInputSchema } from './permission.schema';
 import {
@@ -18,7 +18,7 @@ export const permissionRouter = createTRPCRouter({
   admin: adminPermissionRouter,
 
   getById: publicProcedure
-    .input(z.object({ id: z.string(), view: viewPreset1Schema }))
+    .input(z.object({ id: z.string(), view: viewPresetSchema }))
     .query(async ({ ctx, input }) => await getPermissionById(ctx.db, input)),
 
   list: publicProcedure

@@ -368,7 +368,7 @@
     "recipients",
     "template",
     "dismissed",
-    "notificationTemplateId",
+    "templateId",
     "analytics"
   ],
   "NotificationAnalytics": ["id", "read", "clicked", "delivered", "sent", "notificationId", "notification"],

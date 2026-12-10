@@ -17,7 +17,6 @@ import { IconDumpling, IconMeat, IconMoneybag, IconMushroomFilled } from '@table
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { DeleteInvoiceButton, UpdateInvoiceButton, ViewInvoiceButton } from '~/app/admin/invoice/components/button';
-import { SendOrderButton } from '~/app/admin/order/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
 import InvoiceToPrint from '~/components/domain/invoice-to-print';
@@ -193,9 +192,7 @@ export default function TableInvoice() {
                       <Tooltip label='In hóa đơn'>
                         <InvoiceToPrint orderId={row?.order?.id || ''} />
                       </Tooltip>
-                      <Tooltip label='Gửi mail'>
-                        <SendOrderButton id={row?.order?.id} />
-                      </Tooltip>
+                      <Tooltip label='Gửi hóa đơn'>{/* // */} Cân xử lý</Tooltip>
                       <Tooltip label='Xóa'>
                         <DeleteInvoiceButton id={row.id} />
                       </Tooltip>

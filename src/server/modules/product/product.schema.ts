@@ -1,5 +1,5 @@
 import z from 'zod';
-import { listInputSchema, viewPreset1Schema } from '~/shared';
+import { listInputSchema, viewPresetSchema } from '~/shared';
 
 export const directProductSortFieldtSchema = z.enum([
   'createdAt',
@@ -13,7 +13,7 @@ export const directProductSortFieldtSchema = z.enum([
 ]);
 
 export const productSearchParamSchema = listInputSchema.extend({
-  view: viewPreset1Schema.default('safe'),
+  view: viewPresetSchema.default('safe'),
   status: z.enum(['active', 'inactive']).default('active'),
   excludes: z.array(z.string()).optional(),
   sort: z

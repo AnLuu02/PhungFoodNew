@@ -6,7 +6,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { baseMaterialSchema } from '~/shared/schema/material.schema';
 import { listMaterialInputSchema } from './material.schema';
 import {
@@ -64,7 +64,7 @@ export const materialRouter = createTRPCRouter({
     .input(
       z.object({
         key: z.string(),
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getMaterialByIdOrTag(ctx.db, input)),

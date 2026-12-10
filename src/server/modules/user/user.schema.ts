@@ -1,6 +1,6 @@
 import { Gender, ImageType, TokenType } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, phoneSchema, strongPasswordSchema, UserLevel, UserRole, viewPreset1Schema } from '~/shared';
+import { listInputSchema, phoneSchema, strongPasswordSchema, UserLevel, UserRole, viewPresetSchema } from '~/shared';
 
 export const directUserSortFieldtSchema = z.enum([
   'createdAt',
@@ -12,7 +12,7 @@ export const directUserSortFieldtSchema = z.enum([
 ]);
 
 export const listUserInputSchema = listInputSchema.extend({
-  view: z.enum([...viewPreset1Schema.options, 'auth']),
+  view: z.enum([...viewPresetSchema.options, 'auth']),
   status: z.enum(['active', 'inactive']).optional(),
   role: z.array(z.nativeEnum(UserRole)).optional(),
   sort: z

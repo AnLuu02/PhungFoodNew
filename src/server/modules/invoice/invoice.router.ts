@@ -6,7 +6,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { baseInvoiceSchema } from '~/shared/schema/invoice.schema';
 import { listInvoiceInputSchema } from './invoice.schema';
 import { deleteInvoiceService, getInvoiceByKey, listInvoiceService, upsertInvoiceService } from './invoice.service';
@@ -62,7 +62,7 @@ export const invoiceRouter = createTRPCRouter({
     .input(
       z.object({
         key: z.string(),
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getInvoiceByKey(ctx.db, input)),

@@ -15,7 +15,7 @@ export const SettingsTabSection = () => {
     NotifySuccess('Settings saved successfully');
   };
 
-  const handleEditAutoRule = (rule: any) => {};
+  const handleEditAutoRule = (rule: string) => {};
   const autoRules = [
     {
       id: '1',

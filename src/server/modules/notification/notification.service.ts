@@ -1,7 +1,83 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { getOnlineUserIds } from '~/lib/config/pusher/handler';
 import { pusherServer } from '~/lib/config/pusher/server';
+import {
+  ListPaginationResult,
+  NotificationDetail,
+  NotificationForUser,
+  NotificationOption,
+  NotificationSafe
+} from '~/shared';
 import { Notification } from '~/shared/schema/notification.schema';
+import { ListNotificationInput } from './notification.schema';
+import {
+  NOTIFICATION_DETAIL_SELECT,
+  NOTIFICATION_FOR_USER_SELECT,
+  NOTIFICATION_OPTION_SELECT,
+  NOTIFICATION_SAFE_SELECT
+} from './notification.select';
+
+export const listNotificationService = async (
+  db: PrismaClient,
+  input: ListNotificationInput,
+  userId?: string
+): Promise<ListPaginationResult<NotificationOption | NotificationSafe | NotificationDetail | NotificationForUser>> => {
+  const { limit, page, sort, view, isAll, search, onlyMine } = input;
+
+  const where: Prisma.NotificationWhereInput | undefined = {
+    ...(onlyMine && userId
+      ? {
+          recipients: {
+            some: { userId }
+          }
+        }
+      : {}),
+    ...(search
+      ? {
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+            { message: { contains: search, mode: 'insensitive' } }
+          ]
+        }
+      : undefined)
+  };
+  const [totalNotifications, totalNotificationsQuery, notifications] = await db.$transaction([
+    db.notification.count(),
+    db.notification.count({
+      where
+    }),
+    db.notification.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      select:
+        view === 'safe'
+          ? NOTIFICATION_SAFE_SELECT
+          : view === 'detail'
+            ? NOTIFICATION_DETAIL_SELECT
+            : view === 'user'
+              ? NOTIFICATION_FOR_USER_SELECT
+              : NOTIFICATION_OPTION_SELECT,
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
+    })
+  ]);
+  const totalPages = Math.ceil(
+    Object.entries(input)?.length > 2
+      ? totalNotificationsQuery == 0
+        ? 1
+        : totalNotificationsQuery / limit
+      : totalNotifications / limit
+  );
+
+  return {
+    items: notifications,
+    pagination: {
+      hasNext: Boolean(totalPages > page),
+      total: totalNotifications,
+      totalFilter: totalNotificationsQuery,
+      totalPages
+    }
+  };
+};
 
 export const createNotificationService = async (db: PrismaClient, input: Notification) => {
   const notification = await db.$transaction(async tx => {
@@ -51,27 +127,6 @@ export const createNotificationService = async (db: PrismaClient, input: Notific
       after: notification
     }
   };
-};
-
-export const getAllNotificationService = async (db: PrismaClient, input?: { include?: Prisma.NotificationInclude }) => {
-  const data = await db.notification.findMany({
-    include: {
-      ...(input?.include ?? {}),
-      recipients: {
-        include: {
-          user: {
-            select: {
-              id: true,
-              email: true
-            }
-          }
-        }
-      }
-    },
-    orderBy: { createdAt: 'desc' }
-  });
-
-  return data;
 };
 
 export const pushOnlineNotificationService = async (
@@ -176,36 +231,6 @@ export const syncOfflineNotificationService = async (db: PrismaClient, input: { 
 
     return missed;
   });
-};
-
-export const getNotificationByUserWithRelationBaseService = async (db: PrismaClient, input: { userId: string }) => {
-  const { userId } = input;
-  const items = await db.notification.findMany({
-    where: {
-      recipients: {
-        some: {
-          userId
-        }
-      }
-    },
-    include: {
-      analytics: true,
-      recipients: {
-        where: {
-          userId
-        },
-        select: {
-          id: true,
-          clickedAt: true,
-          readAt: true,
-          deliveredAt: true,
-          sentAt: true
-        }
-      }
-    },
-    orderBy: { createdAt: 'desc' }
-  });
-  return items;
 };
 
 export const updateNotificationService = async (

@@ -1,6 +1,6 @@
 import { OrderStatus } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, viewPreset1Schema } from '~/shared';
+import { listInputSchema, viewPresetSchema } from '~/shared';
 export const directOrderSortFieldSchema = z.enum([
   'createdAt',
   'updatedAt',
@@ -13,7 +13,7 @@ export const directOrderSortFieldSchema = z.enum([
 ]);
 
 export const listOrderInputSchema = listInputSchema.extend({
-  view: viewPreset1Schema,
+  view: viewPresetSchema,
   sort: z
     .array(
       z.object({

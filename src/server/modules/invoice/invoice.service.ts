@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { toNumber } from '~/lib/utils/number';
-import { InvoiceDetail, InvoiceOption, InvoiceSafe, ListPaginationResult, ViewPreset1 } from '~/shared';
+import { InvoiceDetail, InvoiceOption, InvoiceSafe, ListPaginationResult, ViewPreset } from '~/shared';
 import { InvoiceInput } from '~/shared/schema/invoice.schema';
 import { ListInvoiceInput } from './invoice.schema';
 import { INVOICE_DETAIL_SELECT, INVOICE_OPTION_SELECT, INVOICE_SAFE_SELECT } from './invoice.select';
@@ -86,7 +86,7 @@ export const deleteInvoiceService = async (db: PrismaClient, input: { id: string
   };
 };
 
-export const getInvoiceByKey = async (db: PrismaClient, input: { key: string; view: ViewPreset1 }) => {
+export const getInvoiceByKey = async (db: PrismaClient, input: { key: string; view: ViewPreset }) => {
   try {
     const { key, view } = input;
 

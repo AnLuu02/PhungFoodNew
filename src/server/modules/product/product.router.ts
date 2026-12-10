@@ -7,7 +7,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { productFromDbSchema } from '~/shared/schema/product.schema';
 import { productSearchParamSchema } from './product.schema';
 import {
@@ -74,7 +74,7 @@ export const productRouter = createTRPCRouter({
     .input(
       z.object({
         key: z.string(),
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getProductByIdOrTagService(ctx.db, input, ctx.session)),
@@ -85,7 +85,7 @@ export const productRouter = createTRPCRouter({
         keys: z.array(z.string()),
         s: z.string().optional(),
         excludes: z.array(z.string()).optional(),
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getFilterProductService(ctx.db, input, ctx.session))

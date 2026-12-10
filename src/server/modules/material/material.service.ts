@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
-import { ListPaginationResult, MaterialDetail, MaterialOption, MaterialSafe, ViewPreset1 } from '~/shared';
+import { ListPaginationResult, MaterialDetail, MaterialOption, MaterialSafe, ViewPreset } from '~/shared';
 import { MaterialInput } from '~/shared/schema/material.schema';
 import { ListMaterialInput } from './material.schema';
 import { MATERIAL_DETAIL_SELECT, MATERIAL_OPTION_SELECT, MATERIAL_SAFE_SELECT } from './material.select';
@@ -104,7 +104,7 @@ export const deleteMaterialService = async (db: PrismaClient, input: { id: strin
   };
 };
 
-export const getMaterialByIdOrTag = async (db: PrismaClient, input: { key: string; view: ViewPreset1 }) => {
+export const getMaterialByIdOrTag = async (db: PrismaClient, input: { key: string; view: ViewPreset }) => {
   const { key, view } = input;
   const material = await db.material.findFirst({
     where: {

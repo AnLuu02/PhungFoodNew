@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { activityLogger, createTRPCRouter, protectedProcedure, requirePermission } from '~/server/api/trpc';
 import { baseRoleSchema } from '~/shared/schema/role.schema';
 
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { listRoleInputSchema } from './role.schema';
 import {
   createManyRoleService,
@@ -18,7 +18,7 @@ const adminRoleRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => await listRoleService(ctx.db, input)),
 
   getById: protectedProcedure
-    .input(z.object({ id: z.string(), view: viewPreset1Schema }))
+    .input(z.object({ id: z.string(), view: viewPresetSchema }))
     .query(async ({ ctx, input }) => await getRoleById(ctx.db, input)),
 
   upsertRole: protectedProcedure

@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { SendMailOrderPayload } from '~/shared/types/mail.types';
 
 export const transporter = nodemailer.createTransport({
   host: process.env.EMAIL_HOST,
@@ -89,7 +90,7 @@ export const getOtpEmail = (otp: string, userName: string, timeExpiredMinutes: n
   </div>
 `;
 
-export const getComfirmEmail = (user: any, order: any, orderTrackingUrl: string) => `
+export const getComfirmEmail = (payload: SendMailOrderPayload) => `
  <div style="font-family: Arial, sans-serif; background-color: #f6f6f6; padding: 40px 0;">
   <table width="100%" cellpadding="0" cellspacing="0">
     <tr>
@@ -105,11 +106,9 @@ export const getComfirmEmail = (user: any, order: any, orderTrackingUrl: string)
 
           <tr>
             <td style="padding: 30px 40px;">
-              ${
-                user?.name
-                  ? `<p style="margin: 0 0 16px; font-size: 16px; color: #333;">Xin chào <strong>${user.name}</strong>,</p>`
-                  : ''
-              }
+             
+             <p style="margin: 0 0 16px; font-size: 16px; color: #333;">Xin chào <strong>${payload.buyerName ?? 'Khách hàng'}</strong>,</p>
+               
               <p style="margin: 0 0 24px; font-size: 16px; color: #4a4a4a; line-height: 1.6;">
                 Cảm ơn bạn đã thanh toán đơn hàng tại <strong>Phùng Food</strong>! Dưới đây là thông tin chi tiết về giao dịch của bạn:
               </p>
@@ -117,19 +116,19 @@ export const getComfirmEmail = (user: any, order: any, orderTrackingUrl: string)
               <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin: 20px 0;">
                 <tr>
                   <td style="padding: 8px 0; font-size: 15px; color: #555;">Mã đơn hàng:</td>
-                  <td style="padding: 8px 0; font-size: 15px; font-weight: bold; color: #1a1a1a; text-align: right;">${order?.id}</td>
+                  <td style="padding: 8px 0; font-size: 15px; font-weight: bold; color: #1a1a1a; text-align: right;">${payload.orderId}</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; font-size: 15px; color: #555;">Tổng tiền:</td>
-                  <td style="padding: 8px 0; font-size: 15px; font-weight: bold; color: #1a1a1a; text-align: right;">${formatPriceLocaleVi(order?.finalAmount)}</td>
+                  <td style="padding: 8px 0; font-size: 15px; font-weight: bold; color: #1a1a1a; text-align: right;">${formatPriceLocaleVi(payload.finalAmount)}</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; font-size: 15px; color: #555;">Phương thức thanh toán:</td>
-                  <td style="padding: 8px 0; font-size: 15px; color: #1a1a1a; text-align: right;">${order?.payment?.name}</td>
+                  <td style="padding: 8px 0; font-size: 15px; color: #1a1a1a; text-align: right;">${payload.paymentMethod}</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; font-size: 15px; color: #555;">Thời gian thanh toán:</td>
-                  <td style="padding: 8px 0; font-size: 15px; color: #1a1a1a; text-align: right;">${order?.updatedAt}</td>
+                  <td style="padding: 8px 0; font-size: 15px; color: #1a1a1a; text-align: right;">${payload.updatedAt?.toISOString()}</td>
                 </tr>
               </table>
 
@@ -144,7 +143,7 @@ export const getComfirmEmail = (user: any, order: any, orderTrackingUrl: string)
               </p>
 
               <div style="text-align: center; margin: 30px 0;">
-                <a href="${orderTrackingUrl}" style="display: inline-block; background-color: #ff6600; color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 6px; font-size: 15px; font-weight: bold;">Theo dõi đơn hàng</a>
+                <a href="${payload.orderTrackingUrl}" style="display: inline-block; background-color: #ff6600; color: #ffffff; text-decoration: none; padding: 12px 32px; border-radius: 6px; font-size: 15px; font-weight: bold;">Theo dõi đơn hàng</a>
               </div>
             </td>
           </tr>

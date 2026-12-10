@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { baseOrderSchema } from '~/shared/schema/order.schema';
 import { listOrderInputSchema } from './order.schema';
 import {
@@ -67,7 +67,7 @@ export const orderRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.string(),
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getOrderById(ctx.db, input))

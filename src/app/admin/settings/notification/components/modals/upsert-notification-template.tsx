@@ -3,18 +3,18 @@ import { Button, Group, Modal, MultiSelect, Select, Stack, TextInput, Title } fr
 import { useDebouncedValue } from '@mantine/hooks';
 import { useEffect, useMemo } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { NotificationTemplate, notificationTemplateSchema } from '~/shared/schema/notification.schema';
-import { api } from '~/trpc/react';
-import { notificationTypeOptions } from '~/app/admin/settings/notification/helpers';
 import { TemplateTextarea } from '~/app/admin/settings/notification/components/template-textarea';
+import { notificationTypeOptions } from '~/app/admin/settings/notification/helpers';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { NotificationTemplate, baseNotificationTemplateSchema } from '~/shared/schema/notification.schema';
+import { api } from '~/trpc/react';
 
-interface Props {
+type Props = {
   opened: boolean;
   onClose: () => void;
-  defaultValues?: Partial<NotificationTemplate> & { templateId?: string };
+  defaultValues?: Partial<NotificationTemplate>;
   mode?: 'create' | 'update';
-}
+};
 export const UpsertNotificationTemplate = ({ opened, onClose, defaultValues, mode = 'create' }: Props) => {
   const {
     control,
@@ -23,7 +23,7 @@ export const UpsertNotificationTemplate = ({ opened, onClose, defaultValues, mod
     watch,
     formState: { errors, isSubmitting }
   } = useForm<NotificationTemplate>({
-    resolver: zodResolver(notificationTemplateSchema),
+    resolver: zodResolver(baseNotificationTemplateSchema),
     defaultValues
   });
 

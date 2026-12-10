@@ -7,7 +7,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { baseReviewSchema } from '~/shared/schema/review.schema';
 import { listReviewInputSchema } from './review.schema';
 import { deleteReviewService, getReviewById, listReviewService, upsertReviewService } from './review.service';
@@ -68,7 +68,7 @@ export const reviewRouter = createTRPCRouter({
     .input(
       z.object({
         key: z.string(),
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getReviewById(ctx.db, input)),

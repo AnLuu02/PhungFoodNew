@@ -19,18 +19,18 @@ import {
 import { NotificationType } from '@prisma/client';
 import { IconArrowUpRight, IconCheck, IconMail, IconSend, IconTag, IconUsers } from '@tabler/icons-react';
 import { useState } from 'react';
-import { NotificationBase } from '~/shared/types/trpc/notification.types';
 import {
   notificationPriorityInfo,
   notificationStatusInfo,
   notificationTypeOptions
 } from '~/app/admin/settings/notification/helpers';
+import { NotificationForUser } from '~/shared/types/trpc/notification.types';
 
 interface ViewNotificationDetailProps {
   opened: boolean;
   onClose: () => void;
   role?: 'client' | 'admin';
-  selectedNotification?: NotificationBase;
+  selectedNotification?: NotificationForUser;
 }
 
 export const ViewNotificationDetail = ({
@@ -240,7 +240,7 @@ export const ViewNotificationDetail = ({
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
-                      {selectedNotification?.recipients?.map((recipient: any) => (
+                      {(selectedNotification?.recipients ?? []).map(recipient => (
                         <Table.Tr key={recipient?.user?.id || recipient?.id}>
                           <Table.Td>
                             <Tooltip label={recipient?.user?.id || 'Đang cập nhật'} withArrow>

@@ -270,7 +270,21 @@ export default function TableOrder() {
                     <DeleteOrderButton id={order.id} />
                     <CopyOrderButton data={order} />
 
-                    {order?.user && <SendOrderButton order={order} />}
+                    {order?.user && (
+                      <SendOrderButton
+                        order={{
+                          buyerEmail: order?.user?.email ?? 'Đang xử lý',
+                          buyerName: order?.user?.name ?? 'Đang xử lý',
+                          finalAmount: toNumber(order?.finalAmount),
+                          orderId: order?.id ?? 'Đang xử lý',
+                          orderStatus: order?.status ?? 'Đang xử lý',
+                          paymentDate: order?.transDate ?? 'Đang xử lý',
+                          paymentMethod: order?.payment?.name ?? 'Đang xử lý',
+                          recipientAddress: order?.delivery?.address?.fullAddress ?? 'Đang xử lý',
+                          updatedAt: order?.updatedAt ?? new Date()
+                        }}
+                      />
+                    )}
 
                     {order.status !== OrderStatus.COMPLETED && order?.user && (
                       <SendMessageOrderButton user={order.user} />

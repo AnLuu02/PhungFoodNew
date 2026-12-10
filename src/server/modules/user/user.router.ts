@@ -7,7 +7,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { UserRole, viewPreset1Schema } from '~/shared';
+import { UserRole, viewPresetSchema } from '~/shared';
 import { registerAccountSchema, userInputSchema, userUpdateInputSchema } from '~/shared/schema/user.schema';
 import {
   adminAdjustPointsDto,
@@ -154,7 +154,7 @@ const userAdminRouter = createTRPCRouter({
         key: z.string(),
         role: z.nativeEnum(UserRole).optional(),
         excludeGuest: z.boolean().optional(),
-        view: z.enum([...viewPreset1Schema.options, 'auth'])
+        view: z.enum([...viewPresetSchema.options, 'auth'])
       })
     )
     .query(async ({ ctx, input }) => await getUserByIdOrEmail(ctx.db, input)),

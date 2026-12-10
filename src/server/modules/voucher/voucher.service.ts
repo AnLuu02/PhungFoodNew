@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient, VoucherType } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { toNumber } from '~/lib/utils/number';
-import { ListPaginationResult, ViewPreset1, VoucherDetail, VoucherOption, VoucherSafe } from '~/shared';
+import { ListPaginationResult, ViewPreset, VoucherDetail, VoucherOption, VoucherSafe } from '~/shared';
 import { VoucherInput } from '~/shared/schema/voucher.schema';
 import { ListVoucherInput } from './voucher.schema';
 import { VOUCHER_DETAIL_SELECT, VOUCHER_OPTION_SELECT, VOUCHER_SAFE_SELECT } from './voucher.select';
@@ -92,7 +92,7 @@ export const deleteVoucherService = async (db: PrismaClient, input: { id: string
   };
 };
 
-export const getVoucherById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+export const getVoucherById = async (db: PrismaClient, input: { id: string; view: ViewPreset }) => {
   const { id, view } = input;
   const voucher = await db.voucher.findUnique({
     where: {
@@ -103,7 +103,7 @@ export const getVoucherById = async (db: PrismaClient, input: { id: string; view
   if (!voucher) throw new TRPCError({ code: 'NOT_FOUND', message: 'Oops! Có vẻ như voucher không tồn tại.' });
   return voucher;
 };
-export const getVoucherForUserService = async (db: PrismaClient, userId: string, input: { view: ViewPreset1 }) => {
+export const getVoucherForUserService = async (db: PrismaClient, userId: string, input: { view: ViewPreset }) => {
   const { view } = input;
   let users_db = await db.user.findUnique({
     where: {

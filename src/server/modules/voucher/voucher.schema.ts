@@ -1,6 +1,6 @@
 import { VoucherType } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, STATUS_FILTER_VOUCHER, viewPreset1Schema } from '~/shared';
+import { listInputSchema, STATUS_FILTER_VOUCHER, viewPresetSchema } from '~/shared';
 
 const DirectVoucherSortField = z.enum([
   'createdAt',
@@ -25,7 +25,7 @@ const keys = Object.keys(STATUS_FILTER_VOUCHER) as [
 export const StatusEnum = z.enum(keys);
 
 export const listVoucherInputSchema = listInputSchema.extend({
-  view: viewPreset1Schema,
+  view: viewPresetSchema,
   sort: z
     .array(
       z.object({

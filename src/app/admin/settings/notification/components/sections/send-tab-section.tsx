@@ -3,10 +3,14 @@
 import { Badge, Box, Button, Card, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
 import { IconUser, IconUsers } from '@tabler/icons-react';
 import { Dispatch, SetStateAction } from 'react';
+import {
+  getTypeIcon,
+  notificationPriorityInfo,
+  notificationStatusInfo
+} from '~/app/admin/settings/notification/helpers';
 import Empty from '~/components/common/empty';
-import { GetAllNotification } from '~/shared/types/trpc/notification.types';
-import { getTypeIcon, notificationPriorityInfo, notificationStatusInfo } from '~/app/admin/settings/notification/helpers';
-import { SendNotificationStateProps } from '~/app/admin/settings/notification/notification-management';
+import { NotificationDetail } from '~/shared/types/trpc/notification.types';
+import { SendNotificationStateProps } from '../../helpers/types';
 
 export const SendTabSection = ({
   setShowSendDialog,
@@ -15,7 +19,7 @@ export const SendTabSection = ({
 }: {
   setShowSendDialog: Dispatch<SetStateAction<SendNotificationStateProps>>;
   changeTab: (tab: string) => void;
-  notifications: GetAllNotification;
+  notifications: NotificationDetail[];
 }) => {
   return (
     <>
@@ -72,7 +76,7 @@ export const SendTabSection = ({
           </Group>
           <Box className='space-y-4'>
             {notifications?.length > 0 ? (
-              notifications.slice(0, 5).map((notification: any) => {
+              notifications.slice(0, 5).map(notification => {
                 const priority =
                   notificationPriorityInfo?.[notification?.priority as 'low' | 'medium' | 'high' | 'urgent'];
 

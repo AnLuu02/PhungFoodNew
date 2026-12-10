@@ -1,6 +1,6 @@
 import z from 'zod';
-import { listInputSchema, viewPreset1Schema } from '~/shared';
+import { listInputSchema, viewPresetSchema } from '~/shared';
 
-export const listRoleInputSchema = listInputSchema.extend({ view: viewPreset1Schema });
+export const listRoleInputSchema = listInputSchema.extend({ view: viewPresetSchema });
 
 export type ListRoleInput = z.infer<typeof listRoleInputSchema>;

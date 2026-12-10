@@ -19,28 +19,44 @@ import { notificationTypeOptions } from '~/app/admin/settings/notification/helpe
 import LoadingSpiner from '~/components/loading/loading-spinner';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { generateNotifyHtml } from '~/lib/integrations/mail/generate-notify-html';
+import { NotificationTemplateOption } from '~/server/modules/notification/template';
 import { UserOption } from '~/shared';
-import { Notification, notificationSchema } from '~/shared/schema/notification.schema';
-import type { NotificationBase } from '~/shared/types/trpc/notification.types';
+import { Notification, baseNotificationSchema } from '~/shared/schema/notification.schema';
+import type { NotificationDetail } from '~/shared/types/trpc/notification.types';
 import { api } from '~/trpc/react';
 
-interface NotificationModalProps {
+type NotificationModalProps = {
   opened: boolean;
   onClose: () => void;
-  defaultValues?: Partial<NotificationBase> & { templateId?: string };
+  notifications?: NotificationDetail;
   mode?: 'create' | 'update' | 'template';
   recipient?: 'all' | 'individual' | undefined;
-}
+};
 
 export const UpsertNotificationModal = ({
   opened,
   onClose,
-  defaultValues,
+  notifications,
   mode = 'create',
   recipient
 }: NotificationModalProps) => {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
-
+  const defaultValues = {
+    id: notifications?.id,
+    title: notifications?.title,
+    message: notifications?.message,
+    type: notifications?.type,
+    recipient: notifications?.recipient,
+    userIds: (notifications?.recipients ?? []).flatMap(r => (r?.user?.id ? [r?.user?.id] : [])),
+    variables: notifications?.variables,
+    status: notifications?.status,
+    priority: notifications?.priority,
+    channels: notifications?.channels,
+    scheduledAt: notifications?.scheduledAt,
+    createdAt: notifications?.createdAt,
+    tags: notifications?.tags,
+    templateId: notifications?.templateId ?? undefined
+  };
   const {
     control,
     watch,
@@ -50,7 +66,7 @@ export const UpsertNotificationModal = ({
     getValues,
     formState: { errors, isSubmitting }
   } = useForm<Notification>({
-    resolver: zodResolver(notificationSchema),
+    resolver: zodResolver(baseNotificationSchema),
     defaultValues
   });
   const { data, isLoading: isLoadingUsers } = api.User.admin.list.useQuery(
@@ -59,15 +75,15 @@ export const UpsertNotificationModal = ({
       enabled: !!watch('recipient')
     }
   );
-  const { data: templates, isLoading: isLoadingTemplate } = api.NotificationTemplate.getTemplatesBase.useQuery(
-    undefined,
+  const { data: templates, isLoading: isLoadingTemplate } = api.NotificationTemplate.list.useQuery(
+    { isAll: true, view: 'option' },
     {
       enabled: !!opened
     }
   );
 
   const allUsers = (data?.items ?? []) as UserOption[];
-  const templateData = templates || [];
+  const templateData = (templates?.items || []) as NotificationTemplateOption[];
   const utils = api.useUtils();
   const mutationCreate = api.Notification.create.useMutation({
     onSuccess: () => {
@@ -105,9 +121,9 @@ export const UpsertNotificationModal = ({
 
   useEffect(() => {
     if (defaultValues) {
-      reset({ ...defaultValues, templateId: defaultValues.templateId });
-      const users = defaultValues?.recipients
-        ? defaultValues?.recipients?.map((recipient: any) =>
+      reset(defaultValues);
+      const users = notifications?.recipients
+        ? notifications?.recipients?.map(recipient =>
             JSON.stringify({ id: recipient?.user?.id, email: recipient?.user?.email })
           )
         : [];
@@ -132,7 +148,7 @@ export const UpsertNotificationModal = ({
     try {
       if (mode === 'create') {
         try {
-          let userPushers = watch('recipient') === 'all' ? [] : selectedUsers.map((user: any) => JSON.parse(user).id);
+          let userPushers = watch('recipient') === 'all' ? [] : selectedUsers.map(user => JSON.parse(user).id);
           const createNotify = await mutationCreate.mutateAsync({
             ...formData,
             userIds: userPushers
@@ -149,7 +165,7 @@ export const UpsertNotificationModal = ({
                 const emails =
                   watch('recipient') === 'all'
                     ? allUsers.map(user => user.email)
-                    : selectedUsers.map((user: any) => JSON.parse(user).email);
+                    : selectedUsers.map(user => JSON.parse(user).email);
                 fetch('/api/send-mail', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },

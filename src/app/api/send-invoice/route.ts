@@ -4,8 +4,8 @@ import { getComfirmEmail, transporter } from '~/lib/integrations/mail/send-email
 
 export async function POST(req: NextRequest) {
   try {
-    const { to, subject, data, orderTrackingUrl } = await req.json();
-    const emailContent = getComfirmEmail(data?.user, data, orderTrackingUrl);
+    const { to, subject, data } = await req.json();
+    const emailContent = getComfirmEmail(data);
     if (!to || !data) {
       return NextResponse.json({ error: 'Thiếu thông tin email hoặc hóa đơn' }, { status: 400 });
     }

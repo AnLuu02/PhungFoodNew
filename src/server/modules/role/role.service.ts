@@ -1,6 +1,6 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { ListPaginationResult, ViewPreset1 } from '~/shared';
+import { ListPaginationResult, ViewPreset } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
 import { RoleInput } from '~/shared/schema/role.schema';
 import { ListRoleInput } from './role.schema';
@@ -61,7 +61,7 @@ export const listRoleService = async (
   };
 };
 
-export const getRoleById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+export const getRoleById = async (db: PrismaClient, input: { id: string; view: ViewPreset }) => {
   const { id, view } = input;
   try {
     return await db.role.findUnique({

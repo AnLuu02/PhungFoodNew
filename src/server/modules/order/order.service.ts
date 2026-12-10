@@ -6,7 +6,7 @@ import { updatepointUser, updateRevenue, updateSales } from '~/lib/helpers/prism
 import { toNumber } from '~/lib/utils/number';
 import { upsertInvoiceService } from '~/server/modules/invoice/invoice.service';
 import { reserveVoucherService } from '~/server/modules/voucher-usage/voucher-usage.service';
-import { ListPaginationResult, OrderDetail, OrderOption, OrderSafe, ViewPreset1 } from '~/shared';
+import { ListPaginationResult, OrderDetail, OrderOption, OrderSafe, ViewPreset } from '~/shared';
 import { OrderInput } from '~/shared/schema/order.schema';
 import { ListOrderInput } from './order.schema';
 import { ORDER_DETAIL_SELECT, ORDER_OPTION_SELECT, ORDER_SAFE_SELECT } from './order.select';
@@ -412,7 +412,7 @@ export const deleteOrderService = async (db: PrismaClient, input: { id: string }
   };
 };
 
-export const getOrderById = async (db: PrismaClient, input: { id: string; view: ViewPreset1 }) => {
+export const getOrderById = async (db: PrismaClient, input: { id: string; view: ViewPreset }) => {
   const { id, view } = input;
   const order = await db.order.findFirst({
     where: {

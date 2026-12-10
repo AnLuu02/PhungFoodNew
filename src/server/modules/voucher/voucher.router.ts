@@ -8,7 +8,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { viewPreset1Schema } from '~/shared';
+import { viewPresetSchema } from '~/shared';
 import { baseVoucherSchema } from '~/shared/schema/voucher.schema';
 import { listVoucherInputSchema } from './voucher.schema';
 import {
@@ -36,7 +36,7 @@ export const voucherRouter = createTRPCRouter({
   getVoucherForUser: protectedProcedure
     .input(
       z.object({
-        view: viewPreset1Schema
+        view: viewPresetSchema
       })
     )
     .query(async ({ ctx, input }) => await getVoucherForUserService(ctx.db, ctx.session.user.id, input)),
@@ -57,7 +57,7 @@ export const voucherRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => await deleteVoucherService(ctx.db, input)),
 
   getById: publicProcedure
-    .input(z.object({ id: z.string(), view: viewPreset1Schema }))
+    .input(z.object({ id: z.string(), view: viewPresetSchema }))
     .query(async ({ ctx, input }) => await getVoucherById(ctx.db, input)),
 
   getVoucherForUserByUnique: publicProcedure

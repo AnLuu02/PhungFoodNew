@@ -4,7 +4,7 @@ import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
 import { toNumber } from '~/lib/utils/number';
-import { ListPaginationResult, ProductDetail, ProductOption, ProductSafe, ViewPreset1 } from '~/shared';
+import { ListPaginationResult, ProductDetail, ProductOption, ProductSafe, ViewPreset } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
 import { StatusImage } from '~/shared/schema/image.info.schema';
 import { ProductFromDb } from '~/shared/schema/product.schema';
@@ -233,7 +233,7 @@ export const getFilterProductService = async (
     s?: string;
     keys: string[];
     excludes?: string[];
-    view: ViewPreset1;
+    view: ViewPreset;
   },
   session?: Session | null
 ): Promise<ProductSafe[] | ProductOption[] | ProductDetail[]> => {
@@ -348,7 +348,7 @@ export const getProductByIdOrTagService = async (
   db: PrismaClient,
   input: {
     key: string;
-    view: ViewPreset1;
+    view: ViewPreset;
   },
   session?: Session | null
 ): Promise<ProductDetail | ProductOption | ProductSafe> => {

@@ -17,13 +17,13 @@ import {
 import { IconBell, IconCheck, IconInfoCircle, IconTrash, IconTrashX, IconX } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
-import { ViewNotificationDetail } from '~/components/modals/view-notification-detail';
-import { formatTimeAgo } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { pusherClient } from '~/lib/config/pusher/client';
-import { NotificationBase } from '~/shared/types/trpc/notification.types';
-import { api } from '~/trpc/react';
 import { useRealtimeNotification } from '~/components/hooks/use-realtime-notification';
+import { ViewNotificationDetail } from '~/components/modals/view-notification-detail';
+import { pusherClient } from '~/lib/config/pusher/client';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatTimeAgo } from '~/lib/utils/format';
+import { NotificationForUser, ViewPreset } from '~/shared';
+import { api } from '~/trpc/react';
 
 declare global {
   interface Window {
@@ -37,46 +37,49 @@ function NotificationDialog() {
 
   const userId = session?.user?.id;
 
-  const { data, isLoading } = api.Notification.getNotificationsByUserWithRelationBase.useQuery(
-    { userId: userId || '' },
+  const { data, isLoading } = api.Notification.list.useQuery(
+    { onlyMine: true, isAll: true, view: 'user' },
     {
       enabled: !!userId
     }
   );
-  const notifications = data ?? [];
+  const notifications = (data?.items ?? []) as NotificationForUser[];
   const [selectedIds, setSelectedIds] = useState<{ notificationId: string; recipientId: string }[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isNotify, setIsNotify] = useState(false);
   const [showViewDialog, setShowViewDialog] = useState<{
     open: boolean;
-    notification: NotificationBase;
+    notification: NotificationForUser;
   }>({
     open: false,
-    notification: {} as NotificationBase
+    notification: {} as NotificationForUser
   });
 
   const utils = api.useUtils();
   const mutationUpdateAction = api.Notification.updateActionUser.useMutation({
     onSuccess: () => {
-      utils.Notification.getNotificationsByUserWithRelationBase.invalidate();
+      utils.Notification.list.invalidate();
     }
   });
   const deleteMutation = api.Notification.deleteNotificationRecipient.useMutation({
     onMutate: async newTodo => {
-      await utils.Notification.getNotificationsByUserWithRelationBase.cancel();
-      const prevData = utils.Notification.getNotificationsByUserWithRelationBase.getData({ userId: userId || '' });
+      const input = { onlyMine: true, isAll: true, view: 'safe' as ViewPreset | 'user' };
+      await utils.Notification.list.cancel();
+      const prevData = utils.Notification.list.getData(input);
 
-      utils.Notification.getNotificationsByUserWithRelationBase.setData({ userId: userId || '' }, oldData => {
-        if (!oldData) return oldData;
+      utils.Notification.list.setData(input, oldData => {
+        if (!oldData) return { items: [] };
 
         const recipientIds = new Set(newTodo.notifications.recipientIds);
-        const newData = oldData.filter(i => !recipientIds.has(i.recipients?.[0]?.id as string));
-        return newData;
+        const newData = ((oldData.items ?? []) as NotificationForUser[]).filter(
+          i => !recipientIds.has(i.recipients?.[0]?.id as string)
+        );
+        return { items: newData };
       });
       return { prevData };
     },
     onSettled: () => {
-      utils.Notification.getNotificationsByUserWithRelationBase.invalidate();
+      utils.Notification.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);
@@ -85,7 +88,7 @@ function NotificationDialog() {
 
   const mutationSyncOffline = api.Notification.syncOffline.useMutation({
     onSuccess: () => {
-      utils.Notification.getNotificationsByUserWithRelationBase.invalidate();
+      utils.Notification.list.invalidate();
       setLoading(false);
     }
   });
@@ -93,9 +96,9 @@ function NotificationDialog() {
 
   useRealtimeNotification({
     userId,
-    onReceive: async (data: NotificationBase) => {
+    onReceive: async data => {
       setIsNotify(true);
-      utils.Notification.getNotificationsByUserWithRelationBase.invalidate();
+      utils.Notification.list.invalidate();
       await mutationUpdateAction.mutateAsync({
         notificationId: data.id,
         userId,
@@ -447,7 +450,7 @@ function NotificationDialog() {
       </Box>
       <ViewNotificationDetail
         opened={showViewDialog.open}
-        onClose={() => setShowViewDialog({ open: false, notification: {} as NotificationBase })}
+        onClose={() => setShowViewDialog({ open: false, notification: {} as NotificationForUser })}
         selectedNotification={showViewDialog.notification}
       />
     </>
