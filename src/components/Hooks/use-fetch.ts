@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import districtsData from '~/lib/data/provinces-vietnam/districts.json';
 import provincesData from '~/lib/data/provinces-vietnam/provinces.json';
 import wardsData from '~/lib/data/provinces-vietnam/wards.json';
-import { District, Province, Ward } from '~/shared/types/response.types';
+import { District, Province, Ward } from '~/shared';
 export const useProvinces = () => {
   const getProvince = (code: number, provincesData: Province[]) => {
     return provincesData.find(p => p.code == code)!;

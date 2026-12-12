@@ -33,7 +33,7 @@ const TABS = {
 const DEFAULT_TAB = TABS?.['send']?.value || 'send';
 
 export default function NotificationManagement() {
-  const { data: notificationData } = api.Notification.list.useQuery({ isAll: true, view: 'safe' });
+  const { data: notificationData } = api.Notification.list.useQuery({ isAll: true, view: 'detail' });
   const { activeTab, changeTab } = useHashTabs(Object.keys(TABS), DEFAULT_TAB);
   const [showSendDialog, setShowSendDialog] = useState<SendNotificationStateProps>({
     open: false,

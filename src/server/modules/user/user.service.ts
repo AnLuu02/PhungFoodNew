@@ -17,7 +17,7 @@ import {
   ViewPreset
 } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ImageClientInput } from '~/shared/schema/image.schema';
 import { UserInput, UserUpdateInput } from '~/shared/schema/user.schema';
 import {
@@ -396,7 +396,7 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
       pointUser: input.pointUser,
       level: input.level,
       avatarImage:
-        statusFromReq === StatusImage.NEW && imageDb
+        statusFromReq === StatusImageAction.NEW && imageDb
           ? {
               create: {
                 ...imageDb,
@@ -474,11 +474,11 @@ export const updateUserInfoService = async (db: PrismaClient, input: UserUpdateI
           }
         : {}),
       avatarImage:
-        statusFromReq === StatusImage.DELETED && imageDb?.id
+        statusFromReq === StatusImageAction.DELETED && imageDb?.id
           ? {
               delete: { id: imageDb.id }
             }
-          : statusFromReq === StatusImage.NEW && imageDb
+          : statusFromReq === StatusImageAction.NEW && imageDb
             ? {
                 upsert: {
                   where: { id: imageDb.id },

@@ -1,6 +1,7 @@
-import { Prisma, PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
+import { ViewPreset } from '~/shared';
 import { RESTAURANT_KEY, THEME_KEY } from '~/shared/constants/redis-keys';
 import { ThemeWithRestaurantId } from '~/shared/schema/restaurant.theme.schema';
 
@@ -34,6 +35,6 @@ export const changeThemeService = async (db: PrismaClient, input: ThemeWithResta
     });
   }
 };
-export const getThemeService = async (db: PrismaClient, input?: { include?: Prisma.ThemeInclude }) => {
-  return await db.theme.findFirst({ include: input?.include });
+export const getThemeService = async (db: PrismaClient, input?: { view: ViewPreset }) => {
+  return await db.theme.findFirst();
 };

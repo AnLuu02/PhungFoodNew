@@ -3,14 +3,12 @@ import { IconLink, IconPhone, IconTruck } from '@tabler/icons-react';
 import Link from 'next/link';
 import Logo from '~/components/common/logo';
 import { generateSocialUrl, iconMap } from '~/lib/helpers/ui/generate-social';
-import { RestaurantBase } from '~/shared/types/trpc/restaurant.types';
-export default async function FooterWeb({ restaurant }: { restaurant: RestaurantBase }) {
+import { RestaurantDetail } from '~/shared';
+export default async function FooterWeb({ restaurant }: { restaurant: RestaurantDetail }) {
   const timeOpen = () => {
     const timeIndex = new Date().getDay();
     const timeOpens = restaurant?.openingHours ?? [];
-    const timeOpen = timeOpens?.find(
-      (item: NonNullable<RestaurantBase>['openingHours'][number]) => item?.dayOfWeek === timeIndex?.toString()
-    );
+    const timeOpen = timeOpens.find(item => item?.dayOfWeek === timeIndex?.toString());
     return {
       ...timeOpen,
       timeIndex
@@ -171,7 +169,7 @@ export default async function FooterWeb({ restaurant }: { restaurant: Restaurant
                 </Title>
                 <SimpleGrid cols={{ base: 7, md: 4, lg: 5 }}>
                   {restaurant?.socials &&
-                    restaurant?.socials?.map((item: NonNullable<RestaurantBase>['socials'][number]) => {
+                    (restaurant?.socials ?? []).map(item => {
                       const { icon: IconComponent, color } = iconMap[item?.platform] || {
                         icon: IconLink,
                         color: 'black'

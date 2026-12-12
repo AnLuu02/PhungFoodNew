@@ -8,9 +8,9 @@ import Autoplay from 'embla-carousel-autoplay';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useRef } from 'react';
-import { GetOneBanner } from '~/shared/types/trpc/restaurant.types';
+import { BannerDetail } from '~/server/modules/restaurant/banners';
 
-export const BannerSection = ({ banner }: { banner: NonNullable<GetOneBanner> }) => {
+export const BannerSection = ({ banner }: { banner: BannerDetail }) => {
   const autoplay = useRef(Autoplay({ delay: 5000 }));
   const { gallery, banners } = useMemo(() => {
     const initial = { gallery: [], banners: [] };

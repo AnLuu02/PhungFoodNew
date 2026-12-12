@@ -88,7 +88,14 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
                   <Controller
                     name='altText'
                     control={formFields.control}
-                    render={({ field }) => <Textarea label='Alt Text' placeholder='Nhập mô tả ảnh...' {...field} />}
+                    render={({ field }) => (
+                      <Textarea
+                        label='Alt Text'
+                        placeholder='Nhập mô tả ảnh...'
+                        {...field}
+                        value={field.value ?? undefined}
+                      />
+                    )}
                   />
                 </GridCol>
                 <GridCol span={12}>

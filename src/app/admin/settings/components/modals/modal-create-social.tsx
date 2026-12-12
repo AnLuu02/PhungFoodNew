@@ -25,7 +25,7 @@ export function SocialLinkModal({
   const utils = api.useUtils();
   const isEdit = Boolean(opened?.social);
   const currentIndex = isEdit ? index : index + 1;
-  const mutationUpsert = api.Restaurant.upsertSocial.useMutation({
+  const mutationUpsert = api.Social.upsertSocial.useMutation({
     onSuccess: () => {
       utils.Restaurant.invalidate();
       setLoading(false);

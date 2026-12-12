@@ -1,9 +1,12 @@
 import { ImageType, Prisma, PrismaClient } from '@prisma/client';
+import { Session } from 'next-auth';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
+import { ViewPreset } from '~/shared';
 import { RESTAURANT_KEY, THEME_KEY } from '~/shared/constants/redis-keys';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ImageClientInput } from '~/shared/schema/image.schema';
 import { RestaurantInput } from '~/shared/schema/restaurant.schema';
+import { buildSelectRestaurant } from './restaurant.select';
 export const createInitRestaurant = async (tx: Prisma.TransactionClient) => {
   const openingHoursData = [
     { dayOfWeek: '0', viNameDay: 'Chủ nhật', openTime: '08:00', closeTime: '22:00' },
@@ -73,129 +76,24 @@ export const createInitRestaurant = async (tx: Prisma.TransactionClient) => {
   });
 };
 
-export const getBaseActiveAdminService = async (db: PrismaClient) => {
+export const getRestaurantInfoService = async (
+  db: PrismaClient,
+  input: { view: ViewPreset },
+  session?: Session | null
+) => {
+  const { view } = input;
+  const select = buildSelectRestaurant(session?.user?.role, view);
+
   const result = await db.restaurant.findFirst({
     where: { isActive: true },
-    include: {
-      logoImage: true,
-      socials: {
-        orderBy: {
-          createdAt: 'desc'
-        }
-      },
-      theme: true,
-      openingHours: true,
-      banners: { include: { imageForEntities: { include: { image: true } } } }
-    }
+    select
   });
   if (!result) {
     return await db.$transaction(async tx => {
       await createInitRestaurant(tx);
       return tx.restaurant.findFirst({
         where: { isActive: true },
-        include: {
-          logoImage: true,
-          socials: {
-            orderBy: {
-              createdAt: 'desc'
-            }
-          },
-          theme: true,
-          openingHours: true,
-          banners: { include: { imageForEntities: { include: { image: true } } } }
-        }
-      });
-    });
-  }
-  return result;
-};
-
-export const getBaseRestaurantActiveClientService = async (db: PrismaClient) => {
-  const result = await db.restaurant.findFirst({
-    where: { isActive: true },
-    include: {
-      logoImage: {
-        select: {
-          id: true,
-          type: true,
-          altText: true,
-          url: true
-        }
-      },
-      socials: {
-        where: { isActive: true },
-        orderBy: {
-          createdAt: 'desc'
-        }
-      },
-      theme: true,
-      openingHours: true,
-      banners: {
-        where: { isActive: true },
-        include: {
-          imageForEntities: {
-            select: {
-              id: true,
-              type: true,
-              altText: true,
-              image: { select: { url: true } }
-            }
-          }
-        }
-      }
-    }
-  });
-  if (!result) {
-    return await db.$transaction(async tx => {
-      await createInitRestaurant(tx);
-      return tx.restaurant.findFirst({
-        where: { isActive: true },
-        include: {
-          logoImage: {
-            select: {
-              id: true,
-              type: true,
-              altText: true,
-              url: true
-            }
-          },
-          socials: {
-            where: { isActive: true },
-            orderBy: {
-              createdAt: 'desc'
-            }
-          },
-          theme: true,
-          openingHours: true,
-          banners: {
-            where: { isActive: true },
-            include: {
-              imageForEntities: {
-                select: {
-                  id: true,
-                  type: true,
-                  altText: true,
-                  image: { select: { url: true } }
-                }
-              }
-            }
-          }
-        }
-      });
-    });
-  }
-  return result;
-};
-
-export const getRestaurantOnlyService = async (db: PrismaClient) => {
-  const result = await db.restaurant.findFirst({
-    where: { isActive: true }
-  });
-  if (!result) {
-    return await db.$transaction(async tx => {
-      await createInitRestaurant(tx);
-      return tx.restaurant.findFirst({
-        where: { isActive: true }
+        select
       });
     });
   }
@@ -218,7 +116,7 @@ export const upsertRestaurantService = async (db: PrismaClient, input: Restauran
       create: {
         ...data,
         logoImage:
-          statusFromReq === StatusImage.NEW && imageDb
+          statusFromReq === StatusImageAction.NEW && imageDb
             ? {
                 create: {
                   ...(imageDb ?? {}),
@@ -251,11 +149,11 @@ export const upsertRestaurantService = async (db: PrismaClient, input: Restauran
       update: {
         ...data,
         logoImage:
-          statusFromReq === StatusImage.DELETED && imageDb?.id
+          statusFromReq === StatusImageAction.DELETED && imageDb?.id
             ? {
                 delete: { id: imageDb.id }
               }
-            : statusFromReq === StatusImage.NEW && imageDb
+            : statusFromReq === StatusImageAction.NEW && imageDb
               ? {
                   upsert: {
                     where: { id: imageDb.id },

@@ -9,6 +9,7 @@ import { toNumber } from '~/lib/utils/number';
 import { db } from '~/server/db';
 import { ProductSearchParam, productSearchParamSchema } from '~/server/modules/product';
 import { listProductService } from '~/server/modules/product/product.service';
+import { RestaurantDetail } from '~/shared';
 import { api } from '~/trpc/server';
 
 export const runtime = 'nodejs';
@@ -152,7 +153,7 @@ export async function POST(req: Request) {
 
     const keywords = await generateProductFilter(lastUserMessage);
 
-    const restaurant = await api.Restaurant.getBaseActiveClient();
+    const restaurant = (await api.Restaurant.getRestaurantInfo({ view: 'detail' })) as RestaurantDetail;
 
     const today = new Date().getDay();
 

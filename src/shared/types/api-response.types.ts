@@ -24,12 +24,6 @@ export type Ward = {
   district_code: number;
 };
 
-export type ResponseTRPC = {
-  code: 'CONFLICT' | 'OK' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'ERROR';
-  message: string;
-  data: any;
-};
-
 export type TRPCErrorCode =
   | 'PARSE_ERROR'
   | 'BAD_REQUEST'

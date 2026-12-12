@@ -3,11 +3,11 @@ import z from 'zod';
 
 export const baseImageSchema = z.object({
   id: z.string().optional(),
-  publicId: z.string().optional(),
+  publicId: z.string().nullish(),
   width: z.number().optional(),
   height: z.number().optional(),
   format: z.string().optional(),
-  altText: z.string().optional(),
+  altText: z.string().nullish(),
   type: z.nativeEnum(ImageType).default(ImageType.THUMBNAIL)
 });
 export const imageServerInputSchema = baseImageSchema.extend({

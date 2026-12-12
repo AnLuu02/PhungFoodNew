@@ -1,7 +1,7 @@
 'use client';
 
-import { Badge, Box, Button, Card, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
-import { IconUser, IconUsers } from '@tabler/icons-react';
+import { Badge, Box, Button, Card, Divider, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
+import { IconArrowRight, IconUser, IconUsers } from '@tabler/icons-react';
 import { Dispatch, SetStateAction } from 'react';
 import {
   getTypeIcon,
@@ -70,7 +70,12 @@ export const SendTabSection = ({
               </Text>
               <Text size='sm'>Thông báo mới nhất của bạn đã gửi</Text>
             </Box>
-            <Button onClick={() => changeTab('history')} disabled={notifications?.length <= 5}>
+            <Button
+              onClick={() => changeTab('history')}
+              disabled={notifications?.length <= 5}
+              size='xs'
+              rightSection={<IconArrowRight size={12} />}
+            >
               Xem thêm
             </Button>
           </Group>
@@ -86,7 +91,7 @@ export const SendTabSection = ({
                       {getTypeIcon(notification?.type)}
                       <Box>
                         <Text className='font-bold'>{notification?.title}</Text>
-                        <Text className='text-sm'>{notification?.message.slice(0, 60)}...</Text>
+                        <Text className='text-sm'>{notification?.message?.slice(0, 60)}...</Text>
                       </Box>
                     </Box>
                     <Group>
@@ -100,6 +105,7 @@ export const SendTabSection = ({
                           {priority?.viName}
                         </Badge>
                       </Box>
+                      <Divider size={1} h={'80%'} c={'red'} bg={'blue'} />
                       <Button
                         variant='transparent'
                         onClick={() => setShowSendDialog({ open: true, typeAction: 'update', notification })}

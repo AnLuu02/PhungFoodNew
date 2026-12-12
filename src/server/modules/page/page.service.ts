@@ -2,14 +2,14 @@ import { PrismaClient } from '@prisma/client';
 import { Session } from 'next-auth';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import { listProductService } from '~/server/modules/product/product.service';
-import { getOneBannerService } from '~/server/modules/restaurant/restaurant.banner.service';
-import { getBaseRestaurantActiveClientService } from '~/server/modules/restaurant/restaurant.service';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
 import { listCategoryService } from '../category';
+import { getRestaurantInfoService, RestaurantDetail } from '../restaurant';
+import { BannerDetail, getDefaultBannerService } from '../restaurant/banners';
 
 export const getInitPageService = async (db: PrismaClient, session: Session | null) => {
   const [banners, categories] = await Promise.all([
-    getOneBannerService(db, session),
+    getDefaultBannerService(db, session, { view: 'detail' }),
     listCategoryService(db, {
       isAll: true,
       sort: [],
@@ -20,14 +20,25 @@ export const getInitPageService = async (db: PrismaClient, session: Session | nu
   ]);
 
   return {
-    banners,
+    banners: banners as BannerDetail,
     categories: categories.items ?? []
   };
 };
 
-export const getInitAboutUs = async (db: PrismaClient) => {
+export const getInitAboutUsService = async (db: PrismaClient, session: Session | null) => {
   const [restaurant, productBestSaler] = await Promise.all([
-    withRedisCache(RESTAURANT_KEY.active, () => getBaseRestaurantActiveClientService(db), 60 * 60 * 24),
+    withRedisCache(
+      RESTAURANT_KEY.active,
+      () =>
+        getRestaurantInfoService(
+          db,
+          {
+            view: 'detail'
+          },
+          session
+        ),
+      60 * 60 * 24
+    ),
     listProductService(db, {
       page: 1,
       limit: 3,
@@ -40,7 +51,7 @@ export const getInitAboutUs = async (db: PrismaClient) => {
   ]);
 
   return {
-    restaurant,
+    restaurant: restaurant as RestaurantDetail,
     productBestSaler
   };
 };

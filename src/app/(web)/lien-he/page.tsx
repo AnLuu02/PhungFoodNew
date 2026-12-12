@@ -1,10 +1,11 @@
 import { Flex, Grid, GridCol, Text, ThemeIcon } from '@mantine/core';
 import { IconBrand4chan, IconLocation, IconPhone } from '@tabler/icons-react';
 import { Metadata } from 'next';
+import { FormContact } from '~/app/(web)/lien-he/components/form-contact';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
+import { RestaurantDetail } from '~/shared';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
 import { api } from '~/trpc/server';
-import { FormContact } from '~/app/(web)/lien-he/components/form-contact';
 
 export const dynamic = 'force-static';
 
@@ -14,11 +15,15 @@ export const metadata: Metadata = {
 };
 
 const getInitRestaurant = async () => {
-  return await withRedisCache(RESTAURANT_KEY.active, () => api.Restaurant.getBaseActiveClient(), 60 * 60 * 24);
+  return await withRedisCache(
+    RESTAURANT_KEY.active,
+    () => api.Restaurant.getRestaurantInfo({ view: 'detail' }),
+    60 * 60 * 24
+  );
 };
 
 const Contact = async () => {
-  const restaurant = await getInitRestaurant();
+  const restaurant = (await getInitRestaurant()) as RestaurantDetail;
   return (
     <Grid w={'100%'}>
       <GridCol className='flex justify-between' span={12}>

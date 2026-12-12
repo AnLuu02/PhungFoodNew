@@ -12,9 +12,6 @@ import {
   IconProps
 } from '@tabler/icons-react';
 import { ForwardRefExoticComponent, RefAttributes, useCallback } from 'react';
-import { useHashTabs } from '~/components/hooks/use-hash-tabs';
-import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
-import { api } from '~/trpc/react';
 import BannerManagement from '~/app/admin/settings/components/sections/banner/banner-restaurant';
 import EmailSettingsManagement from '~/app/admin/settings/components/sections/email-restaurant';
 import RestaurantInfoSettings from '~/app/admin/settings/components/sections/information/info-restaurant';
@@ -22,6 +19,9 @@ import PaymentSettingsManagement from '~/app/admin/settings/components/sections/
 import PerformanceSettingsManagement from '~/app/admin/settings/components/sections/performance-restaurant';
 import SecuritySettingsManagement from '~/app/admin/settings/components/sections/security-restaurant';
 import ThemeSettingsManagement from '~/app/admin/settings/components/sections/theme-restaurant';
+import { useHashTabs } from '~/components/hooks/use-hash-tabs';
+import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
+import { api } from '~/trpc/react';
 const TABS: Record<
   string,
   { value: string; label: string; icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>> }
@@ -36,8 +36,11 @@ const TABS: Record<
 };
 const DEFAULT_TAB = TABS?.['general']?.value || 'general';
 export default function SettingPageClient() {
-  const { data: restaurant } = api.Restaurant.getBaseActiveAdmin.useQuery();
+  const { data } = api.Restaurant.getRestaurantInfo.useQuery({ view: 'detail' });
   const { activeTab, changeTab } = useHashTabs(Object.keys(TABS), DEFAULT_TAB);
+
+  const restaurant = data as RestaurantDetail;
+
   const renderTabItem = useCallback(
     (activeTab: string) => {
       switch (activeTab) {

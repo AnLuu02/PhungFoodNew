@@ -369,7 +369,14 @@ export default function ImageDetailPanel({ imageId, onClose, onRefresh }: ImageD
             <Controller
               name='altText'
               control={control}
-              render={({ field }) => <Textarea label='Alt Text' placeholder='Describe this image...' {...field} />}
+              render={({ field }) => (
+                <Textarea
+                  label='Alt Text'
+                  placeholder='Describe this image...'
+                  {...field}
+                  value={field?.value ?? undefined}
+                />
+              )}
             />
 
             <Controller

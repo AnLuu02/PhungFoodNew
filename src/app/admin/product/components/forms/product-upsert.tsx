@@ -27,7 +27,7 @@ import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
 import { MaterialOption, ProductDetail, SubCategoryDetail } from '~/shared';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
@@ -149,7 +149,7 @@ export default function ProductUpsert({
               {
                 altText: thumbnailItem?.altText || 'Ảnh chính của sản phẩm ' + data?.name,
                 type: thumbnailItem?.type || ImageType.THUMBNAIL,
-                status: StatusImage.NEW,
+                status: StatusImageAction.NEW,
                 image: {
                   ...thumbnailToSave,
                   id: undefined,
@@ -161,7 +161,7 @@ export default function ProductUpsert({
                 ? [
                     {
                       id: thumbnailItem?.id,
-                      status: StatusImage.DELETED
+                      status: StatusImageAction.DELETED
                     }
                   ]
                 : [])
@@ -171,7 +171,7 @@ export default function ProductUpsert({
                 {
                   id: thumbnailItem?.id,
                   type: ImageType.THUMBNAIL,
-                  status: StatusImage.DELETED
+                  status: StatusImageAction.DELETED
                 }
               ]
             : []),
@@ -179,7 +179,7 @@ export default function ProductUpsert({
           ? galleryToSave?.map((item, index: number) => ({
               type: ImageType.GALLERY,
               altText: `Ảnh bổ sung ${index + 1} của sản phẩm ` + data?.name,
-              status: StatusImage.NEW,
+              status: StatusImageAction.NEW,
               image: {
                 ...item,
                 id: undefined,
@@ -192,7 +192,7 @@ export default function ProductUpsert({
           ? imageDeleted.map(imageForEntityId => ({
               id: imageForEntityId,
               type: ImageType.GALLERY,
-              status: StatusImage.DELETED
+              status: StatusImageAction.DELETED
             }))
           : [])
       ]

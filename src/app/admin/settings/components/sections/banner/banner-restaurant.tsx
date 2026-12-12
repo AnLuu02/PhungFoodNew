@@ -7,16 +7,19 @@ import { EntityType, ImageType } from '@prisma/client';
 import { IconCalendarClock, IconPlus } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
-import { handleUploadFromClient, UploadedImage, uploadMultipleToCloudinaryFromClient } from '~/lib/config/cloudinary/client';
-import { NotifyError, NotifySuccess, NotifyWarning } from '~/lib/helpers/ui/toast';
-import { ImageInfoServerInput, StatusImage } from '~/shared/schema/image.info.schema';
-import { ImageServerInput } from '~/shared/schema/image.schema';
-import { BannerInput, bannerInputSchema } from '~/shared/schema/restaurant.banner.schema';
-import { GetAllBanner } from '~/shared/types/trpc/restaurant.types';
-import { api } from '~/trpc/react';
 import BannerInputSection from '~/app/admin/settings/components/sections/banner/banner-input';
 import { CarouselGallery } from '~/app/admin/settings/components/sections/banner/carousel-gallery';
 import ListBannerTemplate from '~/app/admin/settings/components/sections/banner/list-banner-template';
+import {
+  handleUploadFromClient,
+  UploadedImage,
+  uploadMultipleToCloudinaryFromClient
+} from '~/lib/config/cloudinary/client';
+import { NotifyError, NotifySuccess, NotifyWarning } from '~/lib/helpers/ui/toast';
+import { BannerDetail } from '~/server/modules/restaurant/banners';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { BannerInput, bannerInputSchema } from '~/shared/schema/restaurant.banner.schema';
+import { api } from '~/trpc/react';
 export const bannerdefaultValues = {
   id: undefined,
   isActive: false,
@@ -42,17 +45,17 @@ export const bannerdefaultValues = {
 };
 export default function BannerManagement({ restaurantId }: { restaurantId: string }) {
   const [galleryDeleted, setGalleryDeleted] = useState<string[]>([]);
-  const [activeBanner, setActiveBanner] = useState<any>(null);
+  const [activeBanner, setActiveBanner] = useState<BannerDetail | null>(null);
   const formFields = useForm<BannerInput>({
     resolver: zodResolver(bannerInputSchema),
     defaultValues: bannerdefaultValues
   });
   const utils = api.useUtils();
-  const mutationUpsert = api.Restaurant.upsertBanner.useMutation({
+  const mutationUpsert = api.Banner.upsertBanner.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
       formFields.reset(bannerdefaultValues);
-      utils.Restaurant.getAllBanner.invalidate();
+      utils.Banner.list.invalidate();
       setActiveBanner(null);
     },
     onError: e => {
@@ -61,23 +64,23 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
   });
   useEffect(() => {
     if (activeBanner) {
-      const { bannerFromDb, galleryFromDb } =
+      const { bannerImageFromDb, galleryImageFromDb } =
         activeBanner && Array.isArray(activeBanner?.imageForEntities)
           ? activeBanner?.imageForEntities?.reduce(
               (
                 acc: {
-                  bannerFromDb: ImageInfoServerInput[];
-                  galleryFromDb: ImageInfoServerInput[];
+                  bannerImageFromDb: BannerDetail['imageForEntities'];
+                  galleryImageFromDb: BannerDetail['imageForEntities'];
                 },
-                item: ImageInfoServerInput
+                item: BannerDetail['imageForEntities'][number]
               ) => {
-                item?.type === ImageType.THUMBNAIL && acc.bannerFromDb?.push(item);
-                item?.type === ImageType.GALLERY && acc.galleryFromDb?.push(item);
+                item?.type === ImageType.THUMBNAIL && acc.bannerImageFromDb?.push(item);
+                item?.type === ImageType.GALLERY && acc.galleryImageFromDb?.push(item);
                 return acc;
               },
-              { bannerFromDb: [], galleryFromDb: [] }
+              { bannerImageFromDb: [], galleryImageFromDb: [] }
             )
-          : { bannerFromDb: [], galleryFromDb: [] };
+          : { bannerImageFromDb: [], galleryImageFromDb: [] };
       formFields.reset({
         id: activeBanner.id,
         startDate: activeBanner.startDate || new Date(),
@@ -86,18 +89,24 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
         restaurantId,
         galleryInput: null,
         banner1:
-          bannerFromDb && bannerFromDb?.length > 0
-            ? { ...bannerFromDb?.[0], id: bannerFromDb?.[0]?.id || '' }
+          bannerImageFromDb && bannerImageFromDb?.length > 0
+            ? {
+                ...bannerImageFromDb?.[0],
+                status: StatusImageAction.EXISTING
+              }
             : undefined,
         banner2:
-          bannerFromDb && bannerFromDb?.length > 1
-            ? { ...bannerFromDb?.[1], id: bannerFromDb?.[1]?.id || '' }
+          bannerImageFromDb && bannerImageFromDb?.length > 1
+            ? {
+                ...bannerImageFromDb?.[1],
+                status: StatusImageAction.EXISTING
+              }
             : undefined,
         gallery:
-          galleryFromDb && galleryFromDb?.length > 0
-            ? galleryFromDb?.map((item: ImageServerInput) => ({
+          galleryImageFromDb && galleryImageFromDb?.length > 0
+            ? galleryImageFromDb?.map((item: BannerDetail['imageForEntities'][number]) => ({
                 ...item,
-                id: item?.id || ''
+                status: StatusImageAction.EXISTING
               }))
             : undefined
       });
@@ -125,23 +134,23 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
           })
         : undefined
     ]);
-    const { bannerFromDb, galleryFromDb } =
+    const { bannerImageFromDb, galleryImageFromDb } =
       activeBanner && Array.isArray(activeBanner?.imageForEntities)
         ? activeBanner?.imageForEntities?.reduce(
             (
               acc: {
-                bannerFromDb: ImageInfoServerInput[];
-                galleryFromDb: ImageInfoServerInput[];
+                bannerImageFromDb: BannerDetail['imageForEntities'];
+                galleryImageFromDb: BannerDetail['imageForEntities'];
               },
-              item: ImageInfoServerInput
+              item: BannerDetail['imageForEntities'][number]
             ) => {
-              item?.type === ImageType.THUMBNAIL && acc.bannerFromDb?.push(item);
-              item?.type === ImageType.GALLERY && acc.galleryFromDb?.push(item);
+              item?.type === ImageType.THUMBNAIL && acc.bannerImageFromDb?.push(item);
+              item?.type === ImageType.GALLERY && acc.galleryImageFromDb?.push(item);
               return acc;
             },
-            { bannerFromDb: [], galleryFromDb: [] }
+            { bannerImageFromDb: [], galleryImageFromDb: [] }
           )
-        : { bannerFromDb: [], galleryFromDb: [] };
+        : { bannerImageFromDb: [], galleryImageFromDb: [] };
 
     const imageReq = [
       ...(banner_1_ToSave
@@ -151,27 +160,27 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
               id: undefined,
               type: ImageType.THUMBNAIL,
               altText: `Banner 1 của nhà hàng`,
-              status: StatusImage.NEW,
+              status: StatusImageAction.NEW,
               image: {
                 ...banner_1_ToSave,
                 type: ImageType.THUMBNAIL,
                 altText: `Banner 1 của nhà hàng`
               }
             },
-            ...(bannerFromDb && bannerFromDb?.length > 0
+            ...(bannerImageFromDb && bannerImageFromDb?.length > 0
               ? [
                   {
-                    id: bannerFromDb?.[0]?.id || '',
-                    status: StatusImage.DELETED
+                    id: bannerImageFromDb?.[0]?.id || '',
+                    status: StatusImageAction.DELETED
                   }
                 ]
               : [])
           ]
-        : bannerFromDb?.[0]?.image?.publicId && !banner_1_form?.publicId
+        : bannerImageFromDb?.[0]?.image?.publicId && !banner_1_form?.publicId
           ? [
               {
-                id: bannerFromDb?.[0]?.id || '',
-                status: StatusImage.DELETED
+                id: bannerImageFromDb?.[0]?.id || '',
+                status: StatusImageAction.DELETED
               }
             ]
           : []),
@@ -183,27 +192,27 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
               id: undefined,
               type: ImageType.THUMBNAIL,
               altText: `Banner 2 của nhà hàng`,
-              status: StatusImage.NEW,
+              status: StatusImageAction.NEW,
               image: {
                 ...banner_2_ToSave,
                 type: ImageType.THUMBNAIL,
                 altText: `Banner 2 của nhà hàng`
               }
             },
-            ...(bannerFromDb && bannerFromDb?.length > 1
+            ...(bannerImageFromDb && bannerImageFromDb?.length > 1
               ? [
                   {
-                    id: bannerFromDb?.[1]?.id || '',
-                    status: StatusImage.DELETED
+                    id: bannerImageFromDb?.[1]?.id || '',
+                    status: StatusImageAction.DELETED
                   }
                 ]
               : [])
           ]
-        : bannerFromDb?.[1]?.image?.publicId && !banner_2_form?.publicId
+        : bannerImageFromDb?.[1]?.image?.publicId && !banner_2_form?.publicId
           ? [
               {
-                id: bannerFromDb?.[1]?.id || '',
-                status: StatusImage.DELETED
+                id: bannerImageFromDb?.[1]?.id || '',
+                status: StatusImageAction.DELETED
               }
             ]
           : []),
@@ -215,7 +224,7 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
                   id: undefined,
                   type: ImageType.GALLERY,
                   altText: `Ảnh bổ sung ${index} của nhà hàng`,
-                  status: StatusImage.NEW,
+                  status: StatusImageAction.NEW,
                   entityType: EntityType.BANNER,
                   image: {
                     ...item,
@@ -230,7 +239,7 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
       ...(galleryDeleted && galleryDeleted?.length > 0
         ? galleryDeleted.map(imageForEntityId => ({
             id: imageForEntityId,
-            status: StatusImage.DELETED
+            status: StatusImageAction.DELETED
           }))
         : [])
     ];
@@ -242,7 +251,7 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
     });
   };
 
-  const handleSetDefaultBanner = useCallback((banner: GetAllBanner[number]) => {
+  const handleSetDefaultBanner = useCallback((banner: BannerDetail) => {
     setActiveBanner(banner);
   }, []);
   const handleDeleteBanner = useCallback(() => {

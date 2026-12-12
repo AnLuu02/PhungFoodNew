@@ -13,7 +13,7 @@ import {
   uploadImageUserService
 } from '~/server/modules/user/user.service';
 import { UserAuth } from '~/shared';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { db } from '../db';
 
 export const authOptions: NextAuthOptions = {
@@ -99,7 +99,7 @@ export const authOptions: NextAuthOptions = {
               password: randomPass,
               avatarImage: image
                 ? {
-                    status: StatusImage.NEW,
+                    status: StatusImageAction.NEW,
                     url: image,
                     type: ImageType.THUMBNAIL,
                     altText: `Ảnh ${user?.name}`

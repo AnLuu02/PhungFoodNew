@@ -32,10 +32,9 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import AddressSection from '~/components/forms/address-section';
 import OtpModal from '~/components/modals/modal-otp';
 import { NotifyError } from '~/lib/helpers/ui/toast';
-import { RedirectOverlayProps } from '~/shared';
+import { RedirectOverlayProps, TRPCErrorCode } from '~/shared';
 import { TokenType } from '~/shared/constants/account.constants';
 import { RegisterAccountInput, registerAccountSchema } from '~/shared/schema/user.schema';
-import { TRPCErrorCode } from '~/shared/types/response.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 export default function RegisterForm() {

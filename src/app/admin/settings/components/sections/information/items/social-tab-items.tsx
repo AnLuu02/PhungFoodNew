@@ -10,7 +10,7 @@ export const SocialTabItem = ({ item, index, setOpenedSocial }: { item: any; ind
   const { control, reset, getValues } = useFormContext();
   const [loading, setLoading] = useState(false);
   const utils = api.useUtils();
-  const mutationUpsert = api.Restaurant.upsertSocial.useMutation({
+  const mutationUpsert = api.Social.upsertSocial.useMutation({
     onSuccess: () => {
       utils.Restaurant.invalidate();
       reset(getValues());
@@ -27,7 +27,7 @@ export const SocialTabItem = ({ item, index, setOpenedSocial }: { item: any; ind
       await mutationUpsert.mutateAsync(data);
     }
   };
-  const mutationDelete = api.Restaurant.deleteSocial.useMutation({
+  const mutationDelete = api.Social.delete.useMutation({
     onSuccess: () => {
       utils.Restaurant.invalidate();
       setLoading(false);

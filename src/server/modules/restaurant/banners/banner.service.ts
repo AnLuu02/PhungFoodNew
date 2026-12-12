@@ -1,17 +1,21 @@
 import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
+import { ListPaginationResult, ViewPreset } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
-import { ImageInfoServerInput, StatusImage } from '~/shared/schema/image.info.schema';
+import { ImageInfoServerInput, StatusImageAction } from '~/shared/schema/image.info.schema';
 import { BannerReqCloudinary } from '~/shared/schema/restaurant.banner.schema';
+import { ListBannerInput } from './banner.schema';
+import { BANNER_DETAIL_SELECT, BANNER_OPTION_SELECT, BANNER_SAFE_SELECT } from './banner.select';
+import { BannerDetail, BannerOption, BannerSafe } from './banner.types';
 
 export const upsertBannerService = async (db: PrismaClient, input: BannerReqCloudinary) => {
   const { id, imageForEntities, restaurantId, ...data } = input;
   const imagesInput = imageForEntities || [];
   const { newImages, deleteImages } = imagesInput.reduce(
     (acc: { newImages: ImageInfoServerInput[]; deleteImages: ImageInfoServerInput[] }, item: ImageInfoServerInput) => {
-      item?.status === StatusImage.NEW && acc.newImages?.push(item);
-      item?.status === StatusImage.DELETED && acc.deleteImages?.push(item);
+      item?.status === StatusImageAction.NEW && acc.newImages?.push(item);
+      item?.status === StatusImageAction.DELETED && acc.deleteImages?.push(item);
       return acc;
     },
     { newImages: [], deleteImages: [] }
@@ -132,35 +136,37 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerReqClou
   };
 };
 
-export const getOneBannerService = async (db: PrismaClient, session: Session | null) => {
+export const getDefaultBannerService = async (
+  db: PrismaClient,
+  session: Session | null,
+  input: { view: ViewPreset }
+) => {
+  const { view } = input;
   const isManagers =
     session &&
     (session?.user.role !== UserRole.CUSTOMER ||
       ['update:banner', 'create:banner'].includes(session?.user.permissions));
 
   return await db.banner.findFirst({
-    where: !isManagers ? { isActive: true } : undefined,
-    include: {
-      imageForEntities: { select: { type: true, altText: true, image: { select: { url: true } } } }
-    }
+    where: {
+      ...(!isManagers ? { isActive: true } : {})
+    },
+    select: view === 'detail' ? BANNER_DETAIL_SELECT : view === 'option' ? BANNER_OPTION_SELECT : BANNER_SAFE_SELECT
   });
 };
 
-export const setDefaultBannerService = async (
-  db: PrismaClient,
-  input: { id: string; include?: Prisma.BannerInclude }
-) => {
+export const setDefaultBannerService = async (db: PrismaClient, input: { id: string }) => {
   try {
-    await db.banner.updateMany({
-      where: { isActive: true },
-      data: { isActive: false }
+    return await db.$transaction(async tx => {
+      await tx.banner.updateMany({
+        where: { isActive: true },
+        data: { isActive: false }
+      });
+      return await tx.banner.update({
+        where: { id: input.id, isActive: false },
+        data: { isActive: true }
+      });
     });
-    const banner = await db.banner.update({
-      where: { id: input.id },
-      data: { isActive: true },
-      include: input.include
-    });
-    return banner;
   } catch (error) {
     throw new TRPCError({
       code: 'BAD_REQUEST',
@@ -168,10 +174,10 @@ export const setDefaultBannerService = async (
     });
   }
 };
-export const deleteBannerService = async (db: PrismaClient, input: { id: string; otherId?: string }) => {
+export const deleteBannerService = async (db: PrismaClient, id: string) => {
   try {
     let deleted = await db.banner.delete({
-      where: { id: input.id }
+      where: { id }
     });
     return {
       metaData: {
@@ -187,14 +193,37 @@ export const deleteBannerService = async (db: PrismaClient, input: { id: string;
   }
 };
 
-export const getAllBannerService = async (
+export const listBannerService = async (
   db: PrismaClient,
-  input?: {
-    include?: Prisma.BannerInclude;
-  }
-) => {
-  return await db.banner.findMany({
-    include: { ...(input?.include ?? {}), imageForEntities: { include: { image: true } } },
-    orderBy: { createdAt: 'desc' }
-  });
+  input: ListBannerInput
+): Promise<ListPaginationResult<BannerOption | BannerSafe | BannerDetail>> => {
+  const { limit, page, sort, view, isAll, search } = input;
+
+  const where: Prisma.BannerWhereInput = { ...(search ? {} : {}) };
+
+  const [totalBanners, totalBannerQuery, banners] = await db.$transaction([
+    db.banner.count(),
+    db.banner.count({
+      where
+    }),
+    db.banner.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
+      where,
+      select: view === 'detail' ? BANNER_DETAIL_SELECT : view === 'option' ? BANNER_OPTION_SELECT : BANNER_SAFE_SELECT,
+      orderBy: sort.map(s => ({ [s.by]: s.order }))
+    })
+  ]);
+  const totalPages = Math.ceil(
+    Object.entries(input).length > 2 ? (totalBannerQuery == 0 ? 1 : totalBannerQuery / limit) : totalBanners / limit
+  );
+
+  return {
+    items: banners,
+    pagination: {
+      total: totalBanners,
+      totalFilter: totalBannerQuery,
+      totalPages,
+      hasNext: Boolean(totalPages > page)
+    }
+  };
 };

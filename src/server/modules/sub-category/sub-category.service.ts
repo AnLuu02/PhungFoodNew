@@ -2,7 +2,7 @@ import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
 import { ListPaginationResult, SubCategoryDetail, SubCategoryOption, SubCategorySafe } from '~/shared';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ImageClientInput } from '~/shared/schema/image.schema';
 import { SubCategoryInput } from '~/shared/schema/subCategory.schema';
 import { ListSubCategoryInput } from './sub-category.schema';
@@ -162,11 +162,11 @@ export const upsertSubCategoryService = async (db: PrismaClient, input: SubCateg
         }
       },
       image:
-        statusFromReq === StatusImage.NEW && imageDb
+        statusFromReq === StatusImageAction.NEW && imageDb
           ? {
               connectOrCreate: {
                 where: {
-                  publicId: imageDb?.publicId
+                  publicId: imageDb?.publicId ?? undefined
                 },
                 create: {
                   ...(imageDb ?? {}),
@@ -186,15 +186,15 @@ export const upsertSubCategoryService = async (db: PrismaClient, input: SubCateg
         }
       },
       image:
-        statusFromReq === StatusImage.DELETED && imageDb?.id
+        statusFromReq === StatusImageAction.DELETED && imageDb?.id
           ? {
               disconnect: { id: imageDb.id }
             }
-          : statusFromReq === StatusImage.NEW && imageDb
+          : statusFromReq === StatusImageAction.NEW && imageDb
             ? {
                 connectOrCreate: {
                   where: {
-                    publicId: imageDb.publicId
+                    publicId: imageDb.publicId ?? undefined
                   },
                   create: {
                     ...imageDb,

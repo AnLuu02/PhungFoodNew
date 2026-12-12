@@ -4,9 +4,9 @@ import { IconCloudUpload, IconSearch } from '@tabler/icons-react';
 
 import { Button, Group, Select, TextInput } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { UploadModal } from '~/app/admin/images/components/image-upload-modal';
 import { api } from '~/trpc/react';
 import { ImageFilterOptions } from '../../../../shared/types/image.types';
-import { UploadModal } from '~/app/admin/images/components/image-upload-modal';
 
 export default function ImageFilters({
   filters,

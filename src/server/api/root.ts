@@ -22,6 +22,9 @@ import { userRouter } from '~/server/modules/user/user.router';
 import { voucherUsageRouter } from '~/server/modules/voucher-usage/voucher-usage.router';
 import { voucherRouter } from '~/server/modules/voucher/voucher.router';
 import { permissionRouter } from '../modules/permission';
+import { bannerRouter } from '../modules/restaurant/banners';
+import { socialRouter } from '../modules/restaurant/socials';
+import { themeRouter } from '../modules/restaurant/theme';
 import { roleRouter } from '../modules/role';
 import { createCallerFactory, createTRPCRouter } from './trpc';
 
@@ -47,6 +50,9 @@ export const appRouter = createTRPCRouter({
   Role: roleRouter,
   Permission: permissionRouter,
   Restaurant: restaurantRouter,
+  Banner: bannerRouter,
+  Social: socialRouter,
+  Theme: themeRouter,
   Notification: notificationRouter,
   NotificationTemplate: notificationTemplateRouter,
   Images: imagesRouter,

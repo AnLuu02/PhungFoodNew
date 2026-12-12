@@ -9,7 +9,7 @@ import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient, UploadedImage } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { CategorySafe } from '~/shared';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { SubCategoryInput, subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
@@ -80,7 +80,7 @@ export default function SubCategoryUpsert({
       image: imagesToSave
         ? {
             ...imagesToSave,
-            status: StatusImage.NEW,
+            status: StatusImageAction.NEW,
             id: undefined,
             altText: formData?.image?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
             type: formData?.image?.type || ImageType.THUMBNAIL
@@ -88,7 +88,7 @@ export default function SubCategoryUpsert({
         : data?.image?.id && !imagePublicId
           ? {
               id: data?.image?.id,
-              status: StatusImage.DELETED
+              status: StatusImageAction.DELETED
             }
           : undefined
     });

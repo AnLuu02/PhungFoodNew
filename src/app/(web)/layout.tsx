@@ -8,21 +8,25 @@ import { HeaderClient } from '~/components/web/header/sections/header-first';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import { FavoriteProvider } from '~/providers/favorite-provider';
 import { getServerAuthSession } from '~/server/auth';
-import { FavouriteFoodSafe, ListPaginationResult } from '~/shared';
+import { FavouriteFoodSafe, ListPaginationResult, RestaurantDetail } from '~/shared';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
 import { api } from '~/trpc/server';
 
 const getInitRestaurant = async () => {
-  return await withRedisCache(RESTAURANT_KEY.active, () => api.Restaurant.getBaseActiveClient(), 60 * 60 * 24);
+  return await withRedisCache(
+    RESTAURANT_KEY.active,
+    () => api.Restaurant.getRestaurantInfo({ view: 'detail' }),
+    60 * 60 * 24
+  );
 };
 
 const Layout = async ({ children }: { children: React.ReactNode }) => {
-  const [restaurant, session] = await Promise.all([getInitRestaurant(), getServerAuthSession()]);
+  const [restaurantInit, session] = await Promise.all([getInitRestaurant(), getServerAuthSession()]);
   const userId = session?.user?.id;
   const favourites = (
     userId ? await api.FavouriteFood.list({ keys: [userId], isAll: true, view: 'safe', sort: [] }) : undefined
   ) as ListPaginationResult<FavouriteFoodSafe> | undefined;
-
+  const restaurant = restaurantInit as RestaurantDetail;
   return (
     <>
       <FavoriteProvider favourites={favourites} />

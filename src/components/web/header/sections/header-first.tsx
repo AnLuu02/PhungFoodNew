@@ -1,12 +1,12 @@
 import { Box, Flex, Group, Text } from '@mantine/core';
+import ButtonControlModeTheme from '~/components/buttons/theme-mode-button';
 import NotificationDialog from '~/components/domain/notification-dialog';
 import UserSection from '~/components/domain/user-section';
-import { RestaurantBase } from '~/shared/types/trpc/restaurant.types';
-import ButtonControlModeTheme from '~/components/buttons/theme-mode-button';
 import { TimeOpeningRestaurant } from '~/components/web/header/components/time-opening-restaurant';
 import { ToggleLanguage } from '~/components/web/header/components/toggle-language';
+import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 
-export const HeaderClient = ({ restaurant }: { restaurant: RestaurantBase }) => {
+export const HeaderClient = ({ restaurant }: { restaurant: RestaurantDetail }) => {
   return (
     <>
       <NotificationDialog />

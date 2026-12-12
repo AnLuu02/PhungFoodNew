@@ -29,7 +29,7 @@ export const UpsertNotificationTemplate = ({ opened, onClose, defaultValues, mod
 
   useEffect(() => {
     reset(defaultValues);
-  }, [defaultValues]);
+  }, [JSON.stringify(defaultValues)]);
 
   const utils = api.useUtils();
   const mutationCreate = api.NotificationTemplate.create.useMutation({

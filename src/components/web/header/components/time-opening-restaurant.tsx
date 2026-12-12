@@ -3,15 +3,13 @@
 import { Button } from '@mantine/core';
 import { IconClock } from '@tabler/icons-react';
 import { useMemo } from 'react';
-import { RestaurantBase } from '~/shared/types/trpc/restaurant.types';
+import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 
-export const TimeOpeningRestaurant = ({ restaurant }: { restaurant: RestaurantBase }) => {
+export const TimeOpeningRestaurant = ({ restaurant }: { restaurant: RestaurantDetail }) => {
   const timeOpen = useMemo(() => {
     const timeIndex = new Date().getDay();
     const timeOpens = restaurant?.openingHours ?? [];
-    const timeOpen = timeOpens?.find(
-      (item: NonNullable<RestaurantBase>['openingHours'][number]) => item?.dayOfWeek === timeIndex?.toString()
-    );
+    const timeOpen = timeOpens.find(item => item?.dayOfWeek === timeIndex?.toString());
     return {
       ...timeOpen,
       timeIndex

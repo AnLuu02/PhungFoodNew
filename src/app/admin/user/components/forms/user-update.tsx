@@ -15,11 +15,10 @@ import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { RoleOption } from '~/server/modules/role';
-import { UserDetail } from '~/shared';
+import { TRPCErrorCode, UserDetail } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { UserUpdateInput, userUpdateInputSchema } from '~/shared/schema/user.schema';
-import { TRPCErrorCode } from '~/shared/types/response.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
@@ -111,7 +110,7 @@ export default function UserUpdate({
       avatarImage: imageToSave
         ? {
             ...imageToSave,
-            status: StatusImage.NEW,
+            status: StatusImageAction.NEW,
             id: undefined,
             altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || ''),
             type: formData?.avatarImage?.type || ImageType.THUMBNAIL
@@ -119,7 +118,7 @@ export default function UserUpdate({
         : user?.avatarImage?.id && !imagePublicId
           ? {
               id: user?.avatarImage?.id,
-              status: StatusImage.DELETED
+              status: StatusImageAction.DELETED
             }
           : undefined
     });

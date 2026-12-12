@@ -2,12 +2,12 @@ import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import cloudinary from '~/lib/config/cloudinary/server';
 import { getServerAuthSession } from '~/server/auth';
-import { getOneBannerService } from '~/server/modules/restaurant/restaurant.banner.service';
-import { getRestaurantOnlyService } from '~/server/modules/restaurant/restaurant.service';
+import { getRestaurantInfoService } from '~/server/modules/restaurant/restaurant.service';
 import { getUserByIdOrEmail } from '~/server/modules/user/user.service';
-import { UserOption } from '~/shared';
+import { RestaurantOption, UserOption } from '~/shared';
 import { ImageServerInput } from '~/shared/schema/image.schema';
 import { ImageAssociation, ImageWithAssociationInput, ImageWithAssociations } from '~/shared/types/image.types';
+import { BannerOption, getDefaultBannerService } from '../restaurant/banners';
 
 const ENTITY_RELATION_MAP: Partial<
   Record<EntityType, { type: 'N_TO_N'; fkField: string; selectField: string } | { type: 'DIRECT'; fieldName: string }>
@@ -592,7 +592,7 @@ export const connectedEntityService = async (
       }
       return;
     case EntityType.BANNER:
-      const banner = await getOneBannerService(db, session);
+      const banner = (await getDefaultBannerService(db, session, { view: 'option' })) as BannerOption;
       if (banner) {
         return await db.$transaction(
           images
@@ -697,7 +697,13 @@ export const connectedEntityService = async (
       return;
 
     case EntityType.RESTAURANT:
-      const restaurant = await getRestaurantOnlyService(db);
+      const restaurant = (await getRestaurantInfoService(
+        db,
+        {
+          view: 'option'
+        },
+        session
+      )) as RestaurantOption;
       if (restaurant) {
         return await db.$transaction(
           images.map(img => {

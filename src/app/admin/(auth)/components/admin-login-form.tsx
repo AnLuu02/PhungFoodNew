@@ -58,7 +58,7 @@ export default function AdminLoginForm() {
   return (
     <Box className='flex min-h-screen items-center justify-center px-4'>
       <Container size={420} w='100%'>
-        <Paper withBorder radius='xl' p='xl' className='bg-white shadow-2xl'>
+        <Paper withBorder radius='xl' p='xl' className='bg-white shadow-2xl dark:bg-dark-card'>
           <Stack gap='lg'>
             <Stack gap={4} ta='center'>
               <Title order={2}>Admin Portal</Title>

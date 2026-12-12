@@ -18,10 +18,10 @@ import { ProductNewSection } from '~/components/web/home/sections/product-new-se
 import { PromotionSection } from '~/components/web/home/sections/promotion-section';
 import { RecipeInstructionsSection } from '~/components/web/home/sections/recipe-instructions-section';
 import { ThreeBannerSection } from '~/components/web/home/sections/three-banner-section';
+import { BannerDetail } from '~/server/modules/restaurant/banners';
 import { CategoryDetail } from '~/shared';
-import { GetOneBanner } from '~/shared/types/trpc/restaurant.types';
 import { api, HydrateClient } from '~/trpc/server';
-const HomeWeb = async ({ banners, categories }: { banners: GetOneBanner; categories: CategoryDetail[] }) => {
+const HomeWeb = async ({ banners, categories }: { banners: BannerDetail; categories: CategoryDetail[] }) => {
   const priorityCategories = categories.slice(0, 3);
   const initCategory = priorityCategories?.[0];
 

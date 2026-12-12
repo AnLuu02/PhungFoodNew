@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default async function NotificationPage() {
   await Promise.all([
-    api.Notification.list.prefetch({ isAll: true, view: 'safe' }),
+    api.Notification.list.prefetch({ isAll: true, view: 'detail' }),
     api.NotificationTemplate.list.prefetch({ isAll: true, view: 'detail' })
   ]);
   return (

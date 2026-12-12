@@ -4,33 +4,36 @@ import { ActionIcon, Badge, Box, Button, Card, Group, Image, SimpleGrid, Stack }
 import { IconEye, IconTrash } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { CardSkeleton } from '~/components/web/cards/card-skeleton';
-import { formatDateViVN } from '~/lib/utils/format';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { GetAllBanner } from '~/shared/types/trpc/restaurant.types';
-import { api } from '~/trpc/react';
-import ModalViewBanner from '~/app/admin/settings/components/sections/modal-view-banner';
 import { bannerdefaultValues } from '~/app/admin/settings/components/sections/banner/banner-restaurant';
+import ModalViewBanner from '~/app/admin/settings/components/sections/modal-view-banner';
+import { CardSkeleton } from '~/components/web/cards/card-skeleton';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { formatDateViVN } from '~/lib/utils/format';
+import { BannerDetail } from '~/server/modules/restaurant/banners';
+import { api } from '~/trpc/react';
 
 export default function ListBannerTemplate({
   onSetDefaultBanner,
   onDeletedBanner
 }: {
-  onSetDefaultBanner: (banner: GetAllBanner[number]) => void;
+  onSetDefaultBanner: (banner: BannerDetail) => void;
   onDeletedBanner: () => void;
 }) {
-  const [viewBanner, setViewBanner] = useState<{ isOpened: boolean; activeBanner: GetAllBanner[number] | null }>({
+  const [viewBanner, setViewBanner] = useState<{ isOpened: boolean; activeBanner: BannerDetail | null }>({
     isOpened: false,
     activeBanner: null
   });
-  const [activeBanner, setActiveBanner] = useState<GetAllBanner[number] | null>(null);
+  const [activeBanner, setActiveBanner] = useState<BannerDetail | null>(null);
   const formFields = useFormContext();
   const [loading, setLoading] = useState<{ type: 'set-default' | 'delete'; value: boolean } | null>(null);
-  const { data: dataClient = [], isLoading } = api.Restaurant.getAllBanner.useQuery();
+  const { data, isLoading } = api.Banner.list.useQuery({ isAll: true, view: 'detail' });
   const utils = api.useUtils();
+
+  const dataClient = (data?.items ?? []) as BannerDetail[];
+
   useEffect(() => {
     if (Array.isArray(dataClient) && dataClient.length > 0) {
-      const bannerActive = dataClient.find((banner: GetAllBanner[number]) => banner.isActive) || null;
+      const bannerActive = dataClient.find(banner => banner.isActive) || null;
       setActiveBanner(bannerActive);
     }
   }, [dataClient]);
@@ -41,16 +44,16 @@ export default function ListBannerTemplate({
     }
   }, [activeBanner]);
 
-  const setDefaultBannerMutation = api.Restaurant.setDefaultBanner.useMutation({
+  const setDefaultBannerMutation = api.Banner.setDefaultBanner.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
-      utils.Restaurant.getAllBanner.invalidate();
+      utils.Banner.list.invalidate();
     },
     onError: e => {
       NotifyError(e.message);
     }
   });
-  const deleteBannerMutation = api.Restaurant.deleteBanner.useMutation({
+  const deleteBannerMutation = api.Banner.deleteBanner.useMutation({
     onSuccess: () => {
       formFields.reset(bannerdefaultValues);
       utils.Restaurant.invalidate();
@@ -66,7 +69,7 @@ export default function ListBannerTemplate({
   }
   async function handleDeleteBanner(id: string) {
     setLoading({ type: 'delete', value: true });
-    await deleteBannerMutation.mutateAsync({ id });
+    await deleteBannerMutation.mutateAsync(id);
     setLoading({ type: 'delete', value: false });
   }
   if (isLoading)
@@ -85,7 +88,7 @@ export default function ListBannerTemplate({
       <Box>
         {dataClient?.length > 0 && (
           <Box className='mb-4 grid grid-cols-3 gap-4'>
-            {dataClient.map((banner: GetAllBanner[number], index: number) => (
+            {dataClient.map((banner, index: number) => (
               <Card
                 key={banner.id + index}
                 pos='relative'

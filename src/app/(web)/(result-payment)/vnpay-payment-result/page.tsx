@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 // export default function PaymentResult() {
 //   const searchParams = useSearchParams();
 //   const orderId = searchParams.get('vnp_TxnRef') || searchParams.get('orderId');
-//   const { data, isLoading: loadingOrder } = api.Order.getOne.useQuery(
+//   const { data, isLoading: loadingOrder } = api.Order..useQuery(
 //     { key: orderId || '' },
 //     {
 //       enabled: !!orderId

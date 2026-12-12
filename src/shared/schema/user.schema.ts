@@ -2,7 +2,7 @@ import { Gender, UserLevel } from '@prisma/client';
 import z from 'zod';
 import { baseAddressSchema } from './address.schema';
 import { phoneSchema, strongPasswordSchema } from './common.schema';
-import { StatusImage } from './image.info.schema';
+import { StatusImageAction } from './image.info.schema';
 import { imageClientInputSchema } from './image.schema';
 
 export const baseUserSchema = z.object({
@@ -40,7 +40,7 @@ export const registerAccountSchema = z.object({
 export const userInputSchema = baseUserSchema.extend({
   avatarImage: imageClientInputSchema
     .extend({
-      status: z.nativeEnum(StatusImage).optional()
+      status: z.nativeEnum(StatusImageAction).optional()
     })
     .optional()
 });

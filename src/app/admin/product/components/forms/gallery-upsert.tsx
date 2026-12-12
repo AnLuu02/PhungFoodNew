@@ -3,7 +3,7 @@ import { ActionIcon, AspectRatio, Box, FileButton, Flex, Image, Stack, Text } fr
 import { IconEdit, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 export type ImageAddition = {
   imageForEntityId?: string;
   image: {
@@ -11,7 +11,7 @@ export type ImageAddition = {
     url?: string;
     publicId?: string;
   };
-  status?: StatusImage;
+  status?: StatusImageAction;
 };
 export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: string[]) => void }) {
   const [imageAddition, setImageAddition] = useState<ImageAddition[] | null>(null);
@@ -86,7 +86,7 @@ export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: strin
                                     itemIndex.image.file = file;
                                     ((itemIndex.image.url = undefined),
                                       (itemIndex.image.publicId = undefined),
-                                      (itemIndex.status = StatusImage.NEW));
+                                      (itemIndex.status = StatusImageAction.NEW));
                                   }
                                   return [...(prev ?? [])];
                                 });

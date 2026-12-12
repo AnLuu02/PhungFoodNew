@@ -132,7 +132,7 @@ export const UpsertNotificationModal = ({
     if (recipient) {
       setValue('recipient', recipient);
     }
-  }, [defaultValues, recipient]);
+  }, [JSON.stringify(defaultValues), recipient]);
 
   useEffect(() => {
     const templateId = getValues('templateId');

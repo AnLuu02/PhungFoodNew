@@ -19,18 +19,18 @@ import { EntityType, ImageType } from '@prisma/client';
 import { IconHome, IconSpacingVertical } from '@tabler/icons-react';
 import { useEffect, useMemo } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
-import { useHashTabs } from '~/components/hooks/use-hash-tabs';
-import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
-import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { StatusImage } from '~/shared/schema/image.info.schema';
-import { RestaurantInput, restaurantInputSchema } from '~/shared/schema/restaurant.schema';
-import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
-import { api } from '~/trpc/react';
-import RestaurantInformationSkeleton from '~/app/admin/settings/components/sections/skeleton/restaurant-information-skeleton';
 import ContactTab from '~/app/admin/settings/components/sections/information/tabs/contact-tab';
 import GeneralTab from '~/app/admin/settings/components/sections/information/tabs/general-tab';
 import { OpeningHourTab } from '~/app/admin/settings/components/sections/information/tabs/opening-hour-tab';
 import { SocialTab } from '~/app/admin/settings/components/sections/information/tabs/social-tab';
+import RestaurantInformationSkeleton from '~/app/admin/settings/components/sections/skeleton/restaurant-information-skeleton';
+import { useHashTabs } from '~/components/hooks/use-hash-tabs';
+import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { RestaurantInput, restaurantInputSchema } from '~/shared/schema/restaurant.schema';
+import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
+import { api } from '~/trpc/react';
 
 const TABS = {
   basic: { value: 'basic', label: 'Thông tin cơ bản' },
@@ -41,8 +41,11 @@ const TABS = {
 const DEFAULT_TAB = TABS?.['basic']?.value || 'basic';
 
 export default function RestaurantInfoSettings() {
-  const { data, isLoading } = api.Restaurant.getBaseActiveAdmin.useQuery();
+  const { data, isLoading } = api.Restaurant.getRestaurantInfo.useQuery({ view: 'detail' });
   const { activeTab, changeTab } = useHashTabs(Object.keys(TABS), DEFAULT_TAB);
+
+  const restaurant = data as RestaurantDetail;
+
   const formFields = useForm<RestaurantInput>({
     resolver: zodResolver(restaurantInputSchema),
     defaultValues: {
@@ -59,7 +62,7 @@ export default function RestaurantInfoSettings() {
   });
   const timeOpen = useMemo(() => {
     const timeIndex = new Date().getDay();
-    const timeOpens = data?.openingHours ?? [];
+    const timeOpens = restaurant?.openingHours ?? [];
     const timeOpen = timeOpens?.find(
       (item: NonNullable<RestaurantDetail>['openingHours'][number]) => item?.dayOfWeek === timeIndex?.toString()
     );
@@ -67,14 +70,14 @@ export default function RestaurantInfoSettings() {
       ...timeOpen,
       timeIndex
     };
-  }, [data]);
+  }, [restaurant]);
   useEffect(() => {
-    if (data) {
+    if (restaurant) {
       formFields.reset({
-        ...data,
+        ...restaurant,
         logoImage: {
-          ...data?.logoImage,
-          publicId: data?.logoImage?.publicId || ''
+          ...restaurant?.logoImage,
+          publicId: restaurant?.logoImage?.publicId || ''
         } as any
       });
     }
@@ -100,7 +103,7 @@ export default function RestaurantInfoSettings() {
       logoImage: imagesToSave
         ? {
             ...imagesToSave,
-            status: StatusImage.NEW,
+            status: StatusImageAction.NEW,
             id: undefined,
             altText: formData?.logoImage?.altText || 'Ảnh Logo nhà hàng ' + (formData?.name || ''),
             type: ImageType.THUMBNAIL
@@ -108,7 +111,7 @@ export default function RestaurantInfoSettings() {
         : data?.logoImage?.id && !imagePublicId
           ? {
               id: data?.logoImage?.id,
-              status: StatusImage.DELETED
+              status: StatusImageAction.DELETED
             }
           : undefined
     });
@@ -196,11 +199,11 @@ export default function RestaurantInfoSettings() {
               </TabsPanel>
 
               <TabsPanel value='hours_open' className='space-y-6'>
-                <OpeningHourTab openingHours={data?.openingHours || []} />
+                <OpeningHourTab openingHours={restaurant?.openingHours || []} />
               </TabsPanel>
 
               <TabsPanel value='social' className='space-y-6'>
-                <SocialTab socials={data?.socials ?? []} restaurantId={data?.id || ''} />
+                <SocialTab socials={restaurant?.socials ?? []} restaurantId={data?.id || ''} />
               </TabsPanel>
             </Tabs>
           </Stack>

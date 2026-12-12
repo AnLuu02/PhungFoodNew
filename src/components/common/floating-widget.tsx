@@ -3,14 +3,14 @@ import { Box, Button, Center, Menu, MenuDropdown, MenuItem, MenuTarget } from '@
 import { IconChevronCompactLeft, IconLink, IconMessageCircle, IconShoppingBagCheck } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { generateSocialUrl, iconMap } from '~/lib/helpers/ui/generate-social';
-import { RestaurantBase } from '~/shared/types/trpc/restaurant.types';
 import ModernChatbox from '~/components/chat/chatbox';
 import { useCartCount } from '~/components/hooks/use-cart';
+import { generateSocialUrl, iconMap } from '~/lib/helpers/ui/generate-social';
+import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 
-export default function FloatingWidget({ restaurant }: { restaurant: RestaurantBase }) {
+export default function FloatingWidget({ restaurant }: { restaurant: RestaurantDetail }) {
   const cartSize = useCartCount();
-  const messenger = restaurant?.socials?.find((social: NonNullable<RestaurantBase>['socials'][number]) => {
+  const messenger = (restaurant?.socials ?? []).find(social => {
     return social?.platform === 'messenger';
   });
   return (
@@ -93,7 +93,7 @@ export default function FloatingWidget({ restaurant }: { restaurant: RestaurantB
 
           <MenuDropdown className='bg-white shadow-md dark:bg-dark-background' py={5}>
             {restaurant?.socials &&
-              restaurant.socials?.map((item: NonNullable<RestaurantBase>['socials'][number], index: number) => {
+              (restaurant.socials ?? []).map((item, index: number) => {
                 const { icon: IconComponent, color } = iconMap[item?.platform] || { icon: IconLink, color: '#000000' };
                 return (
                   <MenuItem

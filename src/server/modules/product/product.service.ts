@@ -6,7 +6,7 @@ import { Session } from 'next-auth';
 import { toNumber } from '~/lib/utils/number';
 import { ListPaginationResult, ProductDetail, ProductOption, ProductSafe, ViewPreset } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
-import { StatusImage } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ProductFromDb } from '~/shared/schema/product.schema';
 import { ProductSearchParam } from './product.schema';
 import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';
@@ -386,8 +386,8 @@ export const upsertProductService = async (db: PrismaClient, input1: ProductFrom
   }
 
   const inputImageForEntities = [...(imageForEntities || [])];
-  const newImages = inputImageForEntities.filter(i => i?.status === StatusImage.NEW) || [];
-  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImage.DELETED) || [];
+  const newImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.NEW) || [];
+  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.DELETED) || [];
   const upserted = await db.product.upsert({
     where: {
       id: id || ''
@@ -531,8 +531,8 @@ export const createProductService = async (db: PrismaClient, input1: ProductFrom
   }
 
   const inputImageForEntities = [...(imageForEntities || [])];
-  const newImages = inputImageForEntities.filter(i => i?.status === StatusImage.NEW) || [];
-  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImage.DELETED) || [];
+  const newImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.NEW) || [];
+  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.DELETED) || [];
   const upserted = await db.product.upsert({
     where: {
       id: id || ''

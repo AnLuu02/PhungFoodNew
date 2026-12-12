@@ -103,6 +103,7 @@ export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
                     mt='md'
                     disabled={isUploading}
                     {...field}
+                    value={field?.value ?? undefined}
                   />
                 )}
               />

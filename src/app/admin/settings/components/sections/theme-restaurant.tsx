@@ -64,7 +64,7 @@ export default function ThemeSettingsManagement({
     }
   }, [theme, reset]);
   const utils = api.useUtils();
-  const updateMutation = api.Restaurant.changeTheme.useMutation({
+  const updateMutation = api.Theme.changeTheme.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
       utils.Restaurant.invalidate();
