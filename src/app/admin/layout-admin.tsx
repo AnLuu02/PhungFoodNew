@@ -3,7 +3,7 @@
 import { AppShell, Box, Burger } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useSession } from 'next-auth/react';
-import Header from '~/components/admin/header';
+import Header from '~/components/admin/Header';
 import Navbar from '~/components/admin/navbar';
 import { BreadcrumbsBase } from '~/components/breadcrumbs/breadcrumbs-base';
 import GlobalLoading from '~/components/loading/loading-global';

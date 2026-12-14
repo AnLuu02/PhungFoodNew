@@ -1,6 +1,5 @@
 import '@mantine/carousel/styles.css';
 import '@mantine/core/styles.css';
-import '@mantine/dates/styles.css';
 import '@mantine/notifications/styles.css';
 import '~/styles/globals.css';
 
@@ -10,14 +9,13 @@ import { Notifications } from '@mantine/notifications';
 import { type Metadata, type Viewport } from 'next';
 import { Quicksand } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
-import { TRPCReactProvider } from '~/trpc/react';
-
 import { mainTheme } from '~/app/theme';
 import ScrollToTop from '~/components/common/scroll-to-top';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import { hexToRgb } from '~/lib/utils/hex-to-rgb';
 import { GlobalModalProvider } from '~/providers/global-modal-provider';
 import { THEME_KEY } from '~/shared/constants/redis-keys';
+import { TRPCReactProvider } from '~/trpc/react';
 import { api } from '~/trpc/server';
 
 const quickSandFont = Quicksand({

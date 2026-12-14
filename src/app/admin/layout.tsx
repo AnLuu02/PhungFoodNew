@@ -1,4 +1,5 @@
 import '@mantine/charts/styles.css';
+import '@mantine/dates/styles.css';
 import '@mantine/tiptap/styles.css';
 import 'tiptap-extension-resizable-image/styles.css';
 
