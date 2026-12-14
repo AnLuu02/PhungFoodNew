@@ -23,9 +23,12 @@ interface TrendAnalysisProps {
   loading?: boolean;
 }
 
+type MetricType = 'revenue' | 'orders' | 'newCustomers' | 'returningCustomers';
+type ChartType = 'line' | 'area';
+
 export function TrendAnalysis({ data, previousData, loading }: TrendAnalysisProps) {
-  const [metric, setMetric] = useState<'revenue' | 'orders' | 'newCustomers' | 'returningCustomers'>('revenue');
-  const [chartType, setChartType] = useState<'line' | 'area'>('area');
+  const [metric, setMetric] = useState<MetricType>('revenue');
+  const [chartType, setChartType] = useState<ChartType>('area');
   const [showCompare, setShowCompare] = useState(true);
 
   const chartData = data.slice(-30).map((item, idx) => {
@@ -84,7 +87,7 @@ export function TrendAnalysis({ data, previousData, loading }: TrendAnalysisProp
         <Group>
           <Select
             value={metric}
-            onChange={val => setMetric(val as any)}
+            onChange={val => setMetric(val as MetricType)}
             data={[
               { value: 'revenue', label: 'Revenue' },
               { value: 'orders', label: 'Orders' },
@@ -95,7 +98,7 @@ export function TrendAnalysis({ data, previousData, loading }: TrendAnalysisProp
           />
           <SegmentedControl
             value={chartType}
-            onChange={val => setChartType(val as any)}
+            onChange={val => setChartType(val as ChartType)}
             data={[
               { value: 'area', label: <IconChartLine size={16} /> },
               { value: 'line', label: <IconChartBar size={16} /> }

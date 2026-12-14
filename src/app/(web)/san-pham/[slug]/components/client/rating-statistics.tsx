@@ -34,7 +34,7 @@ export default function RatingStatistics({ productId }: { productId: string }) {
           </Text>
         </Group>
         {ratings.map((count, index) => (
-          <Group key={index} gap='xs'>
+          <Group key={count + 'rating-statistics'} gap='xs'>
             <Group gap={5}>
               <Text size='md' fw={700}>
                 {index + 1}

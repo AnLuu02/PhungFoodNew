@@ -26,7 +26,7 @@ const Header3 = () => {
       className='sticky top-0 z-[100] bg-white text-black dark:bg-dark-background dark:text-dark-text'
       direction={{ base: 'row', md: 'row' }}
     >
-      <NavigationHeaderMobile />
+      <NavigationHeaderMobile subCategories={subCategories} />
       <Flex
         gap={{ base: 'md', lg: 0, xl: 'md' }}
         className='order-3 md:order-1'

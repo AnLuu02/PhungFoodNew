@@ -100,7 +100,7 @@ export default function TablePermission() {
                   <Table.Td className='text-sm'>
                     <Group className='text-center'>
                       <>
-                        <UpdatePermissionButton id={row.id} />
+                        <UpdatePermissionButton permission={row} />
                         <DeletePermissionButton id={row.id} />
                       </>
                     </Group>

@@ -4,7 +4,7 @@ import { BarChart, LineChart } from '@mantine/charts';
 import { Box, Flex, Group, Paper, Select, SimpleGrid, Skeleton, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { IconCalendarStats } from '@tabler/icons-react';
-import { ManipulateType } from 'dayjs';
+import { ManipulateType, OpUnitType } from 'dayjs';
 import { useMemo, useState } from 'react';
 import dayjs from '~/lib/config/dayjs';
 import { getDatesObjBetween } from '~/lib/helpers/statistics';
@@ -145,7 +145,7 @@ export function UserStatistics({ user }: { user: NonNullable<GetOverviewUser>['u
                       endTime = dayjs().toDate().getTime();
                       startTime = dayjs()
                         .subtract(unit !== 'month' ? periodSize : periodSize - 1, unit)
-                        .startOf(unit as any)
+                        .startOf(unit as OpUnitType)
                         .toDate()
                         .getTime();
                     }

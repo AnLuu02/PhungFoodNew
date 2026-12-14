@@ -36,7 +36,7 @@ export default function TableOrder() {
   const s = searchParams?.get('s') || '';
   const page = searchParams?.get('page') || '1';
   const limit = searchParams?.get('limit') ?? '5';
-  const status = (searchParams?.get('status') as any) ?? undefined;
+  const status = (searchParams?.get('status') as OrderStatus | null) ?? undefined;
 
   const sort = buildSortStandard<DirectOrderSortField>(searchParams?.getAll('sort'));
 
@@ -266,7 +266,7 @@ export default function TableOrder() {
                   </Group>
 
                   <Group gap='xs'>
-                    <UpdateOrderButton id={order.id} />
+                    <UpdateOrderButton order={order} />
                     <DeleteOrderButton id={order.id} />
                     <CopyOrderButton data={order} />
 

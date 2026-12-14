@@ -15,6 +15,7 @@ import {
   Rating,
   ScrollAreaAutosize,
   Select,
+  Skeleton,
   Spoiler,
   Stack,
   Text
@@ -24,19 +25,28 @@ import { IconX } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { ModalProps } from '~/shared/types/modal.types';
 import { ButtonAddToCart } from '~/components/buttons/add-to-cart-button';
 import { ShareSocials } from '~/components/common/share-social';
 import { ImageZoomModal } from '~/components/modals/modal-zoom-image';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared';
+import { ModalProps } from '~/shared/types/modal.types';
+import { api } from '~/trpc/react';
 
-function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
+function ModalProductDetails({ type, opened, onClose, data }: ModalProps<ProductSafe>) {
+  const { data: gallery, isLoading } = api.Product.getGallery.useQuery(data?.id ?? data?.tag, {
+    enabled: !!opened && type === 'details'
+  });
   const [quantity, setQuantity] = useState(1);
   const [currentImage, setCurrentImage] = useState('');
   const [showfullImage, setShowfullImage] = useState(false);
   const inStock = data?.availableQuantity > 0;
 
   const thumbnail = data?.thumbnailUrl || '/images/png/delicious-burger-fries.png';
+
+  const discount = toNumber(data?.discount);
+  const price = toNumber(data?.price);
 
   useEffect(() => {
     setQuantity(1);
@@ -86,34 +96,40 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
                 withControls={false}
                 slidesToScroll={1}
               >
-                {data?.imageForEntities?.map((item: any, index: number) => {
-                  if (item?.type === ImageType.GALLERY) {
-                    return (
-                      <Carousel.Slide key={index}>
-                        <Card withBorder>
-                          <Card.Section
-                            className='cursor-pointer'
-                            onClick={() => {
-                              setCurrentImage(item?.type === ImageType.GALLERY && item?.image?.url);
-                              setShowfullImage(true);
-                            }}
-                          >
-                            <Paper p={0} m={0} w={'100%'} h={74} className='overflow-hidden' pos={'relative'}>
-                              <Image
-                                loading='lazy'
-                                className='border-2 border-mainColor object-cover'
-                                fill
-                                style={{ objectFit: 'cover' }}
-                                alt={`Ảnh bổ sung ${index + 1}`}
-                                src={item?.image?.url}
-                              />
-                            </Paper>
-                          </Card.Section>
-                        </Card>
+                {isLoading
+                  ? Array.from({ length: 4 }).map((_, index) => (
+                      <Carousel.Slide key={`skeleton-${index}`}>
+                        <Skeleton h={74} w='100%' radius='sm' />
                       </Carousel.Slide>
-                    );
-                  }
-                })}
+                    ))
+                  : gallery?.imageForEntities?.map((item, index: number) => {
+                      if (item?.type === ImageType.GALLERY && item?.image?.url) {
+                        return (
+                          <Carousel.Slide key={index}>
+                            <Card withBorder>
+                              <Card.Section
+                                className='cursor-pointer'
+                                onClick={() => {
+                                  setCurrentImage(item?.image?.url ?? '');
+                                  setShowfullImage(true);
+                                }}
+                              >
+                                <Paper p={0} m={0} w={'100%'} h={74} className='overflow-hidden' pos={'relative'}>
+                                  <Image
+                                    loading='lazy'
+                                    className='border-2 border-mainColor object-cover'
+                                    fill
+                                    style={{ objectFit: 'cover' }}
+                                    alt={`Ảnh bổ sung ${index + 1}`}
+                                    src={item?.image?.url}
+                                  />
+                                </Paper>
+                              </Card.Section>
+                            </Card>
+                          </Carousel.Slide>
+                        );
+                      }
+                    })}
               </Carousel>
             </GridCol>
             <GridCol span={{ base: 12, lg: 7 }}>
@@ -122,7 +138,7 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
                   <Badge className={`${inStock ? 'bg-mainColor' : 'bg-red-500'}`}>
                     {inStock ? 'Còn hàng' : 'Hết hàng'}
                   </Badge>
-                  <Rating value={data?.rating?.toFixed(1)} readOnly size='sm' color={'#FFC522'} />
+                  <Rating value={data?.rating} readOnly size='sm' color={'#FFC522'} />
                   <Text size='xs' c='dimmed'>
                     {data?.totalRating} đánh giá
                   </Text>
@@ -147,16 +163,16 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
 
                 <Group>
                   <Group align='end'>
-                    {data?.discount && (
+                    {discount && (
                       <Text size='md' c={'dimmed'} td='line-through'>
-                        {formatPriceLocaleVi(data?.price || 0)}
+                        {formatPriceLocaleVi(price || 0)}
                       </Text>
                     )}
                     <Text fw={700} className='text-3xl text-subColor'>
-                      {formatPriceLocaleVi(data?.price - data?.discount || 0)}
+                      {formatPriceLocaleVi(price - discount || 0)}
                     </Text>
                   </Group>
-                  {data?.discount > 0 && <Badge color='red'>{`-${formatPriceLocaleVi(data?.discount)}`}</Badge>}
+                  {discount > 0 && <Badge color='red'>{`-${formatPriceLocaleVi(discount)}`}</Badge>}
                 </Group>
 
                 <Card
@@ -211,8 +227,8 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
                     item={{
                       product: {
                         id: data?.id,
-                        price: data?.price ?? 0,
-                        discount: data?.discount ?? 0,
+                        price,
+                        discount,
                         name: data?.name,
                         thumbnail
                       },
@@ -238,13 +254,13 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
                     Loại sản phẩm: {data?.subCategory?.name || 'Món tráng miệng'}
                   </Text>
                   <Text c={'dimmed'} size='sm'>
-                    Khuyến mãi: <b className='text-red-500'>giảm {formatPriceLocaleVi(data?.discount)}</b>
+                    Khuyến mãi: <b className='text-red-500'>giảm {formatPriceLocaleVi(discount)}</b>
                   </Text>
                   <Text c={'dimmed'} size='sm'>
                     Đã bán: <b className='text-red-500'>{data?.soldQuantity || 0}</b> sản phẩm
                   </Text>
                 </Stack>
-                <ShareSocials data={data} type='detail' />
+                <ShareSocials pathname={`san-pham/${data?.tag || ''}`} type='detail' />
               </Stack>
             </GridCol>
           </Grid>
@@ -256,7 +272,7 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<any>) {
           src: currentImage,
           alt: 'Ảnh chính'
         }}
-        gallery={data?.imageForEntities?.map((item: any) => ({ src: item?.image?.url || '', alt: 'Ảnh mô tả' })) || []}
+        gallery={gallery?.imageForEntities?.map(item => ({ src: item?.image?.url || '', alt: 'Ảnh mô tả' })) || []}
         isOpen={showfullImage}
         onClose={() => setShowfullImage(false)}
       />

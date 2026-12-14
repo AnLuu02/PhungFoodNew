@@ -52,7 +52,7 @@ export const ThemeBranding = ({ theme, setTheme }: { theme: ThemeConfig; setThem
           label='Navigation Style'
           value={theme.navigationStyle}
           onChange={value => setTheme({ ...theme, navigationStyle: value! })}
-          data={navigationStyleOptions.map((option: any) => ({
+          data={navigationStyleOptions.map(option => ({
             value: option.value,
             label: option.name
           }))}

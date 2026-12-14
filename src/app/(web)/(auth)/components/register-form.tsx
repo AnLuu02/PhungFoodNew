@@ -28,7 +28,7 @@ import {
 } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import AddressSection from '~/components/forms/address-section';
 import OtpModal from '~/components/modals/modal-otp';
 import { NotifyError } from '~/lib/helpers/ui/toast';
@@ -45,13 +45,7 @@ export default function RegisterForm() {
     message: ''
   });
 
-  const {
-    control,
-    handleSubmit,
-    getValues,
-    setValue,
-    formState: { errors, isSubmitting, isDirty }
-  } = useForm<RegisterAccountInput>({
+  const formFields = useForm<RegisterAccountInput>({
     resolver: zodResolver(registerAccountSchema),
     mode: 'onChange',
     defaultValues: {
@@ -122,210 +116,212 @@ export default function RegisterForm() {
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Center my={'md'}>
-          <Card
-            className='animate-fadeUp'
-            w={{ base: '100%', sm: '50vw', md: '40vw' }}
-            h={'max-content'}
-            py={'xs'}
-            shadow='xl'
-          >
-            <Card.Section p='md'>
-              <Grid w={'100%'}>
-                <GridCol span={12} className='flex justify-center'>
-                  <Title className='font-quicksand text-black dark:text-dark-text' order={2} size={28}>
-                    ĐĂNG KÍ
-                  </Title>
-                </GridCol>
-
-                {error.code && (
+      <FormProvider {...formFields}>
+        <form onSubmit={formFields.handleSubmit(onSubmit)}>
+          <Center my={'md'}>
+            <Card
+              className='animate-fadeUp'
+              w={{ base: '100%', sm: '50vw', md: '40vw' }}
+              h={'max-content'}
+              py={'xs'}
+              shadow='xl'
+            >
+              <Card.Section p='md'>
+                <Grid w={'100%'}>
                   <GridCol span={12} className='flex justify-center'>
-                    <Alert w={'100%'} variant='outline' color='yellow' icon={<IconInfoCircle />}>
-                      <Text size='sm' component='div'>
-                        {error.message}.{' '}
-                        {error.code === 'NOT_IMPLEMENTED' && (
-                          <Anchor
-                            component={Link}
-                            href={`/password/verify-email?email=${getValues('email')}`}
-                            fw={600}
-                            ml={'6px'}
-                            underline='always'
-                            c='yellow.9'
-                          >
-                            Kích hoạt tài khoản tại đây
-                          </Anchor>
-                        )}
-                      </Text>
-                    </Alert>
+                    <Title className='font-quicksand text-black dark:text-dark-text' order={2} size={28}>
+                      ĐĂNG KÍ
+                    </Title>
                   </GridCol>
-                )}
 
-                <GridCol span={{ base: 12, sm: 6 }}>
-                  <Controller
-                    control={control}
-                    name='name'
-                    render={({ field }) => (
-                      <TextInput
-                        withAsterisk
-                        label='Họ tên'
-                        placeholder='Họ tên'
-                        {...field}
-                        error={errors.name?.message}
-                      />
-                    )}
-                  />
-                </GridCol>
-
-                <GridCol span={{ base: 12, sm: 6 }}>
-                  <Controller
-                    control={control}
-                    name='email'
-                    render={({ field }) => (
-                      <TextInput
-                        withAsterisk
-                        leftSection={<IconMail size={18} stroke={1.5} />}
-                        placeholder='E-mail'
-                        type='email'
-                        label='E-mail'
-                        {...field}
-                        error={errors.email?.message}
-                      />
-                    )}
-                  />
-                </GridCol>
-
-                <GridCol span={{ base: 12, sm: 6 }}>
-                  <Controller
-                    control={control}
-                    name='phone'
-                    render={({ field }) => (
-                      <TextInput
-                        {...field}
-                        withAsterisk
-                        label='Số điện thoại'
-                        leftSection={<IconPhone size={18} stroke={1.5} />}
-                        placeholder='Số điện thoại'
-                        error={errors.phone?.message}
-                      />
-                    )}
-                  />
-                </GridCol>
-
-                <GridCol span={{ base: 12, sm: 6 }}>
-                  <Controller
-                    control={control}
-                    name='password'
-                    render={({ field }) => (
-                      <PasswordInput
-                        label='Mật khẩu'
-                        withAsterisk
-                        leftSection={<IconKey size={18} stroke={1.5} />}
-                        placeholder='Nhập mật khẩu'
-                        {...field}
-                        error={errors.password?.message}
-                      />
-                    )}
-                  />
-                </GridCol>
-
-                <GridCol span={12}>
-                  <Button
-                    type='button'
-                    variant='transparent'
-                    size='xs'
-                    px={0}
-                    onClick={() => (openedShowmore ? closeShowmore() : openShowmore())}
-                    rightSection={openedShowmore ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
-                  >
-                    {openedShowmore ? 'Ẩn thông tin bổ sung' : 'Khai báo thêm thông tin (không bắt buộc)'}
-                  </Button>
-                </GridCol>
-
-                <GridCol span={12} py={0}>
-                  <Collapse in={openedShowmore}>
-                    <Grid w={'100%'} pt='xs'>
-                      <GridCol span={{ base: 12, sm: 6 }}>
-                        <Controller
-                          control={control}
-                          name='dateOfBirth'
-                          render={({ field }) => {
-                            const dateValue = field.value ? new Date(field.value) : null;
-                            return (
-                              <DateTimePicker
-                                valueFormat='DD-MM-YYYY'
-                                leftSection={<IconCalendar size={18} stroke={1.5} />}
-                                dropdownType='modal'
-                                label='Năm sinh'
-                                placeholder='Chọn năm sinh'
-                                {...field}
-                                value={dateValue}
-                              />
-                            );
-                          }}
-                        />
-                      </GridCol>
-
-                      <GridCol span={{ base: 12, sm: 6 }}>
-                        <Controller
-                          control={control}
-                          name='gender'
-                          render={({ field }) => (
-                            <Select
-                              label='Giới tính'
-                              searchable
-                              placeholder='Giới tính'
-                              {...field}
-                              data={[
-                                { value: 'MALE', label: 'Nam' },
-                                { value: 'FEMALE', label: 'Nữ' },
-                                { value: 'OTHER', label: 'Khác' }
-                              ]}
-                            />
+                  {error.code && (
+                    <GridCol span={12} className='flex justify-center'>
+                      <Alert w={'100%'} variant='outline' color='yellow' icon={<IconInfoCircle />}>
+                        <Text size='sm' component='div'>
+                          {error.message}.{' '}
+                          {error.code === 'NOT_IMPLEMENTED' && (
+                            <Anchor
+                              component={Link}
+                              href={`/password/verify-email?email=${formFields.getValues('email')}`}
+                              fw={600}
+                              ml={'6px'}
+                              underline='always'
+                              c='yellow.9'
+                            >
+                              Kích hoạt tài khoản tại đây
+                            </Anchor>
                           )}
+                        </Text>
+                      </Alert>
+                    </GridCol>
+                  )}
+
+                  <GridCol span={{ base: 12, sm: 6 }}>
+                    <Controller
+                      control={formFields.control}
+                      name='name'
+                      render={({ field }) => (
+                        <TextInput
+                          withAsterisk
+                          label='Họ tên'
+                          placeholder='Họ tên'
+                          {...field}
+                          error={formFields.formState.errors.name?.message}
                         />
-                      </GridCol>
+                      )}
+                    />
+                  </GridCol>
 
-                      <GridCol span={12}>
-                        <AddressSection control={control} setValue={setValue} />
-                      </GridCol>
-                    </Grid>
-                  </Collapse>
-                </GridCol>
+                  <GridCol span={{ base: 12, sm: 6 }}>
+                    <Controller
+                      control={formFields.control}
+                      name='email'
+                      render={({ field }) => (
+                        <TextInput
+                          withAsterisk
+                          leftSection={<IconMail size={18} stroke={1.5} />}
+                          placeholder='E-mail'
+                          type='email'
+                          label='E-mail'
+                          {...field}
+                          error={formFields.formState.errors.email?.message}
+                        />
+                      )}
+                    />
+                  </GridCol>
 
-                <GridCol span={12} className='flex justify-end'>
-                  <Link href={'/dang-nhap'}>
-                    <Text
-                      fw={700}
-                      className='cursor-pointer text-mainColor hover:text-subColor dark:text-dark-text dark:hover:text-mainColor'
-                      size='sm'
+                  <GridCol span={{ base: 12, sm: 6 }}>
+                    <Controller
+                      control={formFields.control}
+                      name='phone'
+                      render={({ field }) => (
+                        <TextInput
+                          {...field}
+                          withAsterisk
+                          label='Số điện thoại'
+                          leftSection={<IconPhone size={18} stroke={1.5} />}
+                          placeholder='Số điện thoại'
+                          error={formFields.formState.errors.phone?.message}
+                        />
+                      )}
+                    />
+                  </GridCol>
+
+                  <GridCol span={{ base: 12, sm: 6 }}>
+                    <Controller
+                      control={formFields.control}
+                      name='password'
+                      render={({ field }) => (
+                        <PasswordInput
+                          label='Mật khẩu'
+                          withAsterisk
+                          leftSection={<IconKey size={18} stroke={1.5} />}
+                          placeholder='Nhập mật khẩu'
+                          {...field}
+                          error={formFields.formState.errors.password?.message}
+                        />
+                      )}
+                    />
+                  </GridCol>
+
+                  <GridCol span={12}>
+                    <Button
+                      type='button'
+                      variant='transparent'
+                      size='xs'
+                      px={0}
+                      onClick={() => (openedShowmore ? closeShowmore() : openShowmore())}
+                      rightSection={openedShowmore ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
                     >
-                      Bạn đã có tài khoản?
-                    </Text>
-                  </Link>
-                </GridCol>
+                      {openedShowmore ? 'Ẩn thông tin bổ sung' : 'Khai báo thêm thông tin (không bắt buộc)'}
+                    </Button>
+                  </GridCol>
 
-                <GridCol span={12}>
-                  <Button
-                    disabled={!isDirty}
-                    loading={isSubmitting || mutationRequestOtp.isPending}
-                    type='submit'
-                    fullWidth
-                    size='md'
-                  >
-                    ĐĂNG KÍ
-                  </Button>
-                </GridCol>
-              </Grid>
-            </Card.Section>
-          </Card>
-        </Center>
-      </form>
+                  <GridCol span={12} py={0}>
+                    <Collapse in={openedShowmore}>
+                      <Grid w={'100%'} pt='xs'>
+                        <GridCol span={{ base: 12, sm: 6 }}>
+                          <Controller
+                            control={formFields.control}
+                            name='dateOfBirth'
+                            render={({ field }) => {
+                              const dateValue = field.value ? new Date(field.value) : null;
+                              return (
+                                <DateTimePicker
+                                  valueFormat='DD-MM-YYYY'
+                                  leftSection={<IconCalendar size={18} stroke={1.5} />}
+                                  dropdownType='modal'
+                                  label='Năm sinh'
+                                  placeholder='Chọn năm sinh'
+                                  {...field}
+                                  value={dateValue}
+                                />
+                              );
+                            }}
+                          />
+                        </GridCol>
+
+                        <GridCol span={{ base: 12, sm: 6 }}>
+                          <Controller
+                            control={formFields.control}
+                            name='gender'
+                            render={({ field }) => (
+                              <Select
+                                label='Giới tính'
+                                searchable
+                                placeholder='Giới tính'
+                                {...field}
+                                data={[
+                                  { value: 'MALE', label: 'Nam' },
+                                  { value: 'FEMALE', label: 'Nữ' },
+                                  { value: 'OTHER', label: 'Khác' }
+                                ]}
+                              />
+                            )}
+                          />
+                        </GridCol>
+
+                        <GridCol span={12}>
+                          <AddressSection />
+                        </GridCol>
+                      </Grid>
+                    </Collapse>
+                  </GridCol>
+
+                  <GridCol span={12} className='flex justify-end'>
+                    <Link href={'/dang-nhap'}>
+                      <Text
+                        fw={700}
+                        className='cursor-pointer text-mainColor hover:text-subColor dark:text-dark-text dark:hover:text-mainColor'
+                        size='sm'
+                      >
+                        Bạn đã có tài khoản?
+                      </Text>
+                    </Link>
+                  </GridCol>
+
+                  <GridCol span={12}>
+                    <Button
+                      disabled={!formFields.formState.isDirty}
+                      loading={formFields.formState.isSubmitting || mutationRequestOtp.isPending}
+                      type='submit'
+                      fullWidth
+                      size='md'
+                    >
+                      ĐĂNG KÍ
+                    </Button>
+                  </GridCol>
+                </Grid>
+              </Card.Section>
+            </Card>
+          </Center>
+        </form>
+      </FormProvider>
 
       <OtpModal
         opened={opened}
         onClose={close}
-        email={getValues('email')}
+        email={formFields.getValues('email')}
         timeExpiredMinutes={3}
         type={'EMAIL_VERIFICATION'}
         onHandle={async (email, otp) =>

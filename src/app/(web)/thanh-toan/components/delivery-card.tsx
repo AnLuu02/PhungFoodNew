@@ -1,18 +1,11 @@
 import { Card, Grid, GridCol, Stack, Textarea, TextInput, Title } from '@mantine/core';
 import { IconMail, IconPhone, IconUser } from '@tabler/icons-react';
-import { Control, Controller, UseFormSetValue } from 'react-hook-form';
+import { Controller, useFormContext } from 'react-hook-form';
 import AddressSection from '~/components/forms/address-section';
-import { DeliveryCheckout } from '~/shared/schema/delivery.schema';
+import { DeliveryCheckout } from '~/shared';
 
-export function DeliveryCard({
-  control,
-  setValue,
-  name
-}: {
-  control: Control<DeliveryCheckout, any, DeliveryCheckout>;
-  setValue: UseFormSetValue<DeliveryCheckout>;
-  name: string;
-}) {
+export function DeliveryCard() {
+  const { control } = useFormContext<DeliveryCheckout>();
   return (
     <Card shadow='sm' padding='lg' withBorder>
       <Title order={2} className='mb-4 font-quicksand text-xl'>
@@ -22,7 +15,7 @@ export function DeliveryCard({
         <Grid>
           <GridCol span={12}>
             <Controller
-              name={`${name}.email` as any}
+              name={`delivery.email`}
               control={control}
               render={({ field, fieldState }) => (
                 <TextInput
@@ -39,7 +32,7 @@ export function DeliveryCard({
           </GridCol>
           <GridCol span={12}>
             <Controller
-              name={`${name}.name` as any}
+              name={`delivery.name`}
               control={control}
               render={({ field, fieldState }) => (
                 <TextInput
@@ -55,7 +48,7 @@ export function DeliveryCard({
           </GridCol>
           <GridCol span={12}>
             <Controller
-              name={`${name}.phone` as any}
+              name={`delivery.phone`}
               control={control}
               defaultValue=''
               render={({ field, fieldState }) => (
@@ -71,11 +64,11 @@ export function DeliveryCard({
             />
           </GridCol>
           <GridCol span={12}>
-            <AddressSection control={control} setValue={setValue} name={`${name}.address`} />
+            <AddressSection name={`delivery.address`} />
           </GridCol>
           <GridCol span={12}>
             <Controller
-              name={`${name}.note` as any}
+              name={`delivery.note`}
               control={control}
               defaultValue=''
               render={({ field }) => (

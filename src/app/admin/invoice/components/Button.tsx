@@ -59,7 +59,7 @@ export function CreateInvoiceButton() {
   );
 }
 
-export function UpdateInvoiceButton({ id }: { id: string }) {
+export function UpdateInvoiceButton({ invoice }: { invoice: InvoiceDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -78,7 +78,7 @@ export function UpdateInvoiceButton({ id }: { id: string }) {
           </Title>
         }
       >
-        <InvoiceUpsert invoiceId={id.toString()} setOpened={setOpened} />
+        <InvoiceUpsert invoice={invoice} setOpened={setOpened} />
       </Modal>
     </>
   );

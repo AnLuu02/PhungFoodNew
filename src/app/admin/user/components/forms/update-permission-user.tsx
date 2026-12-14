@@ -4,29 +4,23 @@ import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useS
 import FilterSection from '~/app/admin/role/components/sections/filter-section';
 import PermissionSection from '~/app/admin/role/components/sections/permission-section';
 import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { UserDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function UpdatePermissionUser({
-  email,
+  user,
   setOpened
 }: {
-  email: string;
+  user: UserDetail;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data, isLoading: isLoadingUser } = api.User.admin.getByIdOrEmail.useQuery(
-    { key: email, view: 'detail' },
-    { enabled: !!email }
-  );
   const [loading, setLoading] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [filter, setFilter] = useState<FilterPermission>();
   const [selectedPermissions, setSelectedPermissions] = useState<SelectedPermissions[]>([]);
 
-  const user = data as UserDetail;
   const defaultPermissions = useRef<Map<string, SelectedPermissions>>(new Map());
 
   useEffect(() => {
@@ -91,13 +85,9 @@ export default function UpdatePermissionUser({
   const handleSearch = useCallback((value: string) => {
     setSearchValue(value);
   }, []);
-  const handleSelectedPermission = useCallback((value: any) => {
+  const handleSelectedPermission = useCallback((value: SelectedPermissions[]) => {
     setSelectedPermissions(value);
   }, []);
-
-  if (isLoadingUser) {
-    return <ModalUpsertSkeleton />;
-  }
 
   return (
     <form onSubmit={handleSubmit}>

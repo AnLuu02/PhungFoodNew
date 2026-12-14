@@ -86,7 +86,7 @@ export const ThemeAdvance = ({ theme, setTheme }: { theme: ThemeConfig; setTheme
               label='Card Shadow'
               value={theme.cardShadow}
               onChange={value => setTheme({ ...theme, cardShadow: value! })}
-              data={shadowOptions.map((option: any) => ({
+              data={shadowOptions.map(option => ({
                 value: option.value,
                 label: option.name
               }))}
@@ -98,7 +98,7 @@ export const ThemeAdvance = ({ theme, setTheme }: { theme: ThemeConfig; setTheme
               value={theme.buttonStyle}
               label='Button Style'
               onChange={value => setTheme({ ...theme, buttonStyle: value! })}
-              data={buttonStyleOptions.map((option: any) => ({
+              data={buttonStyleOptions.map(option => ({
                 value: option.value,
                 label: option.name
               }))}

@@ -75,13 +75,6 @@ export const requestOtpDto = z.object({
   expiresInMinutes: z.number().int().min(1).max(30).default(5)
 });
 
-export const updateMyProfileDto = z.object({
-  name: z.string().trim().min(1, 'Tên người dùng là bắt buộc.').max(120).optional(),
-  phone: phoneSchema.nullable().optional(),
-  gender: z.nativeEnum(Gender).optional(),
-  dateOfBirth: z.coerce.date().nullable().optional()
-});
-
 export const updateMyAddressDto = userAddressDto;
 
 export const updateMyAvatarDto = z.object({
@@ -215,7 +208,6 @@ export type resetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 //
 
-export type UpdateMyProfileInput = z.infer<typeof updateMyProfileDto>;
 export type UpdateMyAddressInput = z.infer<typeof updateMyAddressDto>;
 export type UpdateMyAvatarInput = z.infer<typeof updateMyAvatarDto>;
 export type ChangeMyPasswordInput = z.infer<typeof changeMyPasswordDto>;

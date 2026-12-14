@@ -10,6 +10,7 @@ import {
 import { viewPresetSchema } from '~/shared';
 import { productFromDbSchema } from '~/shared/schema/product.schema';
 import { productSearchParamSchema } from './product.schema';
+import { PRODUCT_DETAIL_SELECT } from './product.select';
 import {
   getFilterProductService,
   getGroupedByCategoriesService,
@@ -44,6 +45,14 @@ export const productRouter = createTRPCRouter({
     .input(productSearchParamSchema.extend({ cursor: z.any().optional() }))
     .query(async ({ ctx, input }) => await listInfiniteProductService(ctx.db, input)),
 
+  getGallery: publicProcedure.input(z.string()).query(async ({ ctx, input }) => {
+    return await ctx.db.product.findFirst({
+      where: { OR: [{ id: input }, { tag: input }] },
+      select: {
+        imageForEntities: PRODUCT_DETAIL_SELECT['imageForEntities']
+      }
+    });
+  }),
   getGroupedByCategories: publicProcedure
     .input(
       z.object({

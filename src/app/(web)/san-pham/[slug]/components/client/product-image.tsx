@@ -4,10 +4,10 @@ import { Box, Flex, Paper, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import Image from 'next/image';
 import { memo, useState } from 'react';
-import { ImageZoomModal } from '~/components/modals/modal-zoom-image';
 import { ShareSocials } from '~/components/common/share-social';
-import { breakpoints } from '~/shared/constants/common.constants';
+import { ImageZoomModal } from '~/components/modals/modal-zoom-image';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { breakpoints } from '~/shared/constants/common.constants';
 export default memo(function ProductImage({
   thumbnail,
   gallery,
@@ -55,13 +55,13 @@ export default memo(function ProductImage({
             top={0}
             left={0}
           >
-            {displayImages.map((item, index) => (
+            {displayImages.map(item => (
               <Paper
                 w={110}
                 h={110}
                 withBorder
                 pos={'relative'}
-                key={index}
+                key={item}
                 onClick={() => handleThumbnailClick(item)}
                 className={`cursor-pointer overflow-hidden ${item === currentImage ? 'border-2 border-mainColor' : ''}`}
               >
@@ -115,7 +115,7 @@ export default memo(function ProductImage({
               />
             </Paper>
             <Box mt='md'>
-              <ShareSocials data={{ tag }} />
+              <ShareSocials pathname={`san-pham/${tag || ''}`} />
             </Box>
           </Flex>
         </Paper>

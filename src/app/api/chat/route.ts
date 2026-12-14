@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { formatMinutesToTimeDisplay } from '~/lib/helpers/ui/minutes-to-timeOfDay';
 
 import { callOpenRouter, cleanJSON, parseProductFilter } from '~/lib/integrations/ai/chat';
 
@@ -157,15 +158,15 @@ export async function POST(req: Request) {
 
     const today = new Date().getDay();
 
-    const todayOpeningHour = restaurant?.openingHours?.find(item => item.dayOfWeek === String(today));
+    const todayOpeningHour = restaurant?.openingHours?.find(item => item.dayOfWeek == today);
 
     const restaurantInfo = {
       name: restaurant?.name || 'Phụng Food',
       address: restaurant?.address || 'Đang cập nhật',
       phone: restaurant?.phone || 'Đang cập nhật',
       email: restaurant?.email || 'Đang cập nhật',
-      openTime: todayOpeningHour?.openTime || 'Đang cập nhật',
-      closeTime: todayOpeningHour?.closeTime || 'Đang cập nhật'
+      openTime: formatMinutesToTimeDisplay(todayOpeningHour?.openTime) || 'Đang cập nhật',
+      closeTime: formatMinutesToTimeDisplay(todayOpeningHour?.closeTime) || 'Đang cập nhật'
     };
 
     const productsResult = await listProductService(db, {

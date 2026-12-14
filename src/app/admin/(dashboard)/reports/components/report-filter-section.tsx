@@ -2,7 +2,7 @@
 import { Box, Flex, Group, Paper, Select, Text, Title } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { IconReport } from '@tabler/icons-react';
-import { ManipulateType } from 'dayjs';
+import { ManipulateType, OpUnitType } from 'dayjs';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { ExportReports } from '~/app/admin/(dashboard)/reports/components/export-reports-btn';
@@ -82,7 +82,7 @@ export const FilterSectionReport = () => {
                   const endTime = dayjs().toDate().getTime();
                   const startTime = dayjs()
                     .subtract(unit !== 'month' ? periodSize : periodSize - 1, unit)
-                    .startOf(unit as any)
+                    .startOf(unit as OpUnitType)
                     .toDate()
                     .getTime();
                   params.set('startTime', startTime.toString());

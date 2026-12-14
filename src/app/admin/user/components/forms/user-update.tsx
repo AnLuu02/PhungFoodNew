@@ -23,10 +23,10 @@ import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
 export default function UserUpdate({
-  email,
+  user,
   setOpened
 }: {
-  email?: string;
+  user: UserDetail;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const openModal = useModalStore(s => s.open);
@@ -35,9 +35,6 @@ export default function UserUpdate({
     message: ''
   });
   const { data: session } = useSession();
-  const { data } = api.User.admin.getByIdOrEmail.useQuery({ key: String(email), view: 'detail' }, { enabled: !!email });
-
-  const user = data as UserDetail;
 
   const pathname = usePathname();
   const formFields = useForm<UserUpdateInput>({
@@ -88,7 +85,8 @@ export default function UserUpdate({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn thực hiện thao tác thành công.');
       setOpened(false);
-      utils.User.invalidate();
+      utils.User.admin.list.invalidate();
+      utils.User.admin.getSummary.invalidate();
     },
     onError: e => {
       setError({
@@ -266,7 +264,7 @@ export default function UserUpdate({
                 />
               </GridCol>
               <GridCol span={12}>
-                <AddressSection control={formFields.control} setValue={formFields.setValue} cols={3} />
+                <AddressSection cols={3} />
               </GridCol>
               <GridCol span={4}>
                 <Controller

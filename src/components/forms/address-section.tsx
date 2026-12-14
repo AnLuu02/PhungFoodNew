@@ -1,21 +1,12 @@
 import { Select, SimpleGrid, Textarea } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useEffect } from 'react';
-import { Controller, useWatch } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { useDistricts, useProvinces, useWards } from '~/components/hooks/use-fetch';
 import { District, Province, Ward } from '~/shared';
 
-export default function AddressSection({
-  control,
-  setValue,
-  cols,
-  name = 'address'
-}: {
-  control: any;
-  cols?: number;
-  setValue: any;
-  name?: string;
-}) {
+export default function AddressSection({ cols, name = 'address' }: { cols?: number; name?: string }) {
+  const { control, setValue } = useFormContext();
   const validName = name.includes('address') ? name : name + '.address';
   const address = useWatch({ control, name: validName });
   const { provinces, getProvince } = useProvinces();

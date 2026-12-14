@@ -17,7 +17,7 @@ import { IconArrowLeft } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { SubmitHandler, useForm } from 'react-hook-form';
+import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { CartItemPayment } from '~/app/(web)/thanh-toan/components/cart-item-payment';
 import { DeliveryCard } from '~/app/(web)/thanh-toan/components/delivery-card';
@@ -82,7 +82,7 @@ export default function CheckoutClient({ order }: { order: OrderDetail }) {
     });
   }, [order]);
 
-  const { control, setValue, handleSubmit, reset } = useForm<DeliveryCheckout>({
+  const formFields = useForm<DeliveryCheckout>({
     resolver: zodResolver(
       z.object({
         delivery: baseDeliverySchema.omit({ orderId: true }),
@@ -104,7 +104,7 @@ export default function CheckoutClient({ order }: { order: OrderDetail }) {
 
   useEffect(() => {
     if (order?.id && order?.delivery) {
-      reset({
+      formFields.reset({
         paymentId: order?.payment?.id,
         delivery: {
           ...order?.delivery,
@@ -129,99 +129,101 @@ export default function CheckoutClient({ order }: { order: OrderDetail }) {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit as any)}>
-      <Grid>
-        <GridCol span={{ base: 12, sm: 6, md: 8, lg: 4 }} className='h-fit'>
-          <DeliveryCard control={control} setValue={setValue} name={'delivery'} />
-        </GridCol>
+    <FormProvider {...formFields}>
+      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+        <Grid>
+          <GridCol span={{ base: 12, sm: 6, md: 8, lg: 4 }} className='h-fit'>
+            <DeliveryCard />
+          </GridCol>
 
-        <GridCol span={{ base: 12, sm: 6, md: 8, lg: 4 }} className='sticky top-[80px] h-fit'>
-          <PaymentForm control={control} />
-        </GridCol>
-        <GridCol span={{ base: 12, sm: 6, md: 4, lg: 4 }} className='sticky top-[80px] h-fit'>
-          <Card shadow='sm' withBorder>
-            <Stack gap={'md'}>
-              <Title order={2} className='font-quicksand text-xl'>
-                Đơn hàng ({order?.orderItems?.length || 0} sản phẩm)
-              </Title>
-              <ScrollAreaAutosize mah={220} px='0' scrollbarSize={5}>
-                <Stack gap={'md'} py={'sm'} className='overflow-x-hidden'>
-                  {order?.orderItems?.map((item, index: number) => (
-                    <CartItemPayment
-                      key={index}
-                      isPayment={true}
-                      item={{
-                        product: {
-                          id: item?.productId,
-                          name: item?.productName,
-                          price: toNumber(item?.unitPrice),
-                          discount: toNumber(item?.discount),
-                          thumbnail: item?.productImage ?? ''
-                        },
-                        note: item?.note ?? undefined,
-                        quantity: item.quantity
-                      }}
-                    />
-                  ))}
-                </Stack>
-              </ScrollAreaAutosize>
-              <Divider />
-              <Stack gap='xs'>
-                <Group justify='space-between'>
-                  <Text size='md' fw={700}>
-                    Tạm tính
-                  </Text>
-                  <Text size='md' fw={700}>
-                    {formatPriceLocaleVi(totalOriginalPrice)}
-                  </Text>
-                </Group>
-                <Group justify='space-between'>
-                  <Text size='md' fw={700}>
-                    Giảm giá sản phẩm:
-                  </Text>
-                  <Text size='md' fw={700}>
-                    -{formatPriceLocaleVi(totalProductDiscount)}
-                  </Text>
-                </Group>
-
-                <Group justify='space-between'>
-                  <Text size='md' fw={700}>
-                    Khuyến mãi:
-                  </Text>
-                  <Text size='md' fw={700}>
-                    -{formatPriceLocaleVi(totalVoucherAmount || 0)}
-                  </Text>
-                </Group>
-                <Group justify='space-between' className='mb-2'>
-                  <Text size='md' fw={700}>
-                    Thuế (10%):
-                  </Text>
-                  <Text size='md' fw={700}>
-                    {formatPriceLocaleVi(tax)}
-                  </Text>
-                </Group>
+          <GridCol span={{ base: 12, sm: 6, md: 8, lg: 4 }} className='sticky top-[80px] h-fit'>
+            <PaymentForm />
+          </GridCol>
+          <GridCol span={{ base: 12, sm: 6, md: 4, lg: 4 }} className='sticky top-[80px] h-fit'>
+            <Card shadow='sm' withBorder>
+              <Stack gap={'md'}>
+                <Title order={2} className='font-quicksand text-xl'>
+                  Đơn hàng ({order?.orderItems?.length || 0} sản phẩm)
+                </Title>
+                <ScrollAreaAutosize mah={220} px='0' scrollbarSize={5}>
+                  <Stack gap={'md'} py={'sm'} className='overflow-x-hidden'>
+                    {order?.orderItems?.map(item => (
+                      <CartItemPayment
+                        key={item.id + 'order-item-checkout'}
+                        isPayment={true}
+                        item={{
+                          product: {
+                            id: item?.productId,
+                            name: item?.productName,
+                            price: toNumber(item?.unitPrice),
+                            discount: toNumber(item?.discount),
+                            thumbnail: item?.productImage ?? ''
+                          },
+                          note: item?.note ?? undefined,
+                          quantity: item.quantity
+                        }}
+                      />
+                    ))}
+                  </Stack>
+                </ScrollAreaAutosize>
                 <Divider />
+                <Stack gap='xs'>
+                  <Group justify='space-between'>
+                    <Text size='md' fw={700}>
+                      Tạm tính
+                    </Text>
+                    <Text size='md' fw={700}>
+                      {formatPriceLocaleVi(totalOriginalPrice)}
+                    </Text>
+                  </Group>
+                  <Group justify='space-between'>
+                    <Text size='md' fw={700}>
+                      Giảm giá sản phẩm:
+                    </Text>
+                    <Text size='md' fw={700}>
+                      -{formatPriceLocaleVi(totalProductDiscount)}
+                    </Text>
+                  </Group>
 
-                <Group justify='space-between'>
-                  <Text size='md' fw={700}>
-                    Tổng cộng
-                  </Text>
-                  <Text size='xl' fw={700} className='text-red-500'>
-                    {formatPriceLocaleVi(finalAmount)}
-                  </Text>
-                </Group>
+                  <Group justify='space-between'>
+                    <Text size='md' fw={700}>
+                      Khuyến mãi:
+                    </Text>
+                    <Text size='md' fw={700}>
+                      -{formatPriceLocaleVi(totalVoucherAmount || 0)}
+                    </Text>
+                  </Group>
+                  <Group justify='space-between' className='mb-2'>
+                    <Text size='md' fw={700}>
+                      Thuế (10%):
+                    </Text>
+                    <Text size='md' fw={700}>
+                      {formatPriceLocaleVi(tax)}
+                    </Text>
+                  </Group>
+                  <Divider />
+
+                  <Group justify='space-between'>
+                    <Text size='md' fw={700}>
+                      Tổng cộng
+                    </Text>
+                    <Text size='xl' fw={700} className='text-red-500'>
+                      {formatPriceLocaleVi(finalAmount)}
+                    </Text>
+                  </Group>
+                </Stack>
+
+                <Flex gap={0} justify='space-between' wrap={'nowrap'}>
+                  <Button variant='subtle' leftSection={<IconArrowLeft size={16} />} component={Link} href='/gio-hang'>
+                    Giỏ hàng
+                  </Button>
+                  <Button size='md' type='submit' loading={loading} children={'THANH TOÁN'} />
+                </Flex>
               </Stack>
-
-              <Flex gap={0} justify='space-between' wrap={'nowrap'}>
-                <Button variant='subtle' leftSection={<IconArrowLeft size={16} />} component={Link} href='/gio-hang'>
-                  Giỏ hàng
-                </Button>
-                <Button size='md' type='submit' loading={loading} children={'THANH TOÁN'} />
-              </Flex>
-            </Stack>
-          </Card>
-        </GridCol>
-      </Grid>
-    </form>
+            </Card>
+          </GridCol>
+        </Grid>
+      </form>
+    </FormProvider>
   );
 }

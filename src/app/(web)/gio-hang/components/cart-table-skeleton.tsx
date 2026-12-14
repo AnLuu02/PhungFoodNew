@@ -18,7 +18,7 @@ export function CartTableSkeleton() {
         {Array(5)
           .fill(0)
           .map((_, index) => (
-            <Table.Tr key={index}>
+            <Table.Tr key={index + 'skeleton-cart-table'}>
               <Table.Td>
                 <Group wrap='nowrap' align='center'>
                   <Paper

@@ -235,7 +235,7 @@ export default function TableReview() {
                   </Table.Td>
                   <Table.Td className='text-sm'>
                     <Group>
-                      <UpdateReviewButton id={item.id} />
+                      <UpdateReviewButton review={item} />
                       <DeleteReviewButton id={item.id} />
                     </Group>
                   </Table.Td>

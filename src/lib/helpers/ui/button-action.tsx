@@ -16,7 +16,7 @@ type HandleOptions = {
   };
 };
 
-const modalConfigs: Record<'delete' | 'confirm' | 'edit', Record<any, string>> = {
+const modalConfigs: Record<'delete' | 'confirm' | 'edit', Record<string, string>> = {
   delete: {
     title: 'Xác nhận xóa dữ liệu?',
     children:

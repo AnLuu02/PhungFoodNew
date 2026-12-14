@@ -19,7 +19,13 @@ import {
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ImageClientInput } from '~/shared/schema/image.schema';
-import { UserInput, UserUpdateInput } from '~/shared/schema/user.schema';
+import {
+  ProfileAddressInput,
+  ProfileBasicInput,
+  UserInput,
+  UserProfileUpdateInput,
+  UserUpdateInput
+} from '~/shared/schema/user.schema';
 import {
   AdminAdjustPointsInput,
   AdminAssignRoleInput,
@@ -32,9 +38,7 @@ import {
   ListUserInput,
   RequestOtpInput,
   resetPasswordInput,
-  UpdateMyAddressInput,
   UpdateMyAvatarInput,
-  UpdateMyProfileInput,
   UserOptionsInput,
   VerifyEmailOtpInput
 } from './user.schema';
@@ -908,7 +912,8 @@ export const getMyProfileService = async (db: PrismaClient, userId: string) => {
   return user;
 };
 
-export const updateMyProfileService = async (db: PrismaClient, userId: string, input: UpdateMyProfileInput) => {
+export const updateBasicInfoService = async (db: PrismaClient, userId: string, input: ProfileBasicInput) => {
+  const { gender, name, phone, avatarImage, dateOfBirth } = input;
   const before = await db.user.findFirst({
     where: { id: userId, deletedAt: null },
     select: USER_SAFE_SELECT
@@ -924,10 +929,22 @@ export const updateMyProfileService = async (db: PrismaClient, userId: string, i
   const after = await db.user.update({
     where: { id: userId },
     data: {
-      ...(input.name !== undefined ? { name: input.name } : {}),
-      ...(input.phone !== undefined ? { phone: input.phone } : {}),
-      ...(input.gender !== undefined ? { gender: input.gender } : {}),
-      ...(input.dateOfBirth !== undefined ? { dateOfBirth: input.dateOfBirth } : {})
+      ...(name !== undefined ? { name: name } : {}),
+      ...(phone !== undefined ? { phone: phone } : {}),
+      ...(gender !== undefined ? { gender: gender } : {}),
+      ...(dateOfBirth !== undefined ? { dateOfBirth: dateOfBirth } : {}),
+      ...(avatarImage !== undefined
+        ? {
+            avatarImage: {
+              connectOrCreate: {
+                where: {
+                  publicId: String(avatarImage.publicId)
+                },
+                create: { ...avatarImage, url: avatarImage?.url ?? '' }
+              }
+            }
+          }
+        : {})
     },
     select: USER_SAFE_SELECT
   });
@@ -938,7 +955,61 @@ export const updateMyProfileService = async (db: PrismaClient, userId: string, i
   };
 };
 
-export const updateMyAddressService = async (db: PrismaClient, userId: string, input: UpdateMyAddressInput) => {
+export const updateMyProfileService = async (db: PrismaClient, userId: string, input: UserProfileUpdateInput) => {
+  const { gender, name, phone, address, avatarImage, dateOfBirth } = input;
+  const before = await db.user.findFirst({
+    where: { id: userId, deletedAt: null },
+    select: USER_SAFE_SELECT
+  });
+
+  if (!before) {
+    throw new TRPCError({
+      code: 'NOT_FOUND',
+      message: 'Không tìm thấy tài khoản.'
+    });
+  }
+
+  const after = await db.user.update({
+    where: { id: userId },
+    data: {
+      ...(name !== undefined ? { name: name } : {}),
+      ...(phone !== undefined ? { phone: phone } : {}),
+      ...(gender !== undefined ? { gender: gender } : {}),
+      ...(dateOfBirth !== undefined ? { dateOfBirth: dateOfBirth } : {}),
+      ...(avatarImage !== undefined
+        ? {
+            avatarImage: {
+              connectOrCreate: {
+                where: {
+                  publicId: String(avatarImage.publicId)
+                },
+                create: { ...avatarImage, url: avatarImage?.url ?? '' }
+              }
+            }
+          }
+        : {}),
+
+      ...(address !== undefined
+        ? {
+            address: {
+              upsert: {
+                create: address,
+                update: address
+              }
+            }
+          }
+        : {})
+    },
+    select: USER_SAFE_SELECT
+  });
+
+  return {
+    user: after,
+    metaData: { before, after }
+  };
+};
+
+export const updateMyAddressService = async (db: PrismaClient, userId: string, input: ProfileAddressInput) => {
   const user = await db.user.findFirst({
     where: { id: userId, deletedAt: null },
     select: { id: true, address: true }

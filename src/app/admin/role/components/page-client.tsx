@@ -43,12 +43,6 @@ export default function RoleClient() {
         color: '#446DAE'
       },
 
-      // {
-      //   label: 'Tổng số các quyền',
-      //   value: (permissions ?? []).length,
-      //   icon: IconCategoryPlus,
-      //   color: '#C0A453'
-      // },
       {
         label: 'Tổng số khách hàng',
         value: summaryRoleMap.get(UserRole.CUSTOMER)?.count ?? 0,
@@ -115,9 +109,7 @@ export default function RoleClient() {
       <Tabs
         variant='pills'
         value={activeTab}
-        onChange={value => {
-          changeTab(value as any);
-        }}
+        onChange={value => value && changeTab(value)}
         styles={{
           tab: {
             border: '1px solid ',

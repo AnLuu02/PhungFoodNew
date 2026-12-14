@@ -168,7 +168,7 @@ export const ReportStatistics = () => {
           const IconR = item.icon;
           return (
             <AnalyticsMetricCard
-              key={index}
+              key={item.label + item.currentValue + 'AnalyticsMetricCard'}
               title={item.label}
               value={formatMoneyShort(item.currentValue).toString()}
               descObj={buildChangeRateData(item.changeRate, period as Period)}

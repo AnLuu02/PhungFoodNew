@@ -165,7 +165,7 @@ export default async function Dashboard() {
 
             return (
               <AnalyticsMetricCard
-                key={index}
+                key={item.label + item.currentValue + 'AnalyticsMetricCard'}
                 title={item.label}
                 value={formatMoneyShort(item.currentValue).toString()}
                 descObj={buildChangeRateData(item.changeRate, '_all' as Period)}

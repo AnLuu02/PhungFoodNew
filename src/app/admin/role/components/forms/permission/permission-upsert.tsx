@@ -4,16 +4,16 @@ import { Button, Grid, Textarea, TextInput } from '@mantine/core';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { PermissionOption } from '~/server/modules/permission';
+import { PermissionDetail } from '~/server/modules/permission';
 import { basePermissionSchema, PermissionInput } from '~/shared/schema/permission.schema';
 import { api } from '~/trpc/react';
 
 export default function PermissionUpsert({
   setOpened,
-  permissionId
+  permission
 }: {
   setOpened: Dispatch<SetStateAction<boolean>>;
-  permissionId?: string;
+  permission?: PermissionDetail;
 }) {
   const {
     control,
@@ -26,12 +26,6 @@ export default function PermissionUpsert({
   });
 
   const utils = api.useUtils();
-  const { data } = api.Permission.getById.useQuery(
-    { id: permissionId || '', view: 'option' },
-    { enabled: !!permissionId }
-  );
-
-  const permissionData = data as PermissionOption;
 
   const mutation = api.Permission.upsertPermission.useMutation({
     onSuccess: () => {
@@ -45,15 +39,15 @@ export default function PermissionUpsert({
   });
 
   useEffect(() => {
-    if (permissionData) {
+    if (permission) {
       reset({
-        viName: permissionData.viName || '',
-        name: permissionData.name || '',
-        description: permissionData.description || '',
-        id: permissionData.id || ''
+        viName: permission.viName || '',
+        name: permission.name || '',
+        description: permission.description || '',
+        id: permission.id || ''
       });
     }
-  }, [permissionData, reset]);
+  }, [permission, reset]);
 
   const onSubmit: SubmitHandler<PermissionInput> = async data => {
     try {

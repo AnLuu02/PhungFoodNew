@@ -1,84 +1,116 @@
-import { Badge, Box, Flex, Paper, Switch, Text, TextInput } from '@mantine/core';
+import { Badge, Box, Flex, NumberInput, Paper, Switch, Text, Tooltip } from '@mantine/core';
 import { Controller, useFormContext } from 'react-hook-form';
+import { formatMinutesToTimeDisplay } from '~/lib/helpers/ui/minutes-to-timeOfDay';
+import { OpeningHourSafe } from '~/server/modules/restaurant/opening-hours';
 
-export const OpeningTabItems = ({ item, index }: { item: any; index: number }) => {
+export const OpeningTabItems = ({ item, index }: { item: OpeningHourSafe; index: number }) => {
   const { control, watch } = useFormContext();
+
   const name = `openingHours.${index}`;
   const watchedOpeningHour = watch(name);
-  return (
-    <>
-      <Paper
-        component='label'
-        htmlFor={`openingTime_${index}`}
-        withBorder
-        key={index}
-        className='flex items-center gap-4 bg-gray-100 p-4 dark:bg-dark-card'
-        mih={83}
-      >
-        <Box className='w-24'>
-          <Text fw={600} className='font-medium capitalize'>
-            {item?.viNameDay}
-          </Text>
-        </Box>
-        <Controller
-          control={control}
-          name={`${name}.viNameDay`}
-          render={({ field, fieldState }) => (
-            <TextInput {...field} className='hidden' error={fieldState.error?.message} />
-          )}
-        />
-        <Controller
-          control={control}
-          name={`${name}.isClosed`}
-          render={({ field, fieldState }) => (
-            <Flex align={'center'} gap={'xl'}>
-              <Switch
-                id={`openingTime_${index}`}
-                checked={!field.value}
-                onChange={event => field.onChange(!event.currentTarget.checked)}
-                onBlur={field.onBlur}
-                name={field.name}
-                error={fieldState.error?.message}
-              />
-              <Text size='sm' fw={700}>
-                {watchedOpeningHour?.isClosed ? 'Đóng cửa' : 'Mở cửa'}
-              </Text>
-            </Flex>
-          )}
-        />
 
-        {!watchedOpeningHour?.isClosed && (
-          <Box className='flex items-center gap-2'>
-            <Controller
-              control={control}
-              name={`${name}.openTime`}
-              render={({ field, fieldState }) => (
-                <TextInput {...field} type='time' className='w-32' error={fieldState.error?.message} />
-              )}
+  const renderTimeInput = (fieldName: 'openTime' | 'closeTime', label: string) => (
+    <Controller
+      control={control}
+      name={`${name}.${fieldName}`}
+      render={({ field, fieldState }) => {
+        const minutes = Number(field.value ?? 0);
+
+        return (
+          <Box className='w-32'>
+            <NumberInput
+              label={label}
+              placeholder='480'
+              min={0}
+              max={1440}
+              step={15}
+              clampBehavior='strict'
+              allowDecimal={false}
+              allowNegative={false}
+              value={field.value ?? ''}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              name={field.name}
+              error={fieldState.error?.message}
+              rightSection={
+                <Tooltip label='Đơn vị: phút tính từ 00:00'>
+                  <Text size='xs' c='dimmed'>
+                    phút
+                  </Text>
+                </Tooltip>
+              }
             />
-            <Text size='sm' fw={700}>
-              đến
+
+            <Text size='xs' c='blue' fw={600} mt={4} ta='center'>
+              {field.value !== '' && field.value != null ? formatMinutesToTimeDisplay(minutes) : '--:--'}
             </Text>
-            <Controller
-              control={control}
-              name={`${name}.closeTime`}
-              render={({ field, fieldState }) => (
-                <TextInput type='time' {...field} className='w-32' error={fieldState.error?.message} />
-              )}
-            />
           </Box>
-        )}
+        );
+      }}
+    />
+  );
 
-        <Box className='ml-auto'>
-          <Badge
-            size='lg'
-            bg={watchedOpeningHour?.isClosed ? 'red' : ''}
-            variant={watchedOpeningHour?.isClosed ? 'filled' : 'default'}
-          >
-            {watchedOpeningHour?.isClosed ? 'Đã đóng cừa' : `${item?.openTime} - ${item?.closeTime}`}
-          </Badge>
+  return (
+    <Paper
+      component='div'
+      withBorder
+      key={index}
+      className='flex items-center gap-4 bg-gray-100 p-4 dark:bg-dark-card'
+      mih={100}
+    >
+      <Box className='w-24 shrink-0'>
+        <Text fw={600} className='font-medium capitalize'>
+          {item?.viNameDay}
+        </Text>
+      </Box>
+
+      <Controller
+        control={control}
+        name={`${name}.viNameDay`}
+        render={({ field }) => <input type='hidden' {...field} />}
+      />
+
+      <Controller
+        control={control}
+        name={`${name}.isClosed`}
+        render={({ field, fieldState }) => (
+          <Flex align='center' gap='sm' className='shrink-0'>
+            <Switch
+              checked={!field.value}
+              onChange={event => field.onChange(!event.currentTarget.checked)}
+              onBlur={field.onBlur}
+              name={field.name}
+              error={fieldState.error?.message}
+            />
+
+            <Text size='sm' fw={700}>
+              {watchedOpeningHour?.isClosed ? 'Đóng cửa' : 'Mở cửa'}
+            </Text>
+          </Flex>
+        )}
+      />
+
+      {!watchedOpeningHour?.isClosed && (
+        <Box className='flex items-center gap-3'>
+          {renderTimeInput('openTime', 'Mở cửa')}
+
+          <Text size='sm' fw={700} mt={-15}>
+            đến
+          </Text>
+
+          {renderTimeInput('closeTime', 'Đóng cửa')}
         </Box>
-      </Paper>
-    </>
+      )}
+
+      <Box className='ml-auto shrink-0'>
+        <Badge size='lg' color={watchedOpeningHour?.isClosed ? 'red' : 'blue'} variant='light'>
+          {watchedOpeningHour?.isClosed
+            ? 'Đã đóng cửa'
+            : `${formatMinutesToTimeDisplay(watchedOpeningHour?.openTime ?? 0)} - ${formatMinutesToTimeDisplay(
+                watchedOpeningHour?.closeTime ?? 0
+              )}`}
+        </Badge>
+      </Box>
+    </Paper>
   );
 };

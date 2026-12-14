@@ -6,6 +6,8 @@ import { IconChevronLeft, IconChevronRight, IconFile, IconPlus, IconTrash } from
 import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { ImageAddition } from '~/app/admin/product/components/forms/gallery-upsert';
+import { BannerDetail } from '~/server/modules/restaurant/banners';
+import { StatusImageAction } from '~/shared';
 
 export const CarouselGallery = ({
   onDeleted,
@@ -13,26 +15,26 @@ export const CarouselGallery = ({
   mode = 'edit'
 }: {
   onDeleted?: (value: string[]) => void;
-  galleries?: any;
+  galleries?: BannerDetail['imageForEntities'];
   mode?: 'view' | 'edit';
 }) => {
   const formFields = useFormContext();
   const [galleryAddition, setGalleryAddition] = useState<ImageAddition[] | null>(null);
   const [delPublicIds, serDelPublicIds] = useState<string[]>([]);
-  const galleryFromDb = formFields.watch('gallery');
+  const galleryFromDb = formFields.watch('gallery') as BannerDetail['imageForEntities'];
   const galleryFileInput = formFields.watch('galleryInput');
 
   useEffect(() => {
     const currentData = mode == 'edit' ? galleryFromDb : galleries;
     if (currentData) {
       setGalleryAddition([
-        ...currentData.map((imageForEntity: any) => ({
+        ...currentData.map(imageForEntity => ({
           imageForEntityId: imageForEntity?.id,
           image: {
             url: imageForEntity?.image?.url,
-            publicId: imageForEntity?.image?.publicId
+            publicId: imageForEntity?.image?.publicId ?? undefined
           },
-          status: imageForEntity?.status
+          status: StatusImageAction.EXISTING
         }))
       ]);
     } else {

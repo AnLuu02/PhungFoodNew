@@ -10,19 +10,12 @@ import { baseMaterialSchema, MaterialInput } from '~/shared/schema/material.sche
 import { api } from '~/trpc/react';
 
 export default function MaterialUpsert({
-  materialId,
+  material,
   setOpened
 }: {
-  materialId?: string;
+  material?: MaterialSafe;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Material.getByIdOrTag.useQuery(
-    { key: String(materialId), view: 'safe' },
-    { enabled: !!materialId }
-  );
-
-  const material = data as MaterialSafe;
-
   const {
     control,
     handleSubmit,

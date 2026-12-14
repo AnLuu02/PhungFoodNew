@@ -36,7 +36,7 @@ export const ThemeTypography = ({
             value={theme.fontFamily}
             label='Font Family'
             onChange={value => setTheme({ ...theme, fontFamily: value! })}
-            data={fontOptions.map((font: any) => ({
+            data={fontOptions.map(font => ({
               value: font.value,
               label: font.name
             }))}

@@ -1,12 +1,10 @@
-export const VNPAY_RESPONSE_CODES: Record<
-  string,
-  {
-    title: string;
-    description: string;
-    userMessage: string;
-    type: 'success' | 'failed' | 'warning';
-  }
-> = {
+export type VNPAY_RESPONSE_VALUE_CODES = {
+  title: string;
+  description: string;
+  userMessage: string;
+  type: 'success' | 'failed' | 'warning';
+};
+export const VNPAY_RESPONSE_CODES: Record<string, VNPAY_RESPONSE_VALUE_CODES> = {
   '00': {
     title: 'Thanh toán thành công',
     description: 'Giao dịch đã được VNPay ghi nhận thành công.',

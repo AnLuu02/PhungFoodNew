@@ -100,7 +100,7 @@ export default function TableSubCategory() {
                   </Table.Td>
                   <Table.Td className='text-sm'>
                     <Group>
-                      <UpdateSubCategoryButton id={item.id} />
+                      <UpdateSubCategoryButton subCategory={item} />
                       <DeleteSubCategoryButton id={item.id} />
                     </Group>
                   </Table.Td>

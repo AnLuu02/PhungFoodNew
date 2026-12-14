@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
-import { BANNER_DETAIL_SELECT, BANNER_OPTION_SELECT, BANNER_SAFE_SELECT } from './theme.select';
+import { THEME_DETAIL_SELECT, THEME_OPTION_SELECT, THEME_SAFE_SELECT } from './theme.select';
 
-export type BannerOption = Prisma.BannerGetPayload<{ select: typeof BANNER_OPTION_SELECT }>;
-export type BannerSafe = Prisma.BannerGetPayload<{ select: typeof BANNER_SAFE_SELECT }>;
-export type BannerDetail = Prisma.BannerGetPayload<{ select: typeof BANNER_DETAIL_SELECT }>;
+export type ThemeOption = Prisma.ThemeGetPayload<{ select: typeof THEME_OPTION_SELECT }>;
+export type ThemeSafe = Prisma.ThemeGetPayload<{ select: typeof THEME_SAFE_SELECT }>;
+export type ThemeDetail = Prisma.ThemeGetPayload<{ select: typeof THEME_DETAIL_SELECT }>;

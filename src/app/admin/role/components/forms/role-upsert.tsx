@@ -20,7 +20,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import FilterSection from '~/app/admin/role/components/sections/filter-section';
 import PermissionSection from '~/app/admin/role/components/sections/permission-section';
-import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
+import { FilterPermission, SelectedPermissions, StateActionModal } from '~/app/admin/role/components/types';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
@@ -31,18 +31,12 @@ import { api } from '~/trpc/react';
 
 export default function RoleUpsert({
   setOpened,
-  roleId
+  role
 }: {
-  roleId?: string;
-  setOpened: Dispatch<SetStateAction<any>>;
+  role?: RoleDetail;
+  setOpened: Dispatch<SetStateAction<StateActionModal | null>>;
 }) {
   const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery({ isAll: true, view: 'option', sort: [] });
-  const { data, isLoading: isLoadingRole } = api.Role.admin.getById.useQuery(
-    { id: roleId || '', view: 'detail' },
-    { enabled: !!roleId }
-  );
-
-  const role = data as RoleDetail;
   const permissions = (fetchPermissions?.items ?? []) as PermissionOption[];
 
   const [searchValue, setSearchValue] = useState('');
@@ -129,7 +123,7 @@ export default function RoleUpsert({
     setSelectedPermissions(values);
   }, []);
 
-  if (isLoadingRole || isLoading) {
+  if (isLoading) {
     return <ModalUpsertSkeleton />;
   }
   return (

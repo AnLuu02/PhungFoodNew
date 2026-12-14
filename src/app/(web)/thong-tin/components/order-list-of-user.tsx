@@ -51,9 +51,9 @@ const moreOrderTabs = [
   { value: OrderStatus.CANCELLED, label: 'Đã hủy' }
 ];
 
-export function OrderList() {
+export function OrderListOfUser() {
   const { data, isLoading } = api.Order.list.useQuery({ onlyMine: true, isAll: true, view: 'safe' });
-  const [activeTab, setActiveTab] = useState<string>('all');
+  const [activeTab, setActiveTab] = useState<string | null>('all');
   const isMoreActive = moreOrderTabs.some(tab => tab.value === activeTab);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(5);
@@ -312,12 +312,7 @@ export function OrderList() {
         >
           <Box className='absolute -right-24 -top-24 h-64 w-64 rounded-full bg-mainColor/10 blur-3xl' />
 
-          <Tabs
-            variant='unstyled'
-            value={activeTab}
-            onChange={value => setActiveTab(value as any)}
-            className='relative'
-          >
+          <Tabs variant='unstyled' value={activeTab} onChange={value => setActiveTab(value)} className='relative'>
             <Flex
               align={{ base: 'stretch', md: 'center' }}
               justify='space-between'
@@ -397,7 +392,7 @@ export function OrderList() {
                       return (
                         <Menu.Item
                           key={tab.value}
-                          onClick={() => setActiveTab(tab.value as any)}
+                          onClick={() => setActiveTab(tab.value)}
                           leftSection={active ? <IconCheck size={16} /> : null}
                           className={active ? 'font-bold text-mainColor' : ''}
                         >

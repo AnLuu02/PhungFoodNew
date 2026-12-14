@@ -5,6 +5,7 @@ import { CreateUserButton } from '~/app/admin/user/components/button';
 import TableUser from '~/app/admin/user/components/tables/table-user';
 import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
 import { DirectUserSortField } from '~/server/modules/user';
+import { UserRole } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {
@@ -28,7 +29,7 @@ export default async function UserManagementPage({
   const limit = searchParams?.limit ?? '5';
   const sort = buildSortStandard<DirectUserSortField>(searchParams?.sort);
   const status = searchParams?.status ? (searchParams?.status as 'active' | 'inactive') : undefined;
-  const role = searchParams?.role ? (searchParams?.role as any) : undefined;
+  const role = searchParams?.role ? searchParams?.role : undefined;
 
   await Promise.allSettled([
     api.User.admin.list.prefetch({
@@ -36,7 +37,7 @@ export default async function UserManagementPage({
       limit: +limit,
       search: s,
       status,
-      role: Array.isArray(role) ? role : [role],
+      role: (Array.isArray(role) ? role : [role]) as (keyof typeof UserRole)[],
       sort,
       view: 'safe'
     }),

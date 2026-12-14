@@ -183,7 +183,7 @@ export default function TableProduct() {
                 </Group>
 
                 <Group gap={6} wrap='nowrap'>
-                  <UpdateProductButton id={item.id} />
+                  <UpdateProductButton product={item} />
                   <DeleteProductButton id={item.id} />
                 </Group>
               </Group>

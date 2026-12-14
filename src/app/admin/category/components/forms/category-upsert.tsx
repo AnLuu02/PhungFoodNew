@@ -4,18 +4,17 @@ import { Button, Grid, GridCol, Switch, Textarea, TextInput } from '@mantine/cor
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { CategorySafe } from '~/shared';
 import { baseCategorySchema, CategoryInput } from '~/shared/schema/category.schema';
 import { api } from '~/trpc/react';
 
 export default function CategoryUpsert({
-  categoryId,
+  category,
   setOpened
 }: {
-  categoryId?: string;
+  category?: CategorySafe;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Category.getByIdOrTag.useQuery(String(categoryId), { enabled: !!categoryId });
-
   const {
     control,
     handleSubmit,
@@ -32,16 +31,16 @@ export default function CategoryUpsert({
     }
   });
   useEffect(() => {
-    if (data?.id) {
+    if (category?.id) {
       reset({
-        id: data.id,
-        name: data?.name,
-        isActive: data?.isActive || false,
-        tag: data?.tag,
-        description: data?.description || ''
+        id: category.id,
+        name: category?.name,
+        isActive: category?.isActive || false,
+        tag: category?.tag,
+        description: category?.description || ''
       });
     }
-  }, [data, reset]);
+  }, [category, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Category.upsert.useMutation({

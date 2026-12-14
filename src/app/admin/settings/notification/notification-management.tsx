@@ -91,7 +91,7 @@ export default function NotificationManagement() {
       <ViewNotificationDetail
         opened={showViewDialog.open}
         onClose={() => setShowViewDialog({ open: false })}
-        selectedNotification={showViewDialog.notification as any}
+        selectedNotification={showViewDialog.notification}
         role='admin'
       />
       <Stack>

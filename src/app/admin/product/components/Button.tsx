@@ -3,9 +3,10 @@
 import { ActionIcon, Button, Modal, ScrollAreaAutosize, Title } from '@mantine/core';
 import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
-import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
-import { api } from '~/trpc/react';
 import ProductUpsert from '~/app/admin/product/components/forms/product-upsert';
+import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { ProductDetail } from '~/shared';
+import { api } from '~/trpc/react';
 
 export function CreateProductButton() {
   const [opened, setOpened] = useState(false);
@@ -33,7 +34,7 @@ export function CreateProductButton() {
   );
 }
 
-export function UpdateProductButton({ id }: { id: string }) {
+export function UpdateProductButton({ product }: { product: ProductDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -53,7 +54,7 @@ export function UpdateProductButton({ id }: { id: string }) {
           </Title>
         }
       >
-        <ProductUpsert productId={id.toString()} setOpened={setOpened} />
+        <ProductUpsert product={product} setOpened={setOpened} />
       </Modal>
     </>
   );

@@ -13,6 +13,7 @@ import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { RoleDetail } from '~/server/modules/role';
 import { api } from '~/trpc/react';
+import { StateActionModal } from '../types';
 
 const getRoleTier = (count: number) => {
   if (count > 20) {
@@ -41,7 +42,6 @@ const getRoleTier = (count: number) => {
 
 export const RoleSection = () => {
   const searchParams = useSearchParams();
-
   const s = searchParams.get('s') ?? undefined;
   const page = searchParams.get('page') || '1';
   const limit = searchParams.get('limit') ?? '5';
@@ -54,10 +54,7 @@ export const RoleSection = () => {
     sort: []
   });
 
-  const [selectedRole, setSelectedRole] = useState<{
-    mode: 'update:role' | 'update:permissionForRole';
-    data: RoleDetail;
-  } | null>(null);
+  const [selectedRole, setSelectedRole] = useState<StateActionModal | null>(null);
 
   const currentItems = (data?.items || []) as RoleDetail[];
   const utils = api.useUtils();
@@ -216,9 +213,9 @@ export const RoleSection = () => {
               }
             >
               {selectedRole?.mode === 'update:role' ? (
-                <RoleUpsert roleId={selectedRole?.data?.id} setOpened={setSelectedRole} />
+                <RoleUpsert role={selectedRole?.data as RoleDetail} setOpened={setSelectedRole} />
               ) : (
-                <UpdatePermissionForRole id={selectedRole?.data?.id || ''} setOpened={setSelectedRole} />
+                <UpdatePermissionForRole role={selectedRole?.data as RoleDetail} setOpened={setSelectedRole} />
               )}
             </Modal>
           </Box>

@@ -2,7 +2,7 @@ import { Box, Button, Flex, Group, Paper, Stack, Text, Title } from '@mantine/co
 import Link from 'next/link';
 import { PromotionTabLayout } from '~/components/domain/promotion-tabs-layout';
 
-export function Promotions() {
+export function PromotionOfUser() {
   return (
     <>
       <Paper

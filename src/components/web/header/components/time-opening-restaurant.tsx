@@ -3,13 +3,14 @@
 import { Button } from '@mantine/core';
 import { IconClock } from '@tabler/icons-react';
 import { useMemo } from 'react';
+import { formatMinutesToTimeDisplay } from '~/lib/helpers/ui/minutes-to-timeOfDay';
 import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 
 export const TimeOpeningRestaurant = ({ restaurant }: { restaurant: RestaurantDetail }) => {
   const timeOpen = useMemo(() => {
     const timeIndex = new Date().getDay();
     const timeOpens = restaurant?.openingHours ?? [];
-    const timeOpen = timeOpens.find(item => item?.dayOfWeek === timeIndex?.toString());
+    const timeOpen = timeOpens.find(item => item?.dayOfWeek === timeIndex);
     return {
       ...timeOpen,
       timeIndex
@@ -29,7 +30,7 @@ export const TimeOpeningRestaurant = ({ restaurant }: { restaurant: RestaurantDe
         }}
       >
         {!timeOpen?.isClosed && timeOpen?.openTime && timeOpen?.closeTime
-          ? `MỞ CỬA: ${timeOpen?.openTime} ĐẾN ${timeOpen?.closeTime}`
+          ? `MỞ CỬA: ${formatMinutesToTimeDisplay(timeOpen?.openTime)} ĐẾN ${formatMinutesToTimeDisplay(timeOpen?.closeTime)}`
           : `ĐÃ ĐÓNG CỬA`}
       </Button>
     </>

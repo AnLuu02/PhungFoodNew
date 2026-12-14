@@ -10,13 +10,12 @@ import { ProductOption } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
 export default function ReviewUpsert({
-  reviewId,
+  review,
   setOpened
 }: {
-  reviewId?: string;
+  review?: ReviewSafe;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Review.getById.useQuery({ key: String(reviewId), view: 'safe' }, { enabled: !!reviewId });
   const { data: fetchProducts } = api.Product.list.useQuery({
     isAll: true,
     view: 'option',
@@ -26,7 +25,6 @@ export default function ReviewUpsert({
 
   const users = (fetchUsers?.items ?? []) as UserOption[];
   const products = (fetchProducts?.items ?? []) as ProductOption[];
-  const review = data as ReviewSafe;
 
   const {
     handleSubmit,
@@ -54,7 +52,7 @@ export default function ReviewUpsert({
         comment: review?.comment || ''
       });
     }
-  }, [data, reset]);
+  }, [review, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Review.upsert.useMutation({

@@ -1,11 +1,12 @@
 'use client';
 import { ActionIcon, Button, Modal, Title, Tooltip } from '@mantine/core';
 import { IconEdit, IconKey, IconPlus, IconTrash } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import UpdatePermissionUser from '~/app/admin/user/components/forms/update-permission-user';
 import UserUpdate from '~/app/admin/user/components/forms/user-update';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError } from '~/lib/helpers/ui/toast';
+import { UserDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export function CreateUserButton() {
@@ -34,7 +35,7 @@ export function CreateUserButton() {
   );
 }
 
-export function UpdatePermissions({ email }: { email: any }) {
+export function UpdatePermissions({ user }: { user: UserDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -55,27 +56,14 @@ export function UpdatePermissions({ email }: { email: any }) {
           </Title>
         }
       >
-        <UpdatePermissionUser email={email} setOpened={setOpened} />
+        <UpdatePermissionUser user={user} setOpened={setOpened} />
       </Modal>
     </>
   );
 }
 
-export function UpdateUserButton({
-  email,
-  openedFromClient,
-  setOpenedFromClient
-}: {
-  email: string;
-  openedFromClient?: boolean;
-  setOpenedFromClient?: any;
-}) {
+export function UpdateUserButton({ user }: { user: UserDetail }) {
   const [opened, setOpened] = useState(false);
-  useEffect(() => {
-    if (openedFromClient) {
-      setOpened(true);
-    }
-  }, [openedFromClient]);
   return (
     <>
       <Tooltip label='Cập nhật người dùng'>
@@ -90,7 +78,6 @@ export function UpdateUserButton({
         zIndex={150}
         onClose={() => {
           setOpened(false);
-          openedFromClient && setOpenedFromClient?.(false);
         }}
         title={
           <Title order={2} className='font-quicksand'>
@@ -98,7 +85,7 @@ export function UpdateUserButton({
           </Title>
         }
       >
-        <UserUpdate email={email.toString()} setOpened={setOpened} />
+        <UserUpdate user={user} setOpened={setOpened} />
       </Modal>
     </>
   );

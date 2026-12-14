@@ -19,7 +19,7 @@ type ErrorType = {
 const DEFAULT_ERROR: ErrorType = {
   code: undefined,
   message: '',
-  path: 'current-password' as any
+  path: 'current-password' as ErrorType['path']
 };
 
 export default function PasswordResetForm({ pageProps }: { pageProps: PageAuthProps }) {

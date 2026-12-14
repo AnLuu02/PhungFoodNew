@@ -1,12 +1,22 @@
 import { ActionIcon, Card, Group, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { IconEdit, IconTrash } from '@tabler/icons-react';
-import { useState } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { iconMap } from '~/lib/helpers/ui/generate-social';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { SocialSafe } from '~/server/modules/restaurant/socials';
+import { StateWithPayload } from '~/shared';
 import { api } from '~/trpc/react';
 
-export const SocialTabItem = ({ item, index, setOpenedSocial }: { item: any; index: number; setOpenedSocial: any }) => {
+export const SocialTabItem = ({
+  item,
+  index,
+  setOpenedSocial
+}: {
+  item: SocialSafe;
+  index: number;
+  setOpenedSocial: Dispatch<SetStateAction<StateWithPayload<SocialSafe>>>;
+}) => {
   const { control, reset, getValues } = useFormContext();
   const [loading, setLoading] = useState(false);
   const utils = api.useUtils();
@@ -21,10 +31,14 @@ export const SocialTabItem = ({ item, index, setOpenedSocial }: { item: any; ind
       NotifyError(err.message);
     }
   });
-  const handleSaveLocal = async (data: any) => {
+  const handleSaveLocal = async (data: SocialSafe) => {
     if (data) {
       setLoading(true);
-      await mutationUpsert.mutateAsync(data);
+      await mutationUpsert.mutateAsync({
+        ...data,
+        icon: data?.icon ?? undefined,
+        restaurantId: data?.restaurantId ?? undefined
+      });
     }
   };
   const mutationDelete = api.Social.delete.useMutation({
@@ -95,7 +109,7 @@ export const SocialTabItem = ({ item, index, setOpenedSocial }: { item: any; ind
               color='blue'
               aria-label='Sửa'
               title='Sửa'
-              onClick={() => setOpenedSocial({ open: true, social: item })}
+              onClick={() => setOpenedSocial({ isOpened: true, item })}
             >
               <IconEdit size={20} />
             </ActionIcon>

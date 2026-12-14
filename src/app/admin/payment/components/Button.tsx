@@ -5,6 +5,7 @@ import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import PaymentUpsert from '~/app/admin/payment/components/forms/payment-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { PaymentDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export function CreatePaymentButton() {
@@ -32,7 +33,7 @@ export function CreatePaymentButton() {
   );
 }
 
-export function UpdatePaymentButton({ id }: { id: string }) {
+export function UpdatePaymentButton({ payment }: { payment: PaymentDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -51,7 +52,7 @@ export function UpdatePaymentButton({ id }: { id: string }) {
           </Title>
         }
       >
-        <PaymentUpsert paymentId={id.toString()} setOpened={setOpened} />
+        <PaymentUpsert payment={payment} setOpened={setOpened} />
       </Modal>
     </>
   );

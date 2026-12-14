@@ -1,3 +1,5 @@
+import { RoleDetail } from '~/server/types';
+
 export type FilterPermission =
   | 'view'
   | 'update'
@@ -12,4 +14,9 @@ export type SelectedPermissions = {
   name: string;
   description: string | null;
   type: 'deleted' | 'added' | 'default';
+};
+
+export type StateActionModal = {
+  mode: 'update:role' | 'update:permissionForRole';
+  data: RoleDetail | null;
 };

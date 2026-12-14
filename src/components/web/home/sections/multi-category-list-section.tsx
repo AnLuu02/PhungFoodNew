@@ -3,6 +3,7 @@ import { IconArrowRight } from '@tabler/icons-react';
 import Link from 'next/link';
 import Reveal from '~/components/common/reveal';
 import ProductCardCarouselHorizontal from '~/components/web/cards/card-product-carousel-horizontal';
+import { ProductSafe } from '~/shared';
 import { CategoryProps } from '~/shared/types/trpc/category.types';
 import { api } from '~/trpc/server';
 
@@ -58,11 +59,11 @@ export const MultiCategoryListSection = async ({ categories }: { categories: Cat
                 </Flex>
                 <Divider />
               </GridCol>
-              {products.map((item, index: number) => {
+              {products.map((item: ProductSafe, index: number) => {
                 return (
                   <GridCol span={12} key={index}>
                     <Reveal y={(index + 1) * 2} delay={index * 0.01}>
-                      <ProductCardCarouselHorizontal key={index} data={item as any} />
+                      <ProductCardCarouselHorizontal key={index} data={item} />
                     </Reveal>
                   </GridCol>
                 );

@@ -9,15 +9,15 @@ import { notFound } from 'next/navigation';
 //       enabled: !!orderId
 //     }
 //   );
-//   const [, , resetCart] = useLocalStorage<any[]>({ key: 'cart', defaultValue: [] });
-//   const [queryParams, setQueryParams] = useState<any>(null);
+//   const [, , resetCart] = useLocalStorage<[]>({ key: 'cart', defaultValue: [] });
+//   const [queryParams, setQueryParams] = useState<>(null);
 //   const [loading, setLoading] = useState(true);
 //   const hasFetched = useRef(false);
 //   const hasSent = useRef(false);
 //   useEffect(() => {
 //     resetCart();
 //     if (searchParams && !hasFetched.current) {
-//       const params: Record<string, any> = {
+//       const params: Record<string, > = {
 //         transactionStatus: searchParams.get('vnp_TransactionStatus'),
 //         orderId: searchParams.get('vnp_TxnRef') || searchParams.get('orderId'),
 //         amount: Number(searchParams.get('vnp_Amount')) / 100,

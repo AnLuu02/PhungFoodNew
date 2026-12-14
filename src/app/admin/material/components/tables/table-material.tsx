@@ -189,7 +189,7 @@ export default function TableMaterial() {
                   <Table.Td className='text-sm'>
                     <Group className='text-center'>
                       <Group>
-                        <UpdateMaterialButton id={row.id} />
+                        <UpdateMaterialButton material={row} />
                         <DeleteMaterialButton id={row.id} />
                       </Group>
                     </Group>

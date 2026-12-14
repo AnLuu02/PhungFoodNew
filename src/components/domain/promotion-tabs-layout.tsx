@@ -41,7 +41,7 @@ export function PromotionTabLayout() {
         variant='pills'
         value={activeTab}
         onChange={value => {
-          setActiveTab(value as any);
+          setActiveTab(value);
           setPage(1);
         }}
         styles={{

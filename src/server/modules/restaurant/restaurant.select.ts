@@ -43,7 +43,25 @@ export const RESTAURANT_DETAIL_SELECT = {
       isActive: true,
       startDate: true,
       endDate: true,
-      imageForEntities: true
+      imageForEntities: {
+        select: {
+          altText: true,
+          createdAt: true,
+          entityType: true,
+          id: true,
+          type: true,
+          bannerId: true,
+          image: {
+            select: {
+              id: true,
+              url: true,
+              publicId: true,
+              altText: true
+            }
+          }
+        }
+      },
+      restaurantId: true
     }
   },
   openingHours: {
@@ -54,7 +72,10 @@ export const RESTAURANT_DETAIL_SELECT = {
       viNameDay: true,
       openTime: true,
       closeTime: true,
-      isClosed: true
+      isClosed: true,
+      restaurantId: true,
+      updatedAt: true,
+      createdAt: true
     }
   },
   socials: {
@@ -66,7 +87,10 @@ export const RESTAURANT_DETAIL_SELECT = {
       value: true,
       icon: true,
       pattern: true,
-      isActive: true
+      isActive: true,
+      createdAt: true,
+      restaurantId: true,
+      updatedAt: true
     }
   }
 } satisfies Prisma.RestaurantSelect;

@@ -64,7 +64,7 @@ export default function RestaurantInfoSettings() {
     const timeIndex = new Date().getDay();
     const timeOpens = restaurant?.openingHours ?? [];
     const timeOpen = timeOpens?.find(
-      (item: NonNullable<RestaurantDetail>['openingHours'][number]) => item?.dayOfWeek === timeIndex?.toString()
+      (item: NonNullable<RestaurantDetail>['openingHours'][number]) => item?.dayOfWeek === timeIndex
     );
     return {
       ...timeOpen,
@@ -199,11 +199,11 @@ export default function RestaurantInfoSettings() {
               </TabsPanel>
 
               <TabsPanel value='hours_open' className='space-y-6'>
-                <OpeningHourTab openingHours={restaurant?.openingHours || []} />
+                <OpeningHourTab />
               </TabsPanel>
 
               <TabsPanel value='social' className='space-y-6'>
-                <SocialTab socials={restaurant?.socials ?? []} restaurantId={data?.id || ''} />
+                <SocialTab />
               </TabsPanel>
             </Tabs>
           </Stack>

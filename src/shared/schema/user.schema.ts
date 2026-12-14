@@ -49,7 +49,52 @@ export const userUpdateInputSchema = userInputSchema.omit({ password: true }).ex
   id: z.string()
 });
 
+export const userProfileUpdateInputSchema = userUpdateInputSchema.pick({
+  name: true,
+  phone: true,
+  dateOfBirth: true,
+  gender: true,
+  address: true,
+  avatarImage: true
+});
+
+export const profileBasicSchema = userUpdateInputSchema.pick({
+  name: true,
+  phone: true,
+  dateOfBirth: true,
+  gender: true,
+  avatarImage: true
+});
+
+export const profileAddressSchema = userUpdateInputSchema.pick({
+  address: true
+});
+
+export const profilePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Vui lòng nhập mật khẩu hiện tại'),
+
+    newPassword: z
+      .string()
+      .min(8, 'Mật khẩu phải có ít nhất 8 ký tự')
+      .max(100, 'Mật khẩu không được vượt quá 100 ký tự'),
+
+    confirmPassword: z.string().min(1, 'Vui lòng xác nhận mật khẩu mới')
+  })
+  .refine(data => data.newPassword === data.confirmPassword, {
+    message: 'Mật khẩu xác nhận không khớp',
+    path: ['confirmPassword']
+  })
+  .refine(data => data.currentPassword !== data.newPassword, {
+    message: 'Mật khẩu mới phải khác mật khẩu hiện tại',
+    path: ['newPassword']
+  });
+
+export type ProfilePasswordInput = z.infer<typeof profilePasswordSchema>;
 export type UserInput = z.infer<typeof userInputSchema>;
 export type UserUpdateInput = z.infer<typeof userUpdateInputSchema>;
-
 export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
+export type UpdateMyProfileInput = z.infer<typeof userProfileUpdateInputSchema>;
+export type UserProfileUpdateInput = z.infer<typeof userProfileUpdateInputSchema>;
+export type ProfileBasicInput = z.infer<typeof profileBasicSchema>;
+export type ProfileAddressInput = z.infer<typeof profileAddressSchema>;

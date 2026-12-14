@@ -8,10 +8,11 @@ import RoleUpsert from '~/app/admin/role/components/forms/role-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatDataExcel } from '~/lib/utils/format';
-import { PermissionOption } from '~/server/modules/permission';
+import { PermissionDetail, PermissionOption } from '~/server/modules/permission';
 import { RoleSafe } from '~/server/modules/role';
 import { RoleInput } from '~/shared/schema/role.schema';
 import { api } from '~/trpc/react';
+import { StateActionModal } from './types';
 const mapFieldsRole: Record<string, string> = {
   'Vai trò': 'name',
   'Phiên âm': 'viName',
@@ -201,19 +202,19 @@ export function CreateManyRoleButton() {
   );
 }
 export function CreateRoleButton() {
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState<StateActionModal | null>(null);
   return (
     <>
-      <Button leftSection={<IconPlus size={16} />} onClick={() => setOpened(true)}>
+      <Button leftSection={<IconPlus size={16} />} onClick={() => setOpened({ mode: 'update:role', data: null })}>
         Tạo mới
       </Button>
       <Modal
         zIndex={150}
         closeOnClickOutside={false}
-        opened={opened}
+        opened={opened !== null}
         size={'80%'}
         className='overflow-hidden'
-        onClose={() => setOpened(false)}
+        onClose={() => setOpened(null)}
         title={
           <Title order={2} className='font-quicksand'>
             Tạo vai trò mới
@@ -453,7 +454,7 @@ export function CreatePermissionButton() {
   );
 }
 
-export function UpdatePermissionButton({ id }: { id: string }) {
+export function UpdatePermissionButton({ permission }: { permission: PermissionDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -471,7 +472,7 @@ export function UpdatePermissionButton({ id }: { id: string }) {
           </Title>
         }
       >
-        <PermissionUpsert permissionId={id.toString()} setOpened={setOpened} />
+        <PermissionUpsert permission={permission} setOpened={setOpened} />
       </Modal>
     </>
   );

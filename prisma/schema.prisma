@@ -390,10 +390,10 @@ model Restaurant {
 model OpeningHour {
   id           String     @id @default(cuid())
   restaurantId String
-  dayOfWeek    String
+  dayOfWeek    Int
   viNameDay    String     @default("Thứ hai")
-  openTime     String
-  closeTime    String
+  openTime     Int        @default(480)
+  closeTime    Int        @default(1320)
   isClosed     Boolean    @default(false)
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   createdAt    DateTime?  @default(now())

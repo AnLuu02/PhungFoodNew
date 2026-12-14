@@ -8,7 +8,6 @@ import { api } from '~/trpc/react';
 
 type Props = {
   title?: string;
-  data?: any;
   loai?: string;
   image_1?: string;
   image_2?: string;

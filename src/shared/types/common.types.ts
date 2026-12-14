@@ -81,3 +81,8 @@ export type ListPaginationResult<T> = {
     totalPages: number;
   };
 };
+
+export type StateWithPayload<T> = {
+  isOpened: boolean;
+  item?: T | null;
+};

@@ -7,7 +7,8 @@ export const PRODUCT_OPTION_SELECT = {
   thumbnailAlt: true,
   thumbnailUrl: true,
   price: true,
-  discount: true
+  discount: true,
+  availableQuantity: true
 } satisfies Prisma.ProductSelect;
 export const PRODUCT_SAFE_SELECT = {
   ...PRODUCT_OPTION_SELECT,
@@ -15,7 +16,6 @@ export const PRODUCT_SAFE_SELECT = {
   description: true,
   region: true,
   soldQuantity: true,
-  availableQuantity: true,
   rating: true,
   totalRating: true,
   subCategory: {

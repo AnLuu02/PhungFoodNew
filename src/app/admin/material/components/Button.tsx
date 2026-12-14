@@ -223,7 +223,7 @@ export function CreateMaterialButton() {
   );
 }
 
-export function UpdateMaterialButton({ id }: { id: string }) {
+export function UpdateMaterialButton({ material }: { material: MaterialSafe }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -241,7 +241,7 @@ export function UpdateMaterialButton({ id }: { id: string }) {
           </Title>
         }
       >
-        <MaterialUpsert materialId={id.toString()} setOpened={setOpened} />
+        <MaterialUpsert material={material} setOpened={setOpened} />
       </Modal>
     </>
   );

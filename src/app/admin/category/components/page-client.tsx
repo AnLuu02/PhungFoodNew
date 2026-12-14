@@ -87,7 +87,7 @@ export default function CategoryClientManagementPage() {
         variant='pills'
         value={activeTab}
         onChange={value => {
-          setActiveTab(value as any);
+          setActiveTab(value as 'category' | 'subCategory');
           router.push(`/admin/category`, { scroll: false });
         }}
         styles={{

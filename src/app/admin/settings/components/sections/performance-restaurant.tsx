@@ -3,9 +3,8 @@
 import { Box, Button, Grid, GridCol, Group, NumberInput, Paper, Stack, Switch, Text, Title } from '@mantine/core';
 import { IconBell, IconCreditCard, IconSpacingVertical } from '@tabler/icons-react';
 import { useState } from 'react';
-import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 
-export default function PerformanceSettingsManagement({ restaurant }: { restaurant: NonNullable<RestaurantDetail> }) {
+export default function PerformanceSettingsManagement() {
   const [notifications, setNotifications] = useState({
     email: true,
     push: false,

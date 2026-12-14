@@ -4,8 +4,8 @@ import { Box, Divider, Flex, Paper, Stack, Tabs, Text, ThemeIcon } from '@mantin
 import { IconChartBar, IconChevronRight, IconGift, IconShoppingCart, IconUser } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useMemo, useState } from 'react';
-import { OrderList } from '~/app/(web)/thong-tin/components/order-list';
-import { Promotions } from '~/app/(web)/thong-tin/components/promotion';
+import { OrderListOfUser } from '~/app/(web)/thong-tin/components/order-list-of-user';
+import { PromotionOfUser } from '~/app/(web)/thong-tin/components/promotion-of-user';
 import { UserInfo } from '~/app/(web)/thong-tin/components/user-info';
 import { UserStatistics } from '~/app/(web)/thong-tin/components/user-statistics';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
@@ -54,9 +54,9 @@ export function DashboardContent() {
       case 'statistics':
         return <UserStatistics user={user} />;
       case 'orders':
-        return <OrderList />;
+        return <OrderListOfUser />;
       case 'promotions':
-        return <Promotions />;
+        return <PromotionOfUser />;
       case 'user-info':
         return <UserInfo user={user} orders={orders} />;
       default:

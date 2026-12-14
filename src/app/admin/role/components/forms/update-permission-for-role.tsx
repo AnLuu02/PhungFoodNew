@@ -3,7 +3,7 @@ import { Box, Button, Flex, Group, Paper, Switch, Text } from '@mantine/core';
 import { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import FilterSection from '~/app/admin/role/components/sections/filter-section';
 import PermissionSection from '~/app/admin/role/components/sections/permission-section';
-import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
+import { FilterPermission, SelectedPermissions, StateActionModal } from '~/app/admin/role/components/types';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
@@ -12,27 +12,19 @@ import { RoleDetail } from '~/server/modules/role';
 import { api } from '~/trpc/react';
 
 export default function UpdatePermissionForRole({
-  id,
+  role,
   setOpened
 }: {
-  id: string;
-
-  setOpened: Dispatch<
-    SetStateAction<{
-      mode: 'update:role' | 'update:permissionForRole';
-      data: any;
-    } | null>
-  >;
+  role: RoleDetail;
+  setOpened: Dispatch<SetStateAction<StateActionModal | null>>;
 }) {
-  const { data, isLoading: isLoadingRole } = api.Role.admin.getById.useQuery({ id, view: 'detail' }, { enabled: !!id });
   const { data: fetchPermissions, isLoading } = api.Permission.list.useQuery(
     { isAll: true, view: 'option', sort: [] },
     {
-      enabled: !!id
+      enabled: !!role?.id
     }
   );
 
-  const role = data as RoleDetail;
   const permissions = (fetchPermissions?.items ?? []) as PermissionOption[];
 
   const [loading, setLoading] = useState(false);
@@ -82,7 +74,7 @@ export default function UpdatePermissionForRole({
       if (!role?.id) return;
       await mutationUpdate.mutateAsync({
         name: role?.name,
-        id: id || '',
+        id: role?.id || '',
         viName: role?.viName || '',
         permissionPayload: selectedPermissions.map(({ id, type }: SelectedPermissions) => ({ id, type })) ?? []
       });
@@ -102,7 +94,7 @@ export default function UpdatePermissionForRole({
     setSelectedPermissions(values);
   }, []);
 
-  if (isLoadingRole || isLoading) {
+  if (isLoading) {
     return <ModalUpsertSkeleton />;
   }
 

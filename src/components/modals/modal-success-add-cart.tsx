@@ -6,12 +6,14 @@ import { IconCheck, IconX } from '@tabler/icons-react';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import { ButtonCheckout } from '~/app/(web)/thanh-toan/components/button-checkout';
+import { useCartItem, useCartItems } from '~/components/hooks/use-cart';
 import { caculateAmount } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { useCartStore } from '~/stores/cart.store';
+import { toNumber } from '~/lib/utils/number';
+import { ProductSafe } from '~/shared';
 import { ModalProps } from '~/shared/types/modal.types';
-import { useCartItem, useCartItems } from '~/components/hooks/use-cart';
-export default function ModalSuccessAddToCart({ type, opened, onClose, data }: ModalProps<any>) {
+import { useCartStore } from '~/stores/cart.store';
+export default function ModalSuccessAddToCart({ type, opened, onClose, data }: ModalProps<ProductSafe>) {
   const cart = useCartItems();
   const updateCart = useCartStore(s => s.updateCart);
   const item = useCartItem(data?.id);
@@ -116,7 +118,7 @@ export default function ModalSuccessAddToCart({ type, opened, onClose, data }: M
             <Box>
               <Text fw={700}>{data?.name || 'Hành tây'}</Text>
               <Text className='text-mainColor' fw={700}>
-                {formatPriceLocaleVi(data?.price || 0)}
+                {formatPriceLocaleVi(toNumber(data?.price) || 0)}
               </Text>
             </Box>
           </Group>

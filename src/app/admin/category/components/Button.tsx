@@ -8,7 +8,7 @@ import SubCategoryUpsert from '~/app/admin/category/components/forms/sub-categor
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatDataExcel } from '~/lib/utils/format';
-import { CategorySafe } from '~/shared';
+import { CategorySafe, SubCategorySafe } from '~/shared';
 import { api } from '~/trpc/react';
 const mapFields: Record<string, string> = {
   'Tên danh mục': 'name',
@@ -199,7 +199,7 @@ export function CreateCategoryButton() {
     </>
   );
 }
-export function UpdateCategoryButton({ id }: { id: string }) {
+export function UpdateCategoryButton({ category }: { category: CategorySafe }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -216,7 +216,7 @@ export function UpdateCategoryButton({ id }: { id: string }) {
           title: 'font-quicksand text-2xl font-bold'
         }}
       >
-        <CategoryUpsert categoryId={id.toString()} setOpened={setOpened} />
+        <CategoryUpsert category={category} setOpened={setOpened} />
       </Modal>
     </>
   );
@@ -278,7 +278,7 @@ export function CreateSubCategoryButton() {
   );
 }
 
-export function UpdateSubCategoryButton({ id }: { id: string }) {
+export function UpdateSubCategoryButton({ subCategory }: { subCategory: SubCategorySafe }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -296,7 +296,7 @@ export function UpdateSubCategoryButton({ id }: { id: string }) {
           title: 'font-quicksand text-2xl font-bold'
         }}
       >
-        <SubCategoryUpsert subCategoryId={id.toString()} setOpened={setOpened} />
+        <SubCategoryUpsert subCategory={subCategory} setOpened={setOpened} />
       </Modal>
     </>
   );

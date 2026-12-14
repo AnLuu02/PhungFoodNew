@@ -61,14 +61,7 @@ import {
   IconWand
 } from '@tabler/icons-react';
 import { useState } from 'react';
-import { useAnalyticsData } from '~/components/hooks/use-analytics-data';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { buildChangeRateData } from '~/lib/helpers/statistics';
-import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytics-metric-card';
 import { AIInsightHero } from '~/app/admin/(dashboard)/analytics/components/ai-insight-hero';
-import { ConversionFunnel } from '~/app/admin/(dashboard)/analytics/components/conversion-funnel';
-import { LiveActivityStream } from '~/app/admin/(dashboard)/analytics/components/live-activity-stream';
-import { PeakHourHeatmap } from '~/app/admin/(dashboard)/analytics/components/peak-hour-heatmap';
 import { AnalyticsHeader } from '~/app/admin/(dashboard)/analytics/components/analytics/analytics-header';
 import { AnomalyDetection } from '~/app/admin/(dashboard)/analytics/components/analytics/anomaly-detection';
 import { BusinessInsights } from '~/app/admin/(dashboard)/analytics/components/analytics/business-insights';
@@ -81,6 +74,13 @@ import { OperationalAnalytics } from '~/app/admin/(dashboard)/analytics/componen
 import { ProductAnalytics } from '~/app/admin/(dashboard)/analytics/components/analytics/product-analytics';
 import { RevenueAnalysis } from '~/app/admin/(dashboard)/analytics/components/analytics/revenue-analysis';
 import { TrendAnalysis } from '~/app/admin/(dashboard)/analytics/components/analytics/trend-analysis';
+import { ConversionFunnel } from '~/app/admin/(dashboard)/analytics/components/conversion-funnel';
+import { LiveActivityStream } from '~/app/admin/(dashboard)/analytics/components/live-activity-stream';
+import { PeakHourHeatmap } from '~/app/admin/(dashboard)/analytics/components/peak-hour-heatmap';
+import { AnalyticsMetricCard } from '~/app/admin/(dashboard)/components/analytics-metric-card';
+import { useAnalyticsData } from '~/components/hooks/use-analytics-data';
+import { buildChangeRateData } from '~/lib/helpers/statistics';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
 const recommendations = [
   {
     id: 1,
@@ -131,7 +131,7 @@ const revenueRealtime = [
 export default function AnalyticsDashboard() {
   const [recommendOpened, recommendHandler] = useDisclosure(false);
   const [rawDataOpened, rawDataHandler] = useDisclosure(false);
-  const [selectedRecommendation, setSelectedRecommendation] = useState<any>(null);
+  const [selectedRecommendation, setSelectedRecommendation] = useState<(typeof recommendations)[number] | null>(null);
 
   const [recommendationOpened, recommendationHandler] = useDisclosure(false);
   const [createStrategyOpened, createStrategyHandler] = useDisclosure(false);

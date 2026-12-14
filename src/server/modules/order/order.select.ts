@@ -101,6 +101,7 @@ export const ORDER_DETAIL_SELECT = {
       voucher: {
         select: {
           id: true,
+          name: true,
           type: true,
           maxDiscount: true,
           minOrderPrice: true,

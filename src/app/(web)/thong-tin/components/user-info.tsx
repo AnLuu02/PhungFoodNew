@@ -24,12 +24,12 @@ import { IconCircleCheck, IconUpload } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { UpdateUserButton } from '~/app/admin/user/components/button';
 import { getTotalOrderStatus, ORDER_STATUS_UI } from '~/lib/helpers/order/status-order';
 import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { formatDateViVN } from '~/lib/utils/format';
 import { INFO_LEVEL_USER } from '~/shared/constants/user.constants';
-import { GetOverviewUser } from '~/shared/types/trpc/user.types';
+import { GetOverviewUser, UserDetail } from '~/shared/types/trpc/user.types';
+import ProfileUpdateModal from './update/profile-update-modal';
 
 export function UserInfo({
   user,
@@ -64,7 +64,7 @@ export function UserInfo({
       <GridCol span={{ base: 12, sm: 12, md: 12, lg: 6 }}>
         <Card shadow='lg' pos='relative' bg={`${currentLevel.color}22`} className='h-full pt-10 sm:p-7'>
           <Box pos='absolute' top={10} right={4}>
-            <UpdateUserButton email={userInfo?.email || ''} openedFromClient={opened} setOpenedFromClient={setOpened} />
+            <ProfileUpdateModal user={user as UserDetail} opened={opened} onClose={() => setOpened(false)} />
           </Box>
           <Group mb='md' align='flex-start'>
             <Tooltip label='Đổi ảnh đại diện'>

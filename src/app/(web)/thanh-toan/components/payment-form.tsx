@@ -1,10 +1,11 @@
 import { Box, Flex, Paper, Radio, Skeleton, Stack, Text, Title } from '@mantine/core';
-import { Control, Controller } from 'react-hook-form';
-import { PaymentOption } from '~/shared';
-import { DeliveryCheckout } from '~/shared/schema/delivery.schema';
+import { Controller, useFormContext } from 'react-hook-form';
+import { DeliveryCheckout, PaymentOption } from '~/shared';
 import { api } from '~/trpc/react';
 
-export const PaymentForm = ({ control }: { control: Control<DeliveryCheckout, any, DeliveryCheckout> }) => {
+export const PaymentForm = () => {
+  const { control } = useFormContext<DeliveryCheckout>();
+
   const { data, isLoading } = api.Payment.list.useQuery(
     { view: 'option', isAll: true, sort: [] },
     {
@@ -66,7 +67,7 @@ export const PaymentForm = ({ control }: { control: Control<DeliveryCheckout, an
                           error={fieldState.error ? true : false}
                           color='blue'
                           size='sm'
-                          key={index}
+                          key={item.id + 'payment-method'}
                           value={item.id}
                         />
                       </Paper>

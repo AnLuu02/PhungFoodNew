@@ -263,7 +263,7 @@ export const getRevenueByCategoryService = async (
     }
   });
 
-  const revenueByCategory = data.reduce((acc: any, item: (typeof data)[number]) => {
+  const revenueByCategory = data.reduce((acc: Record<string, number>, item: (typeof data)[number]) => {
     const categoryName = item?.product?.subCategory?.name || 'Khác';
     const total = toNumber(item.totalPrice);
     if (!acc[categoryName]) {

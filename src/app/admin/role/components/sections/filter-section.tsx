@@ -45,7 +45,7 @@ export default function FilterSection({
         value={filter}
         leftSection={<IconFilter size={16} className='text-gray-300 dark:text-dark-text' />}
         placeholder='Lọc theo quyền'
-        onChange={value => setFilter(value as any)}
+        onChange={value => setFilter(value as FilterPermission)}
       />
     </Group>
   );

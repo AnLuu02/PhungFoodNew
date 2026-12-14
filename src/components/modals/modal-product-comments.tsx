@@ -3,11 +3,12 @@ import { Alert, Flex, Grid, Group, Modal, Title } from '@mantine/core';
 import { IconAlertSquareRounded } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import RatingStatistics from '~/app/(web)/san-pham/[slug]/components/client/rating-statistics';
-import { ModalProps } from '~/shared/types/modal.types';
 import Comments from '~/components/comments/comments';
 import ProductCardCarouselVertical from '~/components/web/cards/card-product-carousel-vertical';
+import { ProductSafe } from '~/shared';
+import { ModalProps } from '~/shared/types/modal.types';
 
-function ModalProductComments({ type, opened, onClose, data }: ModalProps<any>) {
+function ModalProductComments({ type, opened, onClose, data }: ModalProps<ProductSafe>) {
   const { data: user } = useSession();
   return (
     <Modal

@@ -1,10 +1,10 @@
 import { Badge, Box, Button, Flex, Group, NumberInput, Paper, Popover, Skeleton, Stack, Text } from '@mantine/core';
 import { IconAlertSquareRounded, IconCheck, IconTrash } from '@tabler/icons-react';
 import Image from 'next/image';
+import { Note } from '~/app/(web)/gio-hang/components/note';
 import { useCartItems } from '~/components/hooks/use-cart';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { useCartStore } from '~/stores/cart.store';
-import { Note } from '~/app/(web)/gio-hang/components/note';
 
 export const ShoppingCartMobile = () => {
   const cart = useCartItems();
@@ -125,7 +125,13 @@ export const ShoppingCartMobileSkeleton = () => {
         { name: '65%', price: 85 },
         { name: '90%', price: 95 }
       ].map((item, index) => (
-        <Paper key={index} shadow='xs' p='xs' mb='xs' withBorder>
+        <Paper
+          key={index + item.name + item.price + 'skeleton-shoping-cart-mobile'}
+          shadow='xs'
+          p='xs'
+          mb='xs'
+          withBorder
+        >
           <Stack gap={4}>
             <Group wrap='nowrap' align='flex-start'>
               <Paper w={80} h={80} className='flex shrink-0 items-center justify-center'>

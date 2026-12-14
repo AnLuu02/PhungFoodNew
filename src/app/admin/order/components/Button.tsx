@@ -105,7 +105,7 @@ export function SendOrderButton({ order }: { order: Omit<SendMailOrderPayload, '
   );
 }
 
-export function UpdateOrderButton({ id }: { id: string }) {
+export function UpdateOrderButton({ order }: { order: OrderDetail }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -126,11 +126,11 @@ export function UpdateOrderButton({ id }: { id: string }) {
               Cập nhật đơn hàng
             </Title>
 
-            <InvoiceToPrint orderId={id} />
+            <InvoiceToPrint orderId={order.id} />
           </Group>
         }
       >
-        <OrderUpsert orderId={id.toString()} setOpened={setOpened} />
+        <OrderUpsert order={order} setOpened={setOpened} />
       </Modal>
     </>
   );

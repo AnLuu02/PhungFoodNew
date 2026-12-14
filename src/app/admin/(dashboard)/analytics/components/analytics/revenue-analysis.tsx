@@ -23,10 +23,12 @@ interface RevenueAnalysisProps {
   loading?: boolean;
 }
 
+type ViewRevenueAnalysis = 'category' | 'product' | 'branch' | 'hour' | 'weekday';
+
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec489a'];
 
 export function RevenueAnalysis({ data, loading }: RevenueAnalysisProps) {
-  const [view, setView] = useState<'category' | 'product' | 'branch' | 'hour' | 'weekday'>('category');
+  const [view, setView] = useState<ViewRevenueAnalysis>('category');
 
   const renderChart = () => {
     switch (view) {
@@ -108,12 +110,13 @@ export function RevenueAnalysis({ data, loading }: RevenueAnalysisProps) {
         <Group>
           <SegmentedControl
             value={view}
-            onChange={val => setView(val as any)}
+            onChange={val => setView(val as ViewRevenueAnalysis)}
             data={[
               { value: 'category', label: 'By Category' },
               { value: 'product', label: 'By Product' },
               { value: 'branch', label: 'By Branch' },
-              { value: 'hour', label: 'By Hour' }
+              { value: 'hour', label: 'By Hour' },
+              { value: 'weekday', label: 'By weekday' }
             ]}
           />
           <ActionIcon variant='subtle'>

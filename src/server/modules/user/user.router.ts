@@ -8,7 +8,14 @@ import {
   requirePermission
 } from '~/server/api/trpc';
 import { UserRole, viewPresetSchema } from '~/shared';
-import { registerAccountSchema, userInputSchema, userUpdateInputSchema } from '~/shared/schema/user.schema';
+import {
+  profileAddressSchema,
+  profileBasicSchema,
+  registerAccountSchema,
+  userInputSchema,
+  userProfileUpdateInputSchema,
+  userUpdateInputSchema
+} from '~/shared/schema/user.schema';
 import {
   adminAdjustPointsDto,
   adminAssignRoleDto,
@@ -21,9 +28,7 @@ import {
   listUserInputSchema,
   requestOtpSchema,
   resetPasswordSchema,
-  updateMyAddressDto,
   updateMyAvatarDto,
-  updateMyProfileDto,
   userOptionsDto,
   userPublicIdsDto,
   verifyEmailOtpSchema
@@ -53,6 +58,7 @@ import {
   registerAccountService,
   requestOtpStandardService,
   resetPasswordService,
+  updateBasicInfoService,
   updateMyAddressService,
   updateMyAvatarService,
   updateMyProfileService,
@@ -93,14 +99,19 @@ const userAccountRouter = createTRPCRouter({
 const userMeRouter = createTRPCRouter({
   getProfile: protectedProcedure.query(({ ctx }) => getMyProfileService(ctx.db, ctx.session.user.id)),
 
+  updateBasicInfo: protectedProcedure
+    .use(activityLogger)
+    .input(profileBasicSchema)
+    .mutation(({ ctx, input }) => updateBasicInfoService(ctx.db, ctx.session.user.id, input)),
+
   updateProfile: protectedProcedure
     .use(activityLogger)
-    .input(updateMyProfileDto)
+    .input(userProfileUpdateInputSchema)
     .mutation(({ ctx, input }) => updateMyProfileService(ctx.db, ctx.session.user.id, input)),
 
   updateAddress: protectedProcedure
     .use(activityLogger)
-    .input(updateMyAddressDto)
+    .input(profileAddressSchema)
     .mutation(({ ctx, input }) => updateMyAddressService(ctx.db, ctx.session.user.id, input)),
 
   updateAvatar: protectedProcedure

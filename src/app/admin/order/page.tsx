@@ -1,4 +1,5 @@
 import { Box, Button, Divider, Flex, Group, Stack, Text, Title } from '@mantine/core';
+import { OrderStatus } from '@prisma/client';
 import { IconDownload } from '@tabler/icons-react';
 import { Metadata } from 'next';
 import { CreateOrderButton, SendMessageAllUserAdvanced } from '~/app/admin/order/components/button';
@@ -24,7 +25,7 @@ export default async function OrderManagementPage({
   const s = searchParams?.s;
   const page = searchParams?.page || '1';
   const limit = searchParams?.limit ?? '5';
-  const status = searchParams?.status as any;
+  const status = searchParams?.status as OrderStatus | undefined;
   const sort = buildSortStandard<DirectOrderSortField>(searchParams?.sort);
 
   await Promise.allSettled([

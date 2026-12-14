@@ -10,6 +10,7 @@ import { CardSkeleton } from '~/components/web/cards/card-skeleton';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatDateViVN } from '~/lib/utils/format';
 import { BannerDetail } from '~/server/modules/restaurant/banners';
+import { StateWithPayload } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function ListBannerTemplate({
@@ -19,9 +20,9 @@ export default function ListBannerTemplate({
   onSetDefaultBanner: (banner: BannerDetail) => void;
   onDeletedBanner: () => void;
 }) {
-  const [viewBanner, setViewBanner] = useState<{ isOpened: boolean; activeBanner: BannerDetail | null }>({
+  const [viewBanner, setViewBanner] = useState<StateWithPayload<BannerDetail>>({
     isOpened: false,
-    activeBanner: null
+    item: null
   });
   const [activeBanner, setActiveBanner] = useState<BannerDetail | null>(null);
   const formFields = useFormContext();
@@ -142,7 +143,7 @@ export default function ListBannerTemplate({
                   <Group justify='space-between' gap='xs'>
                     <Button
                       leftSection={<IconEye size={16} />}
-                      onClick={() => setViewBanner({ isOpened: true, activeBanner: banner })}
+                      onClick={() => setViewBanner({ isOpened: true, item: banner })}
                       flex={1}
                     >
                       Xem

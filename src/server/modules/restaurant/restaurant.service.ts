@@ -9,13 +9,13 @@ import { RestaurantInput } from '~/shared/schema/restaurant.schema';
 import { buildSelectRestaurant } from './restaurant.select';
 export const createInitRestaurant = async (tx: Prisma.TransactionClient) => {
   const openingHoursData = [
-    { dayOfWeek: '0', viNameDay: 'Chủ nhật', openTime: '08:00', closeTime: '22:00' },
-    { dayOfWeek: '1', viNameDay: 'Thứ hai', openTime: '08:00', closeTime: '22:00' },
-    { dayOfWeek: '2', viNameDay: 'Thứ ba', openTime: '08:00', closeTime: '22:00' },
-    { dayOfWeek: '3', viNameDay: 'Thứ tư', openTime: '08:00', closeTime: '22:00' },
-    { dayOfWeek: '4', viNameDay: 'Thứ năm', openTime: '08:00', closeTime: '23:00' },
-    { dayOfWeek: '5', viNameDay: 'Thứ sáu', openTime: '09:00', closeTime: '23:00' },
-    { dayOfWeek: '6', viNameDay: 'Thứ bảy', openTime: '09:00', closeTime: '21:00' }
+    { dayOfWeek: 0, viNameDay: 'Chủ nhật', openTime: 480, closeTime: 1320 },
+    { dayOfWeek: 1, viNameDay: 'Thứ hai', openTime: 480, closeTime: 1320 },
+    { dayOfWeek: 2, viNameDay: 'Thứ ba', openTime: 480, closeTime: 1320 },
+    { dayOfWeek: 3, viNameDay: 'Thứ tư', openTime: 480, closeTime: 1320 },
+    { dayOfWeek: 4, viNameDay: 'Thứ năm', openTime: 480, closeTime: 1380 },
+    { dayOfWeek: 5, viNameDay: 'Thứ sáu', openTime: 540, closeTime: 1380 },
+    { dayOfWeek: 6, viNameDay: 'Thứ bảy', openTime: 540, closeTime: 1260 }
   ];
   await tx.restaurant.create({
     data: {

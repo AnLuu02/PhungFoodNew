@@ -3,12 +3,13 @@ import { IconLink, IconPhone, IconTruck } from '@tabler/icons-react';
 import Link from 'next/link';
 import Logo from '~/components/common/logo';
 import { generateSocialUrl, iconMap } from '~/lib/helpers/ui/generate-social';
+import { formatMinutesToTimeDisplay } from '~/lib/helpers/ui/minutes-to-timeOfDay';
 import { RestaurantDetail } from '~/shared';
 export default async function FooterWeb({ restaurant }: { restaurant: RestaurantDetail }) {
   const timeOpen = () => {
     const timeIndex = new Date().getDay();
     const timeOpens = restaurant?.openingHours ?? [];
-    const timeOpen = timeOpens.find(item => item?.dayOfWeek === timeIndex?.toString());
+    const timeOpen = timeOpens.find(item => item?.dayOfWeek === timeIndex);
     return {
       ...timeOpen,
       timeIndex
@@ -105,7 +106,8 @@ export default async function FooterWeb({ restaurant }: { restaurant: Restaurant
                   <IconTruck className='h-4 w-4 text-blue-400' />
                   <Box>
                     <Box className='font-medium'>
-                      Giao hàng: {timeOpen().openTime || '10:00'} - {timeOpen().closeTime || '22:00'}
+                      Giao hàng: {formatMinutesToTimeDisplay(timeOpen().openTime ?? 480)} -{' '}
+                      {formatMinutesToTimeDisplay(timeOpen().closeTime ?? 1440)}
                     </Box>
                     <Box className='text-gray-400 dark:text-dark-text'>Hàng ngày</Box>
                   </Box>

@@ -22,11 +22,12 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { memo } from 'react';
 import Logo from '~/components/common/logo';
 import UserSection from '~/components/domain/user-section';
-import { navigationClientItem } from '~/lib/config/ui';
-import PromotionButton from '~/components/web/header/components/promotion-button';
 import CartButton from '~/components/web/header/components/cart-button';
+import PromotionButton from '~/components/web/header/components/promotion-button';
+import { navigationClientItem } from '~/lib/config/ui';
+import { SubCategoryDetail } from '~/shared';
 
-function NavigationHeaderMobile({ categories }: { categories?: any }) {
+function NavigationHeaderMobile({ subCategories }: { subCategories?: SubCategoryDetail[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [opened, { close, toggle }] = useDisclosure();
@@ -35,7 +36,7 @@ function NavigationHeaderMobile({ categories }: { categories?: any }) {
   if (isDesktop) {
     return;
   }
-  const categoryForMenu = categories ?? [];
+  const categoryForMenu = subCategories ?? [];
   return (
     <>
       <ActionIcon
@@ -120,17 +121,21 @@ function NavigationHeaderMobile({ categories }: { categories?: any }) {
                       }`}
                     >
                       <Box className={`border-0 border-l border-solid border-gray-300 pl-2`}>
-                        {categoryForMenu.map((child: any) => (
-                          <Link key={child?.tag} href={`/thuc-don?danh-muc=${child?.tag}`} onClick={() => close?.()}>
+                        {categoryForMenu.map(child => (
+                          <Link
+                            key={child.category?.tag}
+                            href={`/thuc-don?danh-muc=${child.category?.tag}`}
+                            onClick={() => close?.()}
+                          >
                             <Paper
-                              key={child?.tag}
+                              key={child.category?.tag}
                               py={'xs'}
                               pl={'md'}
                               w={'100%'}
-                              className={`${child?.tag === searchParams.get('danh-muc') ? 'bg-mainColor/10' : ''} my-1 hover:bg-mainColor/10`}
+                              className={`${child.category?.tag === searchParams.get('danh-muc') ? 'bg-mainColor/10' : ''} my-1 hover:bg-mainColor/10`}
                             >
                               <Text size='sm' fw={700}>
-                                {child?.name || 'Đang cập nhật'}
+                                {child?.category?.name || 'Đang cập nhật'}
                               </Text>
                             </Paper>
                           </Link>

@@ -84,7 +84,7 @@ export default function TableCategory() {
                   <Table.Td className='text-sm'>
                     <Group>
                       <Group>
-                        <UpdateCategoryButton id={row.id} />
+                        <UpdateCategoryButton category={row} />
                         <DeleteCategoryButton id={row.id} />
                       </Group>
                     </Group>

@@ -11,38 +11,6 @@ import { ProductFromDb } from '~/shared/schema/product.schema';
 import { ProductSearchParam } from './product.schema';
 import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';
 
-const BASE_SELECT = {
-  id: true,
-  rating: true,
-  totalRating: true,
-  name: true,
-  price: true,
-  description: true,
-  soldQuantity: true,
-  tag: true,
-  availableQuantity: true,
-  discount: true,
-  descriptionDetailHtml: true,
-  thumbnailUrl: true,
-  thumbnailAlt: true,
-  subCategory: {
-    select: {
-      id: true,
-      name: true,
-      categoryId: true,
-      tag: true
-    }
-  },
-  imageForEntities: {
-    select: {
-      type: true,
-      image: {
-        select: { url: true }
-      }
-    }
-  }
-};
-
 const buildWhereProduct = (input: ProductSearchParam, isManager?: boolean): Prisma.ProductWhereInput => {
   const { loai, rating, 'nguyen-lieu': nguyenLieu, price, status, search, excludes } = input;
 
@@ -197,11 +165,11 @@ export const getGroupedByCategoriesService = async (
           }
         },
         take: limit,
-        select: BASE_SELECT
+        select: PRODUCT_SAFE_SELECT
       });
       return {
         categoryId: id,
-        products: products.map(p => ({ ...p, discount: toNumber(p.discount), price: toNumber(p.price) }))
+        products
       };
     })
   );
@@ -401,7 +369,7 @@ export const upsertProductService = async (db: PrismaClient, input1: ProductFrom
           id: subCategoryId
         }
       },
-      materials: data.materials ? { connect: data.materials.map((item: any) => ({ id: item })) } : undefined,
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
       imageForEntities: newImages?.length
         ? {
             create: newImages.map(({ status, ...item }: any) => ({
@@ -433,7 +401,7 @@ export const upsertProductService = async (db: PrismaClient, input1: ProductFrom
           id: subCategoryId
         }
       },
-      materials: data.materials ? { connect: data.materials.map((item: any) => ({ id: item })) } : undefined,
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
       imageForEntities: {
         ...(newImages?.length
           ? {
@@ -546,7 +514,7 @@ export const createProductService = async (db: PrismaClient, input1: ProductFrom
           id: subCategoryId
         }
       },
-      materials: data.materials ? { connect: data.materials.map((item: any) => ({ id: item })) } : undefined,
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
       imageForEntities: newImages?.length
         ? {
             create: newImages.map(({ status, ...item }: any) => ({
@@ -578,7 +546,7 @@ export const createProductService = async (db: PrismaClient, input1: ProductFrom
           id: subCategoryId
         }
       },
-      materials: data.materials ? { connect: data.materials.map((item: any) => ({ id: item })) } : undefined,
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
       imageForEntities: {
         ...(newImages?.length
           ? {

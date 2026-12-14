@@ -23,6 +23,8 @@ import { IconCalendar, IconCheck, IconX } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { toNumber } from '~/lib/utils/number';
+import { VoucherSafe } from '~/shared';
 import { baseVoucherSchema, VoucherInput } from '~/shared/schema/voucher.schema';
 import { api } from '~/trpc/react';
 
@@ -30,8 +32,13 @@ export default function UpdateVoucher({
   data,
   setOpened
 }: {
-  data: any;
-  setOpened: Dispatch<SetStateAction<any | null>>;
+  data: VoucherSafe;
+  setOpened: Dispatch<
+    SetStateAction<{
+      type: 'edit' | 'view';
+      data: VoucherSafe;
+    } | null>
+  >;
 }) {
   const [applyForLevel, setApplyForLevel] = useState(false);
   const queryResult = data || [];
@@ -74,9 +81,9 @@ export default function UpdateVoucher({
         description: queryResult.description || '',
         type: queryResult.type,
         isActive: queryResult.isActive || true,
-        discountValue: queryResult.discountValue,
-        minOrderPrice: queryResult.minOrderPrice,
-        maxDiscount: queryResult.maxDiscount,
+        discountValue: toNumber(queryResult.discountValue),
+        minOrderPrice: toNumber(queryResult.minOrderPrice),
+        maxDiscount: toNumber(queryResult.maxDiscount),
         applyAll: queryResult.applyAll,
         quantity: queryResult.quantity,
         code: queryResult.code,
@@ -97,7 +104,7 @@ export default function UpdateVoucher({
   const updateMutation = api.Voucher.update.useMutation({
     onSuccess: () => {
       NotifySuccess('Chúc mừng bạn đã thao tác thành công.');
-      setOpened(false);
+      setOpened(null);
       utils.Voucher.invalidate();
     },
     onError: e => {

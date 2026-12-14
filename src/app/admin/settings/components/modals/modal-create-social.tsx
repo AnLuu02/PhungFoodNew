@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { TEMPLATE_OPTIONS } from '~/lib/helpers/ui/generate-social';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { SocialSafe } from '~/server/modules/restaurant/socials';
+import { StateWithPayload } from '~/shared';
 import { api } from '~/trpc/react';
 
 export function SocialLinkModal({
@@ -14,16 +16,16 @@ export function SocialLinkModal({
   restaurantId,
   index
 }: {
-  opened: { open: boolean; social?: any };
-  onClose: any;
+  opened: StateWithPayload<SocialSafe>;
+  onClose: () => void;
   restaurantId: string;
   index: number;
 }) {
   const { control, getValues, setValue, reset } = useFormContext();
   const [loading, setLoading] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<(typeof TEMPLATE_OPTIONS)[number] | null>(null);
   const utils = api.useUtils();
-  const isEdit = Boolean(opened?.social);
+  const isEdit = Boolean(opened?.item);
   const currentIndex = isEdit ? index : index + 1;
   const mutationUpsert = api.Social.upsertSocial.useMutation({
     onSuccess: () => {
@@ -59,21 +61,21 @@ export function SocialLinkModal({
   };
 
   useEffect(() => {
-    if (opened?.social) {
-      setValue(`socials.${currentIndex}`, opened?.social);
+    if (opened?.item) {
+      setValue(`socials.${currentIndex}`, opened?.item);
     } else {
     }
-  }, [opened?.open, opened?.social]);
+  }, [opened?.isOpened, opened?.item]);
 
   return (
     <Modal
-      opened={opened?.open}
+      opened={opened?.isOpened}
       zIndex={150}
       onClose={onClose}
       title={
         <Title order={3} className='font-quicksand'>
           {isEdit ? 'Cập nhật liên kết' : 'Tạo liên kết mới'}
-          {opened?.social?.label && <b className='text-mainColor'>: {opened?.social?.label}</b>}
+          {opened?.item?.label && <b className='text-mainColor'>: {opened?.item?.label}</b>}
         </Title>
       }
       size='lg'
@@ -89,7 +91,7 @@ export function SocialLinkModal({
       <SimpleGrid cols={2} mb={'md'}>
         <Select
           label='Mẫu liên kết'
-          defaultValue={opened?.social?.platform || ''}
+          defaultValue={opened?.item?.platform || ''}
           placeholder='Chọn mẫu có sẵn'
           data={TEMPLATE_OPTIONS}
           onChange={handleTemplateSelect}

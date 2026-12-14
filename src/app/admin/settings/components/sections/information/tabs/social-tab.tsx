@@ -3,10 +3,20 @@
 import { Box, Button, Flex, Paper, TabsPanel, Text, Title } from '@mantine/core';
 import { IconGlobe, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
+import { useFormContext, useWatch } from 'react-hook-form';
 import { SocialLinkModal } from '~/app/admin/settings/components/modals/modal-create-social';
 import { SocialTabItem } from '~/app/admin/settings/components/sections/information/items/social-tab-items';
-export const SocialTab = ({ socials, restaurantId }: { socials: any; restaurantId: string }) => {
-  const [openedSocial, setOpenedSocial] = useState<{ open: boolean; social?: any }>({ open: false });
+import { SocialSafe } from '~/server/modules/restaurant/socials';
+import { StateWithPayload } from '~/shared';
+
+export const SocialTab = () => {
+  const { control } = useFormContext();
+  const socials = useWatch({ control, name: 'socials' }) as SocialSafe[];
+  const restaurantId = useWatch({ control, name: 'restaurantId' }) as string;
+  const [openedSocial, setOpenedSocial] = useState<StateWithPayload<SocialSafe>>({ isOpened: false });
+
+  if (!restaurantId) return null;
+
   return (
     <>
       <TabsPanel value='social' className='space-y-6'>
@@ -25,7 +35,7 @@ export const SocialTab = ({ socials, restaurantId }: { socials: any; restaurantI
               variant='outline'
               leftSection={<IconPlus size={16} />}
               onClick={() => {
-                setOpenedSocial({ open: true });
+                setOpenedSocial({ isOpened: true });
               }}
             >
               Thêm
@@ -34,7 +44,7 @@ export const SocialTab = ({ socials, restaurantId }: { socials: any; restaurantI
           <Box className='space-y-4'>
             {socials && socials?.length > 0 && (
               <Box className='space-y-2'>
-                {socials?.map((item: any, index: number) => {
+                {socials?.map((item, index: number) => {
                   return <SocialTabItem key={index} item={item} index={index} setOpenedSocial={setOpenedSocial} />;
                 })}
               </Box>
@@ -42,7 +52,7 @@ export const SocialTab = ({ socials, restaurantId }: { socials: any; restaurantI
           </Box>
         </Paper>
         <SocialLinkModal
-          onClose={() => setOpenedSocial({ open: false })}
+          onClose={() => setOpenedSocial({ isOpened: false })}
           opened={openedSocial}
           restaurantId={restaurantId}
           index={socials?.length}

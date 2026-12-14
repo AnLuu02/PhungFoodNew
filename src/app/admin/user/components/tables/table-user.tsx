@@ -30,7 +30,7 @@ import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
 import { formatDateViVN } from '~/lib/utils/format';
 import { DirectUserSortField } from '~/server/modules/user';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { UserSafe } from '~/shared/types/trpc/user.types';
+import { UserDetail } from '~/shared/types/trpc/user.types';
 import { api } from '~/trpc/react';
 export default function TableUser() {
   const searchParams = useSearchParams();
@@ -41,7 +41,7 @@ export default function TableUser() {
   const page = searchParams?.get('page') || '1';
   const limit = searchParams?.get('limit') ?? '5';
   const status = searchParams?.get('status') ? (searchParams?.get('status') as 'active' | 'inactive') : undefined;
-  const role = searchParams?.get('role') ? (searchParams?.get('role') as any) : undefined;
+  const role = searchParams.getAll('role') as (keyof typeof UserRole)[];
   const sort = buildSortStandard<DirectUserSortField>(searchParams?.getAll('sort'));
 
   const { data: dataClient, isLoading } = api.User.admin.list.useQuery({
@@ -49,12 +49,12 @@ export default function TableUser() {
     limit: +limit,
     search: s,
     status,
-    role: Array.isArray(role) ? role : [role],
+    role,
     sort,
-    view: 'safe'
+    view: 'detail'
   });
   const { data: summary } = api.User.admin.getSummary.useQuery();
-  const currentItems = (dataClient?.items || []) as UserSafe[];
+  const currentItems = (dataClient?.items || []) as UserDetail[];
 
   const dataFilter = useMemo(() => {
     if (!summary) return [];
@@ -240,8 +240,8 @@ export default function TableUser() {
                 right={16}
                 className='backdrop-blur-xs shadow-2xs z-10 rounded-lg border border-slate-100 bg-white/80 p-1 dark:bg-dark-card/80'
               >
-                <UpdatePermissions email={item.email} />
-                <UpdateUserButton email={item.email} />
+                <UpdatePermissions user={item} />
+                <UpdateUserButton user={item} />
                 <DeleteUserButton id={item.id} />
               </Group>
 

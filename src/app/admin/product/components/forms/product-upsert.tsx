@@ -20,7 +20,6 @@ import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import GalleryUpsert from '~/app/admin/product/components/forms/gallery-upsert';
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { TiptapEditor } from '~/components/tiptap/tiptap-editor';
 import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/lib/config/cloudinary/client';
 import { seedRegions } from '~/lib/data/seed';
@@ -33,10 +32,10 @@ import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
 export default function ProductUpsert({
-  productId,
+  product,
   setOpened
 }: {
-  productId?: string;
+  product?: ProductDetail;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const openModal = useModalStore(s => s.open);
@@ -44,12 +43,8 @@ export default function ProductUpsert({
   const [imageDeleted, setImageDeleted] = useState<string[]>([]);
   const { data: subCategoryData } = api.SubCategory.list.useQuery({ isAll: true, sort: [], view: 'detail' });
   const { data: fetchMaterials } = api.Material.list.useQuery({ isAll: true, view: 'option', sort: [] });
-  const { data, isLoading } = api.Product.getByIdOrTag.useQuery(
-    { key: productId || '', view: 'detail' },
-    { enabled: !!productId }
-  );
+
   const subCategories = (subCategoryData?.items ?? []) as SubCategoryDetail[];
-  const product = data as ProductDetail;
   const materials = (fetchMaterials?.items ?? []) as MaterialOption[];
 
   const formFields = useForm<ProductInput>({
@@ -100,15 +95,15 @@ export default function ProductUpsert({
         thumbnailAlt: product?.thumbnailAlt ?? undefined,
         thumbnail:
           product?.imageForEntities?.length > 0
-            ? (product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL) as any)
+            ? product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL)
             : undefined,
         gallery:
           product?.imageForEntities?.length > 0
-            ? (product?.imageForEntities?.filter(item => item?.type === ImageType.GALLERY) as any)
+            ? product?.imageForEntities?.filter(item => item?.type === ImageType.GALLERY)
             : []
       });
     }
-  }, [data, formFields.reset]);
+  }, [product, formFields.reset]);
   const utils = api.useUtils();
   const updateMutation = api.Product.upsert.useMutation({
     onSuccess: () => {
@@ -147,7 +142,7 @@ export default function ProductUpsert({
         ...(thumbnailToSave
           ? [
               {
-                altText: thumbnailItem?.altText || 'Ảnh chính của sản phẩm ' + data?.name,
+                altText: thumbnailItem?.altText || 'Ảnh chính của sản phẩm ' + product?.name,
                 type: thumbnailItem?.type || ImageType.THUMBNAIL,
                 status: StatusImageAction.NEW,
                 image: {
@@ -178,7 +173,7 @@ export default function ProductUpsert({
         ...(galleryToSave && galleryToSave?.length > 0
           ? galleryToSave?.map((item, index: number) => ({
               type: ImageType.GALLERY,
-              altText: `Ảnh bổ sung ${index + 1} của sản phẩm ` + data?.name,
+              altText: `Ảnh bổ sung ${index + 1} của sản phẩm ` + product?.name,
               status: StatusImageAction.NEW,
               image: {
                 ...item,
@@ -216,7 +211,6 @@ export default function ProductUpsert({
       window.removeEventListener('keypress', handleSubmitForm);
     };
   }, []);
-  if (isLoading) return <ModalUpsertSkeleton />;
   return (
     <FormProvider {...formFields}>
       <form onSubmit={formFields.handleSubmit(onSubmit)} className='w-full'>
@@ -231,7 +225,7 @@ export default function ProductUpsert({
                 className='w-[max-content]'
                 onClick={async () =>
                   openModal('images_library', {
-                    entityId: data?.id,
+                    entityId: product?.id,
                     entityType: EntityType.PRODUCT,
                     initImageType: ImageType.THUMBNAIL,
                     onRefetch: () => {
@@ -254,7 +248,7 @@ export default function ProductUpsert({
                 fullWidth
                 onClick={async () =>
                   openModal('images_library', {
-                    entityId: data?.id,
+                    entityId: product?.id,
                     entityType: EntityType.PRODUCT,
                     initImageType: ImageType.GALLERY,
                     onRefetch: () => {

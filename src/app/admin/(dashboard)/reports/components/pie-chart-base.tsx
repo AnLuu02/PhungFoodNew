@@ -1,8 +1,8 @@
 import { PieChart, PieChartCell } from '@mantine/charts';
 import { Card, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { EmptyChart } from '~/app/admin/(dashboard)/reports/components/empty-chart';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
-import { EmptyChart } from '~/app/admin/(dashboard)/reports/components/empty-chart';
 const colors = ['blue.6', 'green.6', 'orange.6', 'red.6', 'gray.6'];
 
 export const PieChartBase = ({
@@ -30,7 +30,7 @@ export const PieChartBase = ({
           <PieChart data={dataChart} withLabels withTooltip size={200} valueFormatter={valueFormatter} />
           <Stack>
             {colors.map((color, index) => (
-              <Group key={index}>
+              <Group key={color}>
                 <Paper w={50} h={20} bg={color}></Paper>
                 <Text size='xs' fw={600}>
                   {dataChart?.[index]?.name || 'Đang cập nhật'}

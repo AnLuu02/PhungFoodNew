@@ -22,12 +22,14 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import { OrderStatus, VoucherType } from '@prisma/client';
 import { IconCreditCard, IconPackage, IconTag, IconTruck } from '@tabler/icons-react';
-import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
-import { getStatusInfo } from '~/lib/helpers/order/status-order';
-import { ModalProps } from '~/shared/types/modal.types';
 import InvoiceToPrint from '~/components/domain/invoice-to-print';
+import { getStatusInfo } from '~/lib/helpers/order/status-order';
+import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
+import { toNumber } from '~/lib/utils/number';
+import { OrderDetail } from '~/shared';
+import { ModalProps } from '~/shared/types/modal.types';
 
-function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
+function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<OrderDetail>) {
   const isDesktop = useMediaQuery(`(min-width:1024px)`);
   const statusInfo = getStatusInfo(data?.status || OrderStatus.PENDING);
   return (
@@ -122,10 +124,10 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                       <Box className='flex items-center justify-between'>
                         <Text size='sm'>Tổng tiền hàng:</Text>
                         <Text fw={700} size='md'>
-                          {formatPriceLocaleVi(data.originalAmount || 0)}
+                          {formatPriceLocaleVi(toNumber(data.originalAmount) || 0)}
                         </Text>
                       </Box>
-                      {data?.vouchers?.length > 0 && (
+                      {data?.voucherUsages?.length > 0 && (
                         <Box className='space-y-2'>
                           <Text
                             size='xs'
@@ -134,23 +136,23 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                             <IconTag className='h-4 w-4' />
                             Voucher áp dụng
                           </Text>
-                          {data.vouchers.map((voucher: any) => (
-                            <Box key={voucher.id} className='ml-6 space-y-1'>
+                          {data.voucherUsages.map(vu => (
+                            <Box key={vu.id} className='ml-6 space-y-1'>
                               <Box className='flex items-center justify-between'>
                                 <Box className='flex items-center gap-2'>
                                   <Badge variant='outline' className='border-red-200 bg-red-50 text-xs text-red-600'>
-                                    {voucher.name}
+                                    {vu.voucher.name}
                                   </Badge>
                                   <span className='text-sm text-gray-600 dark:text-dark-text'>
                                     (
-                                    {voucher.type === VoucherType.PERCENTAGE
-                                      ? `${voucher.discountValue}%`
-                                      : formatPriceLocaleVi(voucher.value)}
+                                    {vu.voucher.type === VoucherType.PERCENTAGE
+                                      ? `${toNumber(vu.voucher.discountValue)}%`
+                                      : formatPriceLocaleVi(toNumber(vu.voucher.discountValue))}
                                     )
                                   </span>
                                 </Box>
                                 <span className='font-medium text-red-600'>
-                                  -{formatPriceLocaleVi(voucher.discount)}
+                                  -{formatPriceLocaleVi(toNumber(vu.discount))}
                                 </span>
                               </Box>
                             </Box>
@@ -166,9 +168,9 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                       </Box>
                       <Divider />
 
-                      {data?.discountAmount > 0 && (
+                      {toNumber(data?.discountAmount) > 0 && (
                         <Text size='md' fw={700} className='flex items-center justify-between text-red-600'>
-                          Tổng giảm giá: <b>-{formatPriceLocaleVi(data?.discountAmount)}</b>
+                          Tổng giảm giá: <b>-{formatPriceLocaleVi(toNumber(data?.discountAmount))}</b>
                         </Text>
                       )}
 
@@ -177,7 +179,7 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                         className='flex items-center justify-between rounded-lg bg-emerald-50 p-3 text-lg font-bold text-emerald-600'
                       >
                         Thành tiền:
-                        <b className='font-semibold'>{formatPriceLocaleVi(data?.finalAmount || 0)}</b>
+                        <b className='font-semibold'>{formatPriceLocaleVi(toNumber(data?.finalAmount) || 0)}</b>
                       </Text>
                     </Stack>
                   </Card>
@@ -198,9 +200,9 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                       <Text size='sm'>
                         <b>Email:</b> {data?.delivery?.email || data?.user?.email}
                       </Text>
-                      {data?.user?.address?.fullAddress && (
+                      {data?.delivery?.address?.fullAddress && (
                         <Text size='sm'>
-                          <b>Địa chỉ:</b> {data?.user?.address?.fullAddress || data?.user?.address?.fullAddress}
+                          <b>Địa chỉ:</b> {data?.delivery?.address?.fullAddress || data?.delivery?.address?.fullAddress}
                         </Text>
                       )}
                       <Text size='sm'>
@@ -247,7 +249,7 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                       </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
-                      {data?.orderItems.map((item: any) => (
+                      {data?.orderItems.map(item => (
                         <Table.Tr key={item.id}>
                           <Table.Td w={'40%'}>{item.productName}</Table.Td>
                           <Table.Td className='text-sm'>
@@ -255,7 +257,7 @@ function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<any>) {
                           </Table.Td>
 
                           <Table.Td className='text-sm'>{item.quantity}</Table.Td>
-                          <Table.Td className='text-sm'>{formatPriceLocaleVi(item.unitPrice)}</Table.Td>
+                          <Table.Td className='text-sm'>{formatPriceLocaleVi(toNumber(item.unitPrice))}</Table.Td>
                         </Table.Tr>
                       ))}
                     </Table.Tbody>

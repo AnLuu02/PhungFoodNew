@@ -22,6 +22,7 @@ import ThemeSettingsManagement from '~/app/admin/settings/components/sections/th
 import { useHashTabs } from '~/components/hooks/use-hash-tabs';
 import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 import { api } from '~/trpc/react';
+
 const TABS: Record<
   string,
   { value: string; label: string; icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>> }
@@ -35,6 +36,7 @@ const TABS: Record<
   performance: { value: 'performance', label: 'Hiệu suất', icon: IconActivity }
 };
 const DEFAULT_TAB = TABS?.['general']?.value || 'general';
+
 export default function SettingPageClient() {
   const { data } = api.Restaurant.getRestaurantInfo.useQuery({ view: 'detail' });
   const { activeTab, changeTab } = useHashTabs(Object.keys(TABS), DEFAULT_TAB);
@@ -47,27 +49,27 @@ export default function SettingPageClient() {
         case 'general':
           return <RestaurantInfoSettings />;
         case 'banner':
-          return <BannerManagement restaurantId={restaurant?.id || ''} />;
+          return restaurant?.id ? <BannerManagement restaurantId={restaurant?.id} /> : null;
         case 'theme':
-          return (
+          return restaurant?.id ? (
             <ThemeSettingsManagement
-              restaurantId={restaurant?.id || ''}
+              restaurantId={restaurant?.id}
               theme={restaurant?.theme as NonNullable<RestaurantDetail>['theme']}
             />
-          );
+          ) : null;
         case 'email':
           return <EmailSettingsManagement />;
         case 'payment':
           return <PaymentSettingsManagement />;
         case 'security':
-          return <SecuritySettingsManagement restaurant={restaurant as NonNullable<RestaurantDetail>} />;
+          return <SecuritySettingsManagement />;
         case 'performance':
-          return <PerformanceSettingsManagement restaurant={restaurant as NonNullable<RestaurantDetail>} />;
+          return <PerformanceSettingsManagement />;
         default:
           return <RestaurantInfoSettings />;
       }
     },
-    [activeTab, restaurant]
+    [activeTab, JSON.stringify(restaurant)]
   );
 
   return (

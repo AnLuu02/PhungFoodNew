@@ -36,7 +36,7 @@ export default function MailResponse({
   const [openeEdit, setOpenEdit] = useState(true);
   const [subject, setSubject] = useState('Phản hồi từ Phụng Food Restaurant');
   const [loading, setLoading] = useState(false);
-  const [value, setValue] = useState<{ json: any; html: any }>({ json: {}, html: '' });
+  const [value, setValue] = useState<{ json: any; html: string }>({ json: {}, html: '' });
   const utils = api.useUtils();
   const editor: Editor | null = useEditor({
     extensions: [

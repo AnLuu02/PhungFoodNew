@@ -106,7 +106,7 @@ export const ProductOverview = ({ product }: { product: ProductDetail }) => {
               Đã bán: <b className='text-red-500'>{product?.soldQuantity || 0}</b> sản phẩm
             </Text>
           </Stack>
-          <ShareSocials data={product} type='detail' />
+          <ShareSocials pathname={`san-pham/${product?.tag || ''}`} type='detail' />
           <Group mt={{ base: 20, sm: 'xs', md: 'xs', lg: 'xl' }} grow>
             <Stack align='center' gap={5}>
               <IconTruck style={{ width: 24, height: 24 }} stroke={1.5} />

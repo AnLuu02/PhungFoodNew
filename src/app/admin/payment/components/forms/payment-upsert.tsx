@@ -5,18 +5,17 @@ import { IconCheck, IconX } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { PaymentDetail } from '~/shared';
 import { basePaymentSchema, PaymentInput } from '~/shared/schema/payment.schema';
 import { api } from '~/trpc/react';
 
 export default function PaymentUpsert({
-  paymentId,
+  payment,
   setOpened
 }: {
-  paymentId?: string;
+  payment?: PaymentDetail;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data } = api.Payment.getById.useQuery(String(paymentId), { enabled: !!paymentId });
-
   const {
     control,
     handleSubmit,
@@ -41,21 +40,21 @@ export default function PaymentUpsert({
   });
 
   useEffect(() => {
-    if (!data) return;
+    if (!payment) return;
     reset({
-      id: data.id,
-      provider: data.provider,
-      name: data.name,
-      apiKey: data.apiKey || '',
-      secretKey: data.secretKey || '',
-      clientId: data.clientId || '',
-      clientSecret: data.clientSecret || '',
-      webhookUrl: data.webhookUrl || '',
-      webhookSecret: data.webhookSecret || '',
-      isSandbox: data.isSandbox,
-      isActive: data.isActive
+      id: payment.id,
+      provider: payment.provider,
+      name: payment.name,
+      apiKey: payment.apiKey || '',
+      secretKey: payment.secretKey || '',
+      clientId: payment.clientId || '',
+      clientSecret: payment.clientSecret || '',
+      webhookUrl: payment.webhookUrl || '',
+      webhookSecret: payment.webhookSecret || '',
+      isSandbox: payment.isSandbox,
+      isActive: payment.isActive
     });
-  }, [data, reset]);
+  }, [payment, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Payment.upsert.useMutation({

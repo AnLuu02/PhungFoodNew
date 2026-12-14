@@ -39,6 +39,7 @@ import Reveal from '~/components/common/reveal';
 import { SectionHeading } from '~/components/common/section-heading';
 import { TextTyping } from '~/components/common/text-typing';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
+import { formatMinutesToTimeDisplay } from '~/lib/helpers/ui/minutes-to-timeOfDay';
 import { ProductSafe } from '~/shared';
 import { journey, signatures, stats } from '~/shared/constants/about-us.constants';
 import { PAGE_KEY } from '~/shared/constants/redis-keys';
@@ -473,8 +474,9 @@ export default async function AboutPage() {
                   <Text fw={800}>Giờ hoạt động</Text>
                   {restaurant?.openingHours?.length ? (
                     restaurant.openingHours.map((hours, index) => (
-                      <Text key={index} c='dimmed'>
-                        {hours.viNameDay}: <b>{hours.openTime}</b> - <b>{hours.closeTime}</b>
+                      <Text key={hours.id} c='dimmed'>
+                        {hours.viNameDay}: <b>{formatMinutesToTimeDisplay(hours.openTime)}</b> -{' '}
+                        <b>{formatMinutesToTimeDisplay(hours.closeTime)}</b>
                       </Text>
                     ))
                   ) : (

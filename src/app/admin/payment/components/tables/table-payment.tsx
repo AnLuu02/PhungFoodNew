@@ -83,7 +83,7 @@ export default function TablePayment() {
                   <Table.Td>{formatDateViVN(row.createdAt)}</Table.Td>
                   <Table.Td className='text-sm'>
                     <Group>
-                      <UpdatePaymentButton id={row.id} />
+                      <UpdatePaymentButton payment={row} />
                       <DeletePaymentButton id={row.id} />
                     </Group>
                   </Table.Td>

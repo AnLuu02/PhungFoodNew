@@ -7,15 +7,15 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { generateInvoiceNumber } from '~/lib/helpers/order/generate-invoice-number';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { InvoiceSafe, OrderSafe, UserOption, UserRole } from '~/shared';
+import { InvoiceDetail, OrderSafe, UserOption, UserRole } from '~/shared';
 import { baseInvoiceSchema, InvoiceInput } from '~/shared/schema/invoice.schema';
 import { api } from '~/trpc/react';
 
 export default function InvoiceUpsert({
-  invoiceId,
+  invoice,
   setOpened
 }: {
-  invoiceId?: string;
+  invoice?: InvoiceDetail;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const { data } = api.Order.list.useQuery({ isAll: true, view: 'safe' });
@@ -24,10 +24,8 @@ export default function InvoiceUpsert({
     view: 'option',
     role: [UserRole.STAFF, UserRole.ADMIN]
   });
-  const { data: invoiceData } = api.Invoice.getByKey.useQuery({ key: String(invoiceId), view: 'safe' });
 
   const salers = (fetchSalers?.items ?? []) as UserOption[];
-  const invoice = invoiceData as InvoiceSafe;
   const orders = (data?.items ?? []) as OrderSafe[];
   const {
     control,

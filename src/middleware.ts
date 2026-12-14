@@ -41,7 +41,7 @@ export async function middleware(request: NextRequest) {
 
     const role = token.role as string;
 
-    if (ADMIN_ROLES.includes(role as any)) {
+    if (ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number])) {
       return redirectTo('/admin', request);
     }
 
@@ -58,7 +58,7 @@ export async function middleware(request: NextRequest) {
 
     const role = token.role as string;
 
-    if (!ADMIN_ROLES.includes(role as any)) {
+    if (!ADMIN_ROLES.includes(role as (typeof ADMIN_ROLES)[number])) {
       return redirectTo('/unauthorized', request);
     }
 

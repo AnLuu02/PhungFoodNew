@@ -10,9 +10,9 @@ import {
 } from '@tabler/icons-react';
 import { NotifySuccess } from '~/lib/helpers/ui/toast';
 
-export function ShareSocials({ data, type = 'default' }: { data: any; type?: 'default' | 'detail' }) {
+export function ShareSocials({ pathname, type = 'default' }: { pathname: string; type?: 'default' | 'detail' }) {
   const DOMAIN = process.env.NEXT_PUBLIC_BASE_URL_DEPLOY || 'http://localhost:3000';
-  const currentUrl = `${DOMAIN}/san-pham/${data?.tag || ''}`;
+  const currentUrl = `${DOMAIN}/${pathname}`;
   const links = [
     {
       name: 'Facebook',

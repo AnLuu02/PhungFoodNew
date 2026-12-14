@@ -188,8 +188,13 @@ export default function CardVoucher({
                   ...promotion,
                   name: promotion.name + '-' + new Date().getTime(),
                   isActive: false,
-                  id: ''
-                } as any);
+                  id: '',
+                  discountValue: toNumber(promotion.discountValue),
+                  maxDiscount: toNumber(promotion.maxDiscount),
+                  minOrderPrice: toNumber(promotion.minOrderPrice),
+                  pointUser: promotion?.pointUser ?? undefined,
+                  description: promotion?.description ?? undefined
+                });
               }}
             >
               <IconCopy className='h-4 w-4' />

@@ -5,27 +5,23 @@ import { EntityType, ImageType } from '@prisma/client';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient, UploadedImage } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { CategorySafe } from '~/shared';
+import { CategorySafe, SubCategorySafe } from '~/shared';
 import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { SubCategoryInput, subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
 export default function SubCategoryUpsert({
-  subCategoryId,
+  subCategory,
   setOpened
 }: {
-  subCategoryId?: string;
+  subCategory?: SubCategorySafe;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const openModal = useModalStore(s => s.open);
   const { data: categoryData, isLoading } = api.Category.list.useQuery({ isAll: true, sort: [], view: 'safe' });
-  const { data, isLoading: isLoadingDataSubCategory } = api.SubCategory.getByIdOrTag.useQuery(String(subCategoryId), {
-    enabled: !!subCategoryId
-  });
 
   const categories = (categoryData?.items ?? []) as CategorySafe[];
 
@@ -43,18 +39,18 @@ export default function SubCategoryUpsert({
   });
 
   useEffect(() => {
-    if (data) {
+    if (subCategory) {
       formFields.reset({
-        id: data?.id,
-        name: data?.name,
-        isActive: data?.isActive,
-        tag: data?.tag,
-        description: data?.description || '',
-        categoryId: data?.category?.id as string,
-        image: data?.image ? data?.image : undefined
-      } as any);
+        id: subCategory?.id,
+        name: subCategory?.name,
+        isActive: subCategory?.isActive ?? undefined,
+        tag: subCategory?.tag,
+        description: subCategory?.description || '',
+        categoryId: subCategory?.category?.id ?? undefined,
+        image: subCategory?.image ? subCategory?.image : undefined
+      });
     }
-  }, [data, formFields.reset]);
+  }, [subCategory, formFields.reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.SubCategory.upsert.useMutation({
@@ -85,16 +81,14 @@ export default function SubCategoryUpsert({
             altText: formData?.image?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
             type: formData?.image?.type || ImageType.THUMBNAIL
           }
-        : data?.image?.id && !imagePublicId
+        : subCategory?.image?.id && !imagePublicId
           ? {
-              id: data?.image?.id,
+              id: subCategory?.image?.id,
               status: StatusImageAction.DELETED
             }
           : undefined
     });
   };
-
-  if (isLoadingDataSubCategory) return <ModalUpsertSkeleton />;
 
   return (
     <FormProvider {...formFields}>
@@ -184,7 +178,7 @@ export default function SubCategoryUpsert({
                     fullWidth
                     onClick={async () =>
                       openModal('images_library', {
-                        entityId: data?.id,
+                        entityId: subCategory?.id,
                         entityType: EntityType.CATEGORY,
                         initImageType: ImageType.THUMBNAIL,
                         onRefetch: () => {

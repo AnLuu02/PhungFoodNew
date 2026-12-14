@@ -21,7 +21,6 @@ import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, FormProvider, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
 import OrderItemForm from '~/app/admin/order/components/forms/order-item-form';
 import AddressSection from '~/components/forms/address-section';
-import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
@@ -30,21 +29,12 @@ import { baseOrderSchema, OrderInput } from '~/shared/schema/order.schema';
 import { api } from '~/trpc/react';
 
 export default function OrderUpsert({
-  orderId,
+  order,
   setOpened
 }: {
-  orderId?: string;
+  order?: OrderDetail;
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
-  const { data, isLoading } = api.Order.getById.useQuery(
-    { id: String(orderId), view: 'detail' },
-    {
-      enabled: !!orderId
-    }
-  );
-
-  const order = data as OrderDetail;
-
   const formFields = useForm<OrderInput>({
     resolver: zodResolver(baseOrderSchema),
     defaultValues: {
@@ -104,7 +94,7 @@ export default function OrderUpsert({
         }))
       });
     }
-  }, [data, formFields.reset]);
+  }, [order, formFields.reset]);
 
   const { data: dataPayment } = api.Payment.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const payment = (dataPayment?.items ?? []) as PaymentOption[];
@@ -129,8 +119,6 @@ export default function OrderUpsert({
       NotifyError('Đã xây ra ngoại lệ. Vui lòng kiểm tra lai.');
     }
   };
-
-  if (isLoading) return <ModalUpsertSkeleton />;
 
   return (
     <FormProvider {...formFields}>
@@ -226,7 +214,7 @@ export default function OrderUpsert({
                 </Group>
 
                 <Box w={'100%'}>
-                  <AddressSection control={formFields.control} setValue={formFields.setValue} name={`delivery`} />
+                  <AddressSection name={`delivery`} />
                 </Box>
 
                 <Controller

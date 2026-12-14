@@ -5,6 +5,7 @@ import {
   IconChartBar,
   IconCurrencyDollar,
   IconInfoCircle,
+  IconProps,
   IconReceipt,
   IconReport,
   IconShoppingBag,
@@ -14,10 +15,11 @@ import {
   IconUserPlus,
   IconUsers
 } from '@tabler/icons-react';
+import { ForwardRefExoticComponent, RefAttributes } from 'react';
 import { Area, AreaChart, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 import { KPI } from '~/shared/types/analysis.types';
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>> = {
   CurrencyDollar: IconCurrencyDollar,
   ChartBar: IconChartBar,
   ShoppingBag: IconShoppingBag,

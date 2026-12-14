@@ -3,7 +3,7 @@ import { ActionIcon, AspectRatio, Box, FileButton, Flex, Image, Stack, Text } fr
 import { IconEdit, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { ImageInfoClientInput, StatusImageAction } from '~/shared/schema/image.info.schema';
 export type ImageAddition = {
   imageForEntityId?: string;
   image: {
@@ -13,22 +13,23 @@ export type ImageAddition = {
   };
   status?: StatusImageAction;
 };
+
 export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: string[]) => void }) {
   const [imageAddition, setImageAddition] = useState<ImageAddition[] | null>(null);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const formFields = useFormContext();
-  const imageGalleryValue = formFields.getValues('gallery');
+  const imageGalleryValue = formFields.getValues('gallery') as ImageInfoClientInput[];
 
   useEffect(() => {
     if (imageGalleryValue) {
       setImageAddition([
-        ...imageGalleryValue.map((imageForEntity: any) => ({
+        ...imageGalleryValue.map(imageForEntity => ({
           imageForEntityId: imageForEntity?.id,
           image: {
             url: imageForEntity?.image?.url,
-            publicId: imageForEntity?.image?.publicId
+            publicId: imageForEntity?.image?.publicId ?? undefined
           },
-          status: imageForEntity?.status
+          status: imageForEntity?.status ?? StatusImageAction.EXISTING
         }))
       ]);
     }

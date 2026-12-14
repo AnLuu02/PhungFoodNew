@@ -3,26 +3,27 @@
 import { Flex, Modal, Text } from '@mantine/core';
 import { ImageType } from '@prisma/client';
 import { Dispatch, SetStateAction, useMemo } from 'react';
-import { ImageInfoServerInput } from '~/shared/schema/image.info.schema';
 import BannerInputSection from '~/app/admin/settings/components/sections/banner/banner-input';
 import { CarouselGallery } from '~/app/admin/settings/components/sections/banner/carousel-gallery';
+import { BannerDetail } from '~/server/modules/restaurant/banners';
+import { StateWithPayload } from '~/shared';
 
 export default function ModalViewBanner({
   viewBanner,
   setViewBanner
 }: {
-  viewBanner: { isOpened: boolean; activeBanner: any };
-  setViewBanner: Dispatch<SetStateAction<{ isOpened: boolean; activeBanner: any }>>;
+  viewBanner: StateWithPayload<BannerDetail>;
+  setViewBanner: Dispatch<SetStateAction<StateWithPayload<BannerDetail>>>;
 }) {
   const { banners, galleries } = useMemo(() => {
-    return viewBanner?.activeBanner && Array.isArray(viewBanner?.activeBanner?.imageForEntities)
-      ? viewBanner?.activeBanner?.imageForEntities?.reduce(
+    return viewBanner?.item && Array.isArray(viewBanner?.item?.imageForEntities)
+      ? viewBanner?.item?.imageForEntities?.reduce(
           (
             acc: {
-              banners: ImageInfoServerInput[];
-              galleries: ImageInfoServerInput[];
+              banners: BannerDetail['imageForEntities'];
+              galleries: BannerDetail['imageForEntities'];
             },
-            item: ImageInfoServerInput
+            item: BannerDetail['imageForEntities'][number]
           ) => {
             item?.type === ImageType.THUMBNAIL && acc.banners?.push(item);
             item?.type === ImageType.GALLERY && acc.galleries?.push(item);
@@ -31,17 +32,17 @@ export default function ModalViewBanner({
           { banners: [], galleries: [] }
         )
       : { banners: [], galleries: [] };
-  }, [viewBanner?.activeBanner]);
+  }, [viewBanner?.item]);
   return (
     <>
       <Modal
         size={'70%'}
         opened={viewBanner.isOpened}
-        onClose={() => setViewBanner({ isOpened: false, activeBanner: {} })}
+        onClose={() => setViewBanner({ isOpened: false, item: null })}
         title={<Text fw={700}>Quản lý banner</Text>}
         centered
       >
-        {viewBanner?.activeBanner?.id ? (
+        {viewBanner?.item?.id ? (
           <Flex gap='md' direction={{ base: 'column', lg: 'row' }}>
             <CarouselGallery mode='view' galleries={galleries} />
             <BannerInputSection mode='view' banners={banners} />

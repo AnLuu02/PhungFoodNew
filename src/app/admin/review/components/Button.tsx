@@ -5,6 +5,7 @@ import { IconEdit, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import ReviewUpsert from '~/app/admin/review/components/forms/review-upsert';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
+import { ReviewSafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export function CreateReviewButton() {
@@ -31,7 +32,7 @@ export function CreateReviewButton() {
   );
 }
 
-export function UpdateReviewButton({ id }: { id: string }) {
+export function UpdateReviewButton({ review }: { review: ReviewSafe }) {
   const [opened, setOpened] = useState(false);
   return (
     <>
@@ -49,7 +50,7 @@ export function UpdateReviewButton({ id }: { id: string }) {
           </Title>
         }
       >
-        <ReviewUpsert reviewId={id.toString()} setOpened={setOpened} />
+        <ReviewUpsert review={review} setOpened={setOpened} />
       </Modal>
     </>
   );

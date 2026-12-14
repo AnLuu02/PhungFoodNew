@@ -30,7 +30,7 @@ export default function ReportRevenuePageClient() {
   const revenueByCategoriesRender = useMemo(() => {
     if (!revenueByCategories) return [];
     const revenueByCategoriesArr = Object.entries(revenueByCategories || {});
-    return revenueByCategoriesArr.map(([label, value]: any, index: number) => {
+    return revenueByCategoriesArr.map(([label, value]: [string, number], index: number) => {
       return {
         name: label,
         value: value,

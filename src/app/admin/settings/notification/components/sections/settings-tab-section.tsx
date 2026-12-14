@@ -144,7 +144,7 @@ export const SettingsTabSection = () => {
         </Box>
         <Box>
           <Box className='space-y-4'>
-            {autoRules.map((rule: any) => (
+            {autoRules.map(rule => (
               <Paper withBorder key={rule.id} className='flex items-center justify-between p-4'>
                 <Box className='flex items-center gap-3'>
                   <Switch checked={rule.enabled} />
@@ -157,7 +157,7 @@ export const SettingsTabSection = () => {
                   </Box>
                 </Box>
                 <Box className='flex gap-2'>
-                  <Button size='sm' onClick={() => handleEditAutoRule(rule)}>
+                  <Button size='sm' onClick={() => handleEditAutoRule(rule.id)}>
                     Chỉnh sửa
                   </Button>
                   <Button size='sm' variant='danger' onClick={() => handleDeleteAutoRule(rule.id)}>

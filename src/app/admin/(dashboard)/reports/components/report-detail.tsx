@@ -81,7 +81,7 @@ export default function ReportDetailPageClient() {
               py={'xs'}
               className='cursor-pointer duration-200 hover:scale-105 hover:shadow-xl'
               style={{ backgroundColor: item.color + 22, border: `1px solid ${item.color}` }}
-              key={index}
+              key={item.label + item.value + item.href}
             >
               <Flex gap={3} direction={'column'} justify={'space-between'} align={'flex-start'} h={'100%'}>
                 <ActionIcon w={30} h={30} my={'md'} styles={{ root: { backgroundColor: item.color } }}>

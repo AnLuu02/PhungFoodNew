@@ -187,7 +187,7 @@ export default function TableInvoice() {
                         <ViewInvoiceButton data={row} />
                       </Tooltip>
                       <Tooltip label='Sửa'>
-                        <UpdateInvoiceButton id={row.id} />
+                        <UpdateInvoiceButton invoice={row} />
                       </Tooltip>
                       <Tooltip label='In hóa đơn'>
                         <InvoiceToPrint orderId={row?.order?.id || ''} />

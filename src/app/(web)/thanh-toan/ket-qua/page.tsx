@@ -9,7 +9,11 @@ import {
 } from '@tabler/icons-react';
 import Link from 'next/link';
 
-import { getVnpayResponseInfo, VNPAY_TRANSACTION_STATUS } from '~/lib/integrations/vnpay/codes';
+import {
+  getVnpayResponseInfo,
+  VNPAY_RESPONSE_VALUE_CODES,
+  VNPAY_TRANSACTION_STATUS
+} from '~/lib/integrations/vnpay/codes';
 import { VNPAY_CONFIG } from '~/lib/integrations/vnpay/config';
 import {
   extractVnpayParamsFromUrl,
@@ -142,7 +146,7 @@ const resolveResult = (searchParams: Record<string, string | string[] | undefine
 
   const responseCode = vnpParams.vnp_ResponseCode;
   const transactionStatus = vnpParams.vnp_TransactionStatus;
-  const responseInfo = getVnpayResponseInfo(responseCode) as any;
+  const responseInfo = getVnpayResponseInfo(responseCode) as VNPAY_RESPONSE_VALUE_CODES;
 
   const isSuccess = responseCode === '00' && transactionStatus === '00';
 
