@@ -50,8 +50,8 @@ export default function PaymentSettingsManagement() {
                 Cổng thanh toán
               </Title>
               <Grid>
-                {payments.map((item, index: number) => (
-                  <GridCol span={6} key={index}>
+                {payments.map(item => (
+                  <GridCol span={6} key={item?.id}>
                     <Stack>
                       <Stack gap={4}>
                         <Group align='center' gap={4}>

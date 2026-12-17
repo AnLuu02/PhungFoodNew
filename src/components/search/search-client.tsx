@@ -121,7 +121,6 @@ export default function SearchComponentClient() {
                     <Badge
                       variant='outline'
                       color='gray.6'
-                      key={index}
                       size='sm'
                       styles={{
                         label: {
@@ -267,7 +266,7 @@ export default function SearchComponentClient() {
                     </Flex>
                     <Stack gap={8}>
                       {historySearchRender.map((item: string, index: number) => (
-                        <Flex key={index} justify='space-between' align='center'>
+                        <Flex key={item} justify='space-between' align='center'>
                           <Button
                             variant='transparent'
                             leftSection={<IconClock size={16} />}
@@ -318,9 +317,8 @@ export default function SearchComponentClient() {
                       <Flex gap={8} wrap='wrap'>
                         {subCategories &&
                           subCategories.map((term, index: number) => (
-                            <Link href={`/thuc-don?s=${encodeURIComponent(term?.name)}`} key={index}>
+                            <Link href={`/thuc-don?s=${encodeURIComponent(term?.name)}`} key={term?.id}>
                               <Badge
-                                key={index}
                                 variant='outline'
                                 color='gray'
                                 radius='xl'
@@ -417,9 +415,8 @@ export default function SearchComponentClient() {
                                   {product.tags && product.tags.length > 0 && (
                                     <Flex gap={4} mt={'xs'}>
                                       {product.tags.slice(0, 3)?.map((tag: string, index: number) => (
-                                        <Tooltip key={index} label={tag}>
+                                        <Tooltip key={tag} label={tag}>
                                           <Badge
-                                            key={index}
                                             variant='outline'
                                             color='gray'
                                             size='sm'

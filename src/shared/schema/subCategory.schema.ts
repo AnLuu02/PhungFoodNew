@@ -1,7 +1,6 @@
 import z from 'zod';
 import { createTag } from '~/lib/utils/generate-tag';
-import { StatusImageAction } from './image.info.schema';
-import { imageClientInputSchema } from './image.schema';
+import { imageFormValueSchema, StatusImageAction } from './image.schema';
 
 export const baseSubCategorySchema = z.object({
   id: z.string().optional(),
@@ -16,7 +15,7 @@ export const baseSubCategorySchema = z.object({
 
 export const subCategoryInputSchema = baseSubCategorySchema
   .extend({
-    image: imageClientInputSchema
+    image: imageFormValueSchema
       .extend({
         status: z.nativeEnum(StatusImageAction).optional()
       })

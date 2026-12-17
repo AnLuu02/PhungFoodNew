@@ -40,7 +40,7 @@ export const IMAGE_DETAIL_SELECT = {
       name: true,
       tag: true,
       imageAltText: true,
-      image: { select: { id: true, url: true, publicId: true } }
+      image: { select: { id: true, url: true, altText: true, publicId: true } }
     }
   },
   users: {

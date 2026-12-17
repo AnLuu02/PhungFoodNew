@@ -67,7 +67,7 @@ export default function RoleClient() {
             <Card
               shadow='md'
               pos={'relative'}
-              key={index}
+              key={item.label}
               p={'md'}
               style={{
                 backgroundColor: item.color + 10

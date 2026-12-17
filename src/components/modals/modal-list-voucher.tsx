@@ -153,7 +153,7 @@ export default function ModalListVoucher({ opened, data, onClose }: ModalProps<{
                             {voucherIsRecived?.map((item, index: number) => {
                               return (
                                 <label
-                                  key={index}
+                                  key={item?.id}
                                   htmlFor={`voucher-${item?.id.toString()}`}
                                   className={`relative w-full ${
                                     allowedVoucher(

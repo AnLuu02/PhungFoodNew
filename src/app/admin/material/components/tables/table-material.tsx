@@ -160,7 +160,7 @@ export default function TableMaterial() {
               </Table.Tr>
             ) : currentItems.length > 0 ? (
               currentItems.map((row, index: number) => (
-                <Table.Tr key={index}>
+                <Table.Tr key={row?.id}>
                   <Table.Td className='text-sm'>
                     <Highlight size='sm' highlight={s ?? ''}>
                       {row.name}

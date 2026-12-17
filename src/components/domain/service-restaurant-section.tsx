@@ -26,8 +26,8 @@ const serviceData = [
 export const ServiceRestaurantSection = () => {
   return (
     <Grid py={50}>
-      {serviceData.map((service, index) => (
-        <GridCol span={{ base: 12, xs: 6, xl: 3 }}>
+      {serviceData.map(service => (
+        <GridCol key={service.title} span={{ base: 12, xs: 6, xl: 3 }}>
           <Card className='bg-gray-100 dark:bg-dark-card' py='xs'>
             <Flex align={'center'} justify={'center'} w={'100%'}>
               <Box pos={'relative'} w={40} h={40} mr={20}>

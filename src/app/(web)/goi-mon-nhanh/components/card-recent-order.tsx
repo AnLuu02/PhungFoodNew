@@ -188,12 +188,12 @@ export default function CardRecentOrder({ order }: { order: OrderSafe }) {
 
             <ScrollArea.Autosize mah={340} type='auto'>
               <Stack gap='sm'>
-                {order?.orderItems?.map((item, index: number) => {
+                {order?.orderItems?.map(item => {
                   const quantity = Number(item?.quantity || 1);
 
                   return (
                     <Paper
-                      key={`${item.id}-${index}`}
+                      key={item.id}
                       p='sm'
                       className='border border-slate-200 bg-white dark:border-white/10 dark:bg-dark-card'
                     >

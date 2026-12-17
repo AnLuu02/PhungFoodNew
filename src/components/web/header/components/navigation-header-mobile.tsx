@@ -145,7 +145,7 @@ function NavigationHeaderMobile({ subCategories }: { subCategories?: SubCategory
                   </Box>
                 ) : (
                   <Link
-                    key={index}
+                    key={item.href}
                     href={item.href}
                     onClick={() => close?.()}
                     className={`group flex w-full items-center justify-between rounded-xl px-4 py-3 transition-all duration-200 ease-in-out ${

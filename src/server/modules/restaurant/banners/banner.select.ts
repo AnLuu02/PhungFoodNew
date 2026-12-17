@@ -26,7 +26,7 @@ export const BANNER_SAFE_SELECT = {
     take: 1,
     select: {
       altText: true,
-      image: { select: { url: true, publicId: true } }
+      image: { select: { id: true, altText: true, url: true, publicId: true } }
     }
   }
 } satisfies Prisma.BannerSelect;

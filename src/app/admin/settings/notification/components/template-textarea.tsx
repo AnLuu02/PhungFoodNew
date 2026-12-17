@@ -177,7 +177,7 @@ export function TemplateTextarea({ name, control, label }: TemplateTextareaProps
                             </ThemeIcon>
                             <Group gap={2}>
                               {s.split('.').map((item, index) => (
-                                <Text key={index} size='sm' fw={500} c={index === 0 ? 'primary' : 'red'}>
+                                <Text key={item} size='sm' fw={500} c={index === 0 ? 'primary' : 'red'}>
                                   {item}
                                   {index === 0 ? ' .' : ''}
                                 </Text>

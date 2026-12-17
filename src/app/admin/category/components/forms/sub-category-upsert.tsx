@@ -7,8 +7,7 @@ import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-for
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient, UploadedImage } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { CategorySafe, SubCategorySafe } from '~/shared';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { CategorySafe, StatusImageAction, SubCategorySafe } from '~/shared';
 import { SubCategoryInput, subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';

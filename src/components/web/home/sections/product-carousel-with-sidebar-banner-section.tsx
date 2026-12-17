@@ -120,7 +120,7 @@ export const ProductCarouselWithSidebarBannerSection = ({
                       </Text>
                     </TabsTab>
                     {index < categories.priorityCategories.length - 1 && (
-                      <Text size='xs' p={0} m={0} c={'dimmed'} key={c.tag + c.name + 'text'}>
+                      <Text size='xs' p={0} m={0} c={'dimmed'}>
                         //
                       </Text>
                     )}

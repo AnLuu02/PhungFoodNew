@@ -125,7 +125,7 @@ export default function MegaMenu() {
               <Box p={'lg'}>
                 <Grid mb={'xs'}>
                   {subCategories?.map((subCaegory: CategoryDetail['subCategory'][number], index: number) => (
-                    <GridCol span={4} key={subCaegory.tag + index} className='hover:scale-105'>
+                    <GridCol span={4} key={subCaegory.tag + subCaegory.id} className='hover:scale-105'>
                       <Link
                         href={`/thuc-don?danh-muc=${activeTab}&loai-san-pham=${subCaegory.tag}`}
                         className={`dark:hover:shadow-md/80 flex animate-fadeUp items-center gap-4 rounded-lg bg-white p-2 shadow-sm transition-all hover:shadow-md dark:bg-dark-card ${

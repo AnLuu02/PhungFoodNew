@@ -4,7 +4,7 @@ import { IconEdit, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
-export default function ThumbnailUpsert({ nameField, size }: { nameField: string; size?: number | string }) {
+export default function ThumbnailUpsert({ nameField, size }: { nameField?: string; size?: number | string }) {
   const {
     control,
     watch,
@@ -13,8 +13,8 @@ export default function ThumbnailUpsert({ nameField, size }: { nameField: string
     formState: { errors }
   } = useFormContext();
   const [previewThumbnail, setPreviewThumbnail] = useState<string | null>(null);
-  const imageFileThumbValue = watch(`${nameField + '.'}urlFile`);
-  const imageThumbUrlValue = watch(`${nameField + '.'}url`);
+  const imageFileThumbValue = watch(`${nameField ? nameField + '.' : ''}urlFile`);
+  const imageThumbUrlValue = watch(`${nameField ? nameField + '.' : ''}url`);
 
   useEffect(() => {
     if (imageFileThumbValue instanceof File) {
@@ -102,11 +102,11 @@ export default function ThumbnailUpsert({ nameField, size }: { nameField: string
                 )}
               </AspectRatio>
             </Box>
-            {errors?.[nameField]?.message && (
+            {(nameField && errors?.[nameField]?.message) || errors?.['urlFile']?.message ? (
               <Text c='red' size='xs' mt={4}>
                 File không hợp lệ. Vui lòng kiểm tra lại.
               </Text>
-            )}
+            ) : null}
           </Stack>
         )}
       />

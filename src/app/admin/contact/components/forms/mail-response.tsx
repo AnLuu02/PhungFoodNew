@@ -195,7 +195,7 @@ export default function MailResponse({
         {files.length > 0 && (
           <Flex gap={'sm'}>
             {files.map((file, i) => (
-              <Paper key={i} withBorder w={'max-content'}>
+              <Paper key={file.name + file.size} withBorder w={'max-content'}>
                 <Group
                   key={i}
                   gap='xs'

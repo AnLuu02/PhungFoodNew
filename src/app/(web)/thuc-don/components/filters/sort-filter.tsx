@@ -48,7 +48,6 @@ export function SortFilter() {
                       (sort.tag === 'updatedAt-asc' && valueSort.includes('best-seller')) ||
                       (sort.tag === 'updatedAt-desc' && valueSort.includes('best-seller'))
                     }
-                    key={sort.tag}
                     label={sort.name}
                     value={sort.tag}
                     onChange={event => {

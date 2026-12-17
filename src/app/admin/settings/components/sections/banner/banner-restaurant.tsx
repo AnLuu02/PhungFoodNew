@@ -17,7 +17,7 @@ import {
 } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess, NotifyWarning } from '~/lib/helpers/ui/toast';
 import { BannerDetail } from '~/server/modules/restaurant/banners';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared';
 import { BannerInput, bannerInputSchema } from '~/shared/schema/restaurant.banner.schema';
 import { api } from '~/trpc/react';
 export const bannerdefaultValues = {

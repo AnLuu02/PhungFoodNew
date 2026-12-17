@@ -2,8 +2,7 @@ import { Gender, UserLevel } from '@prisma/client';
 import z from 'zod';
 import { baseAddressSchema } from './address.schema';
 import { phoneSchema, strongPasswordSchema } from './common.schema';
-import { StatusImageAction } from './image.info.schema';
-import { imageClientInputSchema } from './image.schema';
+import { imageFormValueSchema, StatusImageAction } from './image.schema';
 
 export const baseUserSchema = z.object({
   id: z.string().optional(),
@@ -38,7 +37,7 @@ export const registerAccountSchema = z.object({
 });
 
 export const userInputSchema = baseUserSchema.extend({
-  avatarImage: imageClientInputSchema
+  avatarImage: imageFormValueSchema
     .extend({
       status: z.nativeEnum(StatusImageAction).optional()
     })
@@ -90,6 +89,8 @@ export const profilePasswordSchema = z
     path: ['newPassword']
   });
 
+export const adminUserCreateInputSchema = userInputSchema;
+
 export type ProfilePasswordInput = z.infer<typeof profilePasswordSchema>;
 export type UserInput = z.infer<typeof userInputSchema>;
 export type UserUpdateInput = z.infer<typeof userUpdateInputSchema>;
@@ -98,3 +99,6 @@ export type UpdateMyProfileInput = z.infer<typeof userProfileUpdateInputSchema>;
 export type UserProfileUpdateInput = z.infer<typeof userProfileUpdateInputSchema>;
 export type ProfileBasicInput = z.infer<typeof profileBasicSchema>;
 export type ProfileAddressInput = z.infer<typeof profileAddressSchema>;
+
+//admin
+export type AdminUserCreateInput = z.infer<typeof adminUserCreateInputSchema>;

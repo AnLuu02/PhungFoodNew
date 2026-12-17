@@ -124,14 +124,8 @@ export const ShoppingCartMobileSkeleton = () => {
         { name: '82%', price: 90 },
         { name: '65%', price: 85 },
         { name: '90%', price: 95 }
-      ].map((item, index) => (
-        <Paper
-          key={index + item.name + item.price + 'skeleton-shoping-cart-mobile'}
-          shadow='xs'
-          p='xs'
-          mb='xs'
-          withBorder
-        >
+      ].map(item => (
+        <Paper key={item.name + item.price + 'skeleton-shoping-cart-mobile'} shadow='xs' p='xs' mb='xs' withBorder>
           <Stack gap={4}>
             <Group wrap='nowrap' align='flex-start'>
               <Paper w={80} h={80} className='flex shrink-0 items-center justify-center'>

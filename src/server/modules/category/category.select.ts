@@ -30,7 +30,7 @@ export const CATEGORY_DETAIL_SELECT = {
       id: true,
       name: true,
       tag: true,
-      image: { select: { id: true, url: true, altText: true } },
+      image: { select: { id: true, url: true, altText: true, publicId: true } },
       _count: {
         select: {
           products: {

@@ -25,8 +25,7 @@ import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/
 import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { MaterialOption, ProductDetail, SubCategoryDetail } from '~/shared';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { MaterialOption, ProductDetail, StatusImageAction, SubCategoryDetail } from '~/shared';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';

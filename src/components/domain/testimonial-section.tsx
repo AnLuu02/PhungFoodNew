@@ -3,8 +3,8 @@
 import { Avatar, Badge, Box, Button, Card, Divider, Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { IconChevronRight } from '@tabler/icons-react';
 import Link from 'next/link';
-import { formatMoneyShort } from '~/lib/utils/format';
 import { SectionHeading } from '~/components/common/section-heading';
+import { formatMoneyShort } from '~/lib/utils/format';
 
 export type TestimonialItem = {
   name: string;
@@ -82,7 +82,7 @@ export function TestimonialSection({
         <Box className='flex snap-x gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0'>
           {items.map((item, index) => (
             <Card
-              key={`${item.name}-${index}`}
+              key={item.name}
               radius={isMinimal ? 22 : 28}
               padding={isMinimal ? 'md' : 'lg'}
               className={[
@@ -157,7 +157,7 @@ export function TestimonialSection({
                     <SimpleGrid cols={item.meta.length} spacing='xs' mt='md'>
                       {item.meta.map(meta => (
                         <Paper
-                          key={`${item.name}-${meta.label}`}
+                          key={item.name}
                           radius='lg'
                           p='sm'
                           className={

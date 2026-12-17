@@ -67,7 +67,7 @@ export default function TimelineRecentActivity({
         ) : recentActivities?.length > 0 ? (
           recentActivities.slice(0, 5).map((item, index: number) => (
             <Paper
-              key={index}
+              key={item?.id}
               withBorder
               radius='lg'
               p='sm'

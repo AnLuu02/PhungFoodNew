@@ -4,9 +4,15 @@ import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
 import { toNumber } from '~/lib/utils/number';
-import { ListPaginationResult, ProductDetail, ProductOption, ProductSafe, ViewPreset } from '~/shared';
+import {
+  ListPaginationResult,
+  ProductDetail,
+  ProductOption,
+  ProductSafe,
+  StatusImageAction,
+  ViewPreset
+} from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
 import { ProductFromDb } from '~/shared/schema/product.schema';
 import { ProductSearchParam } from './product.schema';
 import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';

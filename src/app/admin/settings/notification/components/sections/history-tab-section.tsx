@@ -240,9 +240,9 @@ export const HistoryTabSection = ({
 
                     {notification?.tags?.length > 0 && (
                       <Box className='flex gap-2 pt-2'>
-                        {notification?.tags.map((tag, index: number) => (
+                        {notification?.tags.map(tag => (
                           <Badge
-                            key={index}
+                            key={tag}
                             classNames={{
                               root: 'bg-mainColor'
                             }}

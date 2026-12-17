@@ -130,7 +130,7 @@ export default async function AboutPage() {
                 <SimpleGrid cols={{ base: 2, sm: 4 }} spacing='sm' className='max-w-3xl pt-4'>
                   {stats.map(item => (
                     <Paper
-                      key={item.label}
+                      key={item.label + item.value}
                       p='md'
                       className='border border-white/10 bg-backgroundAdmin/10 text-center text-white backdrop-blur-md'
                     >
@@ -302,7 +302,7 @@ export default async function AboutPage() {
             <Timeline active={3} bulletSize={34} lineWidth={3} color='teal'>
               {journey.map(item => (
                 <TimelineItem
-                  key={item.year}
+                  key={item.year + item.title}
                   bullet={
                     <Text size='xs' fw={900}>
                       {item.year === 'Hôm nay' ? 'Nay' : item.year.slice(2)}
@@ -473,7 +473,7 @@ export default async function AboutPage() {
                 <Box>
                   <Text fw={800}>Giờ hoạt động</Text>
                   {restaurant?.openingHours?.length ? (
-                    restaurant.openingHours.map((hours, index) => (
+                    restaurant.openingHours.map(hours => (
                       <Text key={hours.id} c='dimmed'>
                         {hours.viNameDay}: <b>{formatMinutesToTimeDisplay(hours.openTime)}</b> -{' '}
                         <b>{formatMinutesToTimeDisplay(hours.closeTime)}</b>

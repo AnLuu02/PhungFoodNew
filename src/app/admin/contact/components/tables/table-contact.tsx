@@ -86,7 +86,7 @@ export default function TableContact() {
         {dataFilter?.map((item, index) => {
           const IconR = item.icon;
           return (
-            <Card style={{ backgroundColor: item.color + 10 }} shadow='md' pos={'relative'} key={index} p={'md'}>
+            <Card style={{ backgroundColor: item.color + 10 }} shadow='md' pos={'relative'} key={item.label} p={'md'}>
               <Flex align={'center'} gap={'md'}>
                 <ActionIcon variant='light' size={'xl'} color={item.color}>
                   <IconR size={20} />
@@ -132,7 +132,7 @@ export default function TableContact() {
         ) : currentItems.length > 0 ? (
           currentItems.map((row, index: number) => (
             <Paper
-              key={index}
+              key={row?.id + row?.fullName}
               withBorder
               radius='xl'
               p='md'

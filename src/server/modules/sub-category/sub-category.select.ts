@@ -8,7 +8,8 @@ export const SUB_CATEGORY_OPTION_SELECT = {
     select: {
       id: true,
       url: true,
-      altText: true
+      altText: true,
+      publicId: true
     }
   },
   category: {

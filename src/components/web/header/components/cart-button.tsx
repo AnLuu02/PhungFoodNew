@@ -5,9 +5,9 @@ import { IconShoppingBag } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCartAmount, useCartItems } from '~/components/hooks/use-cart';
+import CartItemFastMenu from '~/components/web/header/components/cart-item-fast-menu';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { useCartStore } from '~/stores/cart.store';
-import CartItemFastMenu from '~/components/web/header/components/cart-item-fast-menu';
 
 const CartButton = ({ notResponsive }: { notResponsive?: boolean }) => {
   const isDesktop = useMediaQuery(`(min-width: 1024px)`);
@@ -66,7 +66,6 @@ const CartButton = ({ notResponsive }: { notResponsive?: boolean }) => {
               {cart.map(item => (
                 <Box key={item?.product.id}>
                   <CartItemFastMenu
-                    key={item?.product.id}
                     thumbnail={item.product.thumbnail}
                     name={item?.product.name}
                     price={item?.product.price}

@@ -4,8 +4,7 @@ import cloudinary from '~/lib/config/cloudinary/server';
 import { getServerAuthSession } from '~/server/auth';
 import { getRestaurantInfoService } from '~/server/modules/restaurant/restaurant.service';
 import { getUserByIdOrEmail } from '~/server/modules/user/user.service';
-import { RestaurantOption, UserOption } from '~/shared';
-import { ImageServerInput } from '~/shared/schema/image.schema';
+import { ImageInput, RestaurantOption, StatusImageAction, UploadImageInput, UserOption } from '~/shared';
 import { ImageAssociation, ImageWithAssociationInput, ImageWithAssociations } from '~/shared/types/image.types';
 import { BannerOption, getDefaultBannerService } from '../restaurant/banners';
 
@@ -17,6 +16,217 @@ const ENTITY_RELATION_MAP: Partial<
   [EntityType.CATEGORY]: { type: 'DIRECT', fieldName: 'subCategories' },
   [EntityType.USER]: { type: 'DIRECT', fieldName: 'users' },
   [EntityType.RESTAURANT]: { type: 'DIRECT', fieldName: 'restaurants' }
+};
+
+export const uploadImageService = async (db: PrismaClient, input: UploadImageInput) => {
+  try {
+    const { status, entityType, ...rest } = input;
+    console.log('data server: ', input);
+
+    switch (entityType) {
+      case 'PRODUCT': {
+        if (status === StatusImageAction.NEW) {
+          await db.image.upsert({
+            where: {
+              publicId: String(rest?.image?.publicId)
+            },
+            create: {
+              ...rest?.image,
+              url: rest?.image?.url ?? '',
+              imageForEntities: {
+                create: {
+                  ...rest,
+                  productId: rest?.entityId
+                }
+              }
+            },
+            update: {
+              imageForEntities: {
+                upsert: {
+                  where: {
+                    id: String(rest?.id)
+                  },
+                  create: {
+                    type: rest?.type ?? ImageType.THUMBNAIL,
+                    altText: rest?.altText,
+                    entityType: entityType ?? EntityType.PRODUCT,
+                    productId: rest?.entityId
+                  },
+                  update: {}
+                }
+              }
+            }
+          });
+        } else if (status === StatusImageAction.DELETED) {
+          return await db.imageForEntity.delete({
+            where: {
+              id: String(rest?.id)
+            }
+          });
+        }
+      }
+      case 'BANNER': {
+        if (status === StatusImageAction.NEW) {
+          await db.image.upsert({
+            where: {
+              publicId: String(rest?.image?.publicId)
+            },
+            create: {
+              ...rest?.image,
+              url: rest?.image?.url ?? '',
+              imageForEntities: {
+                create: {
+                  ...rest,
+                  bannerId: rest?.entityId
+                }
+              }
+            },
+            update: {
+              imageForEntities: {
+                upsert: {
+                  where: {
+                    id: String(rest?.id)
+                  },
+                  create: {
+                    type: rest?.type ?? ImageType.THUMBNAIL,
+                    altText: rest?.altText,
+                    entityType: entityType ?? EntityType.BANNER,
+                    bannerId: rest?.entityId
+                  },
+                  update: {}
+                }
+              }
+            }
+          });
+        } else if (status === StatusImageAction.DELETED) {
+          return await db.imageForEntity.delete({
+            where: {
+              id: String(rest?.id)
+            }
+          });
+        }
+      }
+      case 'CATEGORY': {
+        if (status === StatusImageAction.NEW) {
+          await db.image.upsert({
+            where: {
+              publicId: String(rest?.image?.publicId)
+            },
+            create: {
+              ...rest?.image,
+              url: rest?.image?.url ?? '',
+              subCategories: {
+                connect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            },
+            update: {
+              subCategories: {
+                connect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            }
+          });
+        } else if (status === StatusImageAction.DELETED) {
+          return await db.image.update({
+            where: {
+              id: String(rest?.id) || String(rest?.image?.id)
+            },
+            data: {
+              subCategories: {
+                disconnect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            }
+          });
+        }
+      }
+      case 'RESTAURANT': {
+        if (status === StatusImageAction.NEW) {
+          await db.image.upsert({
+            where: {
+              publicId: String(rest?.image?.publicId)
+            },
+            create: {
+              ...rest?.image,
+              url: rest?.image?.url ?? '',
+              restaurants: {
+                connect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            },
+            update: {
+              restaurants: {
+                connect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            }
+          });
+        } else if (status === StatusImageAction.DELETED) {
+          return await db.image.update({
+            where: {
+              id: String(rest?.id) || String(rest?.image?.id)
+            },
+            data: {
+              restaurants: {
+                disconnect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            }
+          });
+        }
+      }
+      case 'UNASSIGNED': {
+        return null;
+      }
+      case 'USER': {
+        if (status === StatusImageAction.NEW) {
+          await db.image.upsert({
+            where: {
+              publicId: String(rest?.image?.publicId)
+            },
+            create: {
+              ...rest?.image,
+              url: rest?.image?.url ?? '',
+              users: {
+                connect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            },
+            update: {
+              users: {
+                connect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            }
+          });
+        } else if (status === StatusImageAction.DELETED) {
+          return await db.image.update({
+            where: {
+              id: String(rest?.id) || String(rest?.image?.id)
+            },
+            data: {
+              users: {
+                disconnect: {
+                  id: String(rest?.entityId)
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+  } catch (e) {
+    return e;
+  }
 };
 
 export const checkExistingImageService = async (db: PrismaClient, input: { publicId: string }) => {
@@ -51,7 +261,7 @@ export const deleteImageService = async (db: PrismaClient, input: { publicId: st
   };
 };
 
-export const upsertImageService = async (db: PrismaClient, input: ImageServerInput) => {
+export const upsertImageService = async (db: PrismaClient, input: ImageInput) => {
   const { id, ...data } = input;
   const result = await db.$transaction(async tx => {
     const oldData = id ? await tx.image.findUnique({ where: { id } }) : null;

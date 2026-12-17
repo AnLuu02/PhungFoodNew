@@ -106,9 +106,9 @@ export function ShareSocials({ pathname, type = 'default' }: { pathname: string;
           return;
         }
         return (
-          <Tooltip label={label} key={name + index}>
+          <Tooltip label={label} key={name}>
             <ActionIcon
-              key={name + index}
+              key={name + 'icon'}
               component='a'
               href={url}
               target='_blank'

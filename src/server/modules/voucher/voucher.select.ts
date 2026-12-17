@@ -45,7 +45,12 @@ export const VOUCHER_DETAIL_SELECT = {
       id: true,
       quantityForUser: true,
       user: {
-        select: { id: true, name: true, email: true, avatarImage: { select: { id: true, url: true, altText: true } } }
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatarImage: { select: { id: true, url: true, altText: true, publicId: true } }
+        }
       }
     }
   },
@@ -53,7 +58,12 @@ export const VOUCHER_DETAIL_SELECT = {
     select: {
       id: true,
       user: {
-        select: { id: true, name: true, email: true, avatarImage: { select: { id: true, url: true, altText: true } } }
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatarImage: { select: { id: true, url: true, altText: true, publicId: true } }
+        }
       },
       order: {
         select: {

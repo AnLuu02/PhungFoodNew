@@ -38,7 +38,7 @@ function NavigationHeader() {
       {navigationClientItem.map((item, index) =>
         item.href === '/thuc-don' ? (
           <Menu
-            key={index}
+            key={item.href}
             trigger={'hover'}
             withOverlay
             onOpen={() => {
@@ -60,7 +60,7 @@ function NavigationHeader() {
             transitionProps={{ transition: 'fade-up', duration: 500 }}
           >
             <Menu.Target>
-              <Link key={index} href={item.href} style={{ transition: 'all 0.3s' }} className='h-[max-content]'>
+              <Link key={item.href} href={item.href} style={{ transition: 'all 0.3s' }} className='h-[max-content]'>
                 <Button
                   size='sm'
                   radius={'xl'}
@@ -83,7 +83,7 @@ function NavigationHeader() {
           </Menu>
         ) : (
           <Link
-            key={index}
+            key={item.href}
             href={item.href}
             className={`hidden ${item.order <= 3 ? 'sm' : 'md'}:block h-[max-content]`}
           >

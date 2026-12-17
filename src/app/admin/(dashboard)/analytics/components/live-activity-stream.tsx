@@ -50,7 +50,7 @@ export const LiveActivityStream = () => {
 
           return (
             <Timeline.Item
-              key={event.title}
+              key={event.title + event.color}
               bullet={
                 <ThemeIcon color={event.color} radius='xl' size={30}>
                   <Icon size={16} />

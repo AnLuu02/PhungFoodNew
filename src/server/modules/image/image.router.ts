@@ -7,7 +7,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { imageServerInputSchema } from '~/shared/schema/image.schema';
+import { imageInputSchema, uploadImageInputSchema } from '~/shared';
 import {
   bulkDeleteImagesService,
   bulkUpdateImageTypeService,
@@ -20,16 +20,22 @@ import {
   getImageByIdService,
   getImageForEntityService,
   updateImageMetadataService,
+  uploadImageService,
   upsertImageService
 } from './image.service';
 export const imagesRouter = createTRPCRouter({
   checkExisting: publicProcedure
     .input(z.object({ publicId: z.string() }))
     .query(async ({ ctx, input }) => await checkExistingImageService(ctx.db, input)),
+
   upsert: publicProcedure
     .use(activityLogger)
-    .input(imageServerInputSchema)
+    .input(imageInputSchema)
     .mutation(async ({ ctx, input }) => await upsertImageService(ctx.db, input)),
+
+  upload: protectedProcedure
+    .input(uploadImageInputSchema)
+    .mutation(async ({ ctx, input }) => uploadImageService(ctx.db, input)),
 
   delete: publicProcedure
     .use(requirePermission(undefined, { requiredAdmin: true }))

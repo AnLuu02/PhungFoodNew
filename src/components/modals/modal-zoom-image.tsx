@@ -247,7 +247,7 @@ export function ImageZoomModal({ activeImage, gallery, isOpen, onClose }: ImageZ
             {displayImages.map((item, index) => {
               return (
                 <UnstyledButton
-                  key={index}
+                  key={item?.src}
                   onClick={() => handleThumbnailClick(item, index)}
                   className={`overflow-hidden rounded-[4px] transition duration-200 ${
                     item.src === currentImage?.src

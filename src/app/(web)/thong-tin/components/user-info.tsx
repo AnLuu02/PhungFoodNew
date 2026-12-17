@@ -178,7 +178,7 @@ export function UserInfo({
                     }
                   >
                     {benefit.features.map(f => (
-                      <List.Item>{f}</List.Item>
+                      <List.Item key={f}>{f}</List.Item>
                     ))}
                     <List.Item>Quà tặng sinh nhật bất ngờ</List.Item>
                   </List>
@@ -307,7 +307,7 @@ export function UserInfo({
                         const isPassed = idx < currentIndex;
 
                         return (
-                          <Stack key={level.key + idx} align='center' gap={8} className='shrink-0'>
+                          <Stack key={level.key} align='center' gap={8} className='shrink-0'>
                             <Tooltip label={`Tối thiểu: ${level.minPoint} điểm`}>
                               <Center
                                 w={isCurrent ? 112 : 78}

@@ -184,8 +184,8 @@ export function CustomerAnalytics({
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {topCustomers.map((c, i) => (
-                <Table.Tr key={i}>
+              {topCustomers.map(c => (
+                <Table.Tr key={c.name + c.orders + c.totalSpent}>
                   <Table.Td>{c.name}</Table.Td>
                   <Table.Td>{c.orders}</Table.Td>
                   <Table.Td>${c.totalSpent.toLocaleString()}</Table.Td>

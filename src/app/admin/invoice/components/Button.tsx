@@ -214,8 +214,8 @@ export function ViewInvoiceButton({ data }: { data: InvoiceDetail }) {
                   Chi tiết hàng hóa
                 </Title>
                 <Stack gap='xs'>
-                  {data.order?.orderItems?.map((item, idx: number) => (
-                    <Card key={idx} withBorder p='sm' className='transition-colors hover:bg-gray-50'>
+                  {data.order?.orderItems?.map(item => (
+                    <Card key={item?.productId} withBorder p='sm' className='transition-colors hover:bg-gray-50'>
                       <Flex justify='space-between' align='center'>
                         <Group>
                           <Paper w={50} h={50} pos={'relative'} className='overflow-hidden'>

@@ -10,7 +10,8 @@ export const USER_PUBLIC_SELECT = {
       id: true,
       url: true,
       altText: true,
-      type: true
+      type: true,
+      publicId: true
     }
   }
 } satisfies Prisma.UserSelect;

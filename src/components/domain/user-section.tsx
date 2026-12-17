@@ -162,7 +162,7 @@ export default function UserSection({ responsive, width }: { responsive?: boolea
         {menuUserInfo.map((item, index) => {
           if (item?.isClientOnly && pathName.includes('/admin')) return null;
           return (
-            <Link href={item.href} key={index}>
+            <Link href={item.href} key={item?.label}>
               <Box key={index} className='flex items-center gap-4 hover:bg-mainColor/10' px={'lg'} py={'sm'}>
                 <Paper withBorder className='flex items-center justify-center bg-mainColor/10' w={40} h={40}>
                   <item.icon size={20} />

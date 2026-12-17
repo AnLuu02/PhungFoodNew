@@ -202,11 +202,11 @@ export default async function Dashboard() {
                 <Divider />
 
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='md' p='xl'>
-                  {recentControl.map((item, index: number) => {
+                  {recentControl.map(item => {
                     const IconR = item.icon;
 
                     return (
-                      <Link href={item.href} key={index} className='no-underline'>
+                      <Link href={item.href} key={item.label} className='no-underline'>
                         <Card
                           withBorder
                           radius='lg'

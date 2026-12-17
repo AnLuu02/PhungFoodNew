@@ -135,7 +135,7 @@ export default function FooterSection() {
                     { Icon: IconClock, title: 'Tự động', desc: 'tích điểm' },
                     { Icon: IconBolt, title: 'Dùng ngay', desc: 'ưu đãi' }
                   ].map(({ Icon, title, desc }) => (
-                    <GridCol span={4} key={title}>
+                    <GridCol span={4} key={title + desc}>
                       <Box className='rounded-2xl bg-white/10 p-3 text-center'>
                         <ActionIcon radius='xl' size={34} className='mx-auto mb-2 bg-white/10 text-subColor'>
                           <Icon size={18} />

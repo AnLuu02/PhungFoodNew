@@ -27,7 +27,7 @@ import RestaurantInformationSkeleton from '~/app/admin/settings/components/secti
 import { useHashTabs } from '~/components/hooks/use-hash-tabs';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { StatusImageAction } from '~/shared';
 import { RestaurantInput, restaurantInputSchema } from '~/shared/schema/restaurant.schema';
 import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 import { api } from '~/trpc/react';

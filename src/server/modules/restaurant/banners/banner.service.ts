@@ -1,9 +1,8 @@
 import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { Session } from 'next-auth';
-import { ListPaginationResult, ViewPreset } from '~/shared';
+import { ListPaginationResult, StatusImageAction, UploadImageInput, ViewPreset } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
-import { ImageInfoServerInput, StatusImageAction } from '~/shared/schema/image.info.schema';
 import { BannerReqCloudinary } from '~/shared/schema/restaurant.banner.schema';
 import { ListBannerInput } from './banner.schema';
 import { BANNER_DETAIL_SELECT, BANNER_OPTION_SELECT, BANNER_SAFE_SELECT } from './banner.select';
@@ -13,7 +12,7 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerReqClou
   const { id, imageForEntities, restaurantId, ...data } = input;
   const imagesInput = imageForEntities || [];
   const { newImages, deleteImages } = imagesInput.reduce(
-    (acc: { newImages: ImageInfoServerInput[]; deleteImages: ImageInfoServerInput[] }, item: ImageInfoServerInput) => {
+    (acc: { newImages: UploadImageInput[]; deleteImages: UploadImageInput[] }, item: UploadImageInput) => {
       item?.status === StatusImageAction.NEW && acc.newImages?.push(item);
       item?.status === StatusImageAction.DELETED && acc.deleteImages?.push(item);
       return acc;

@@ -84,12 +84,12 @@ export const RoleSection = () => {
       ) : (
         <>
           <Box mt={'md'} className='grid gap-4 md:grid-cols-3'>
-            {currentItems.map((item: RoleDetail, index: number) => {
+            {currentItems.map((item: RoleDetail) => {
               const permCount = item._count.permissions ?? 0;
               const tier = getRoleTier(permCount);
               return (
                 <Card
-                  key={item.id + index}
+                  key={item.id + item?.viName}
                   withBorder
                   mih={220}
                   className={`shadow-xs relative flex flex-col justify-between rounded-xl bg-white p-5 transition-all duration-200 hover:shadow-md ${tier.border}`}

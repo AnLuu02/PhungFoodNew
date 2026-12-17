@@ -1,6 +1,5 @@
 import z from 'zod';
-import { StatusImageAction } from './image.info.schema';
-import { imageClientInputSchema } from './image.schema';
+import { imageFormValueSchema, StatusImageAction } from './image.schema';
 import { baseOpeningHourSchema } from './restaurant.openingHours.schema';
 import { baseSocialSchema } from './restaurant.socials.schema';
 import { baseThemeSchema } from './restaurant.theme.schema';
@@ -19,7 +18,7 @@ export const baseRestaurantSchema = z.object({
 });
 
 export const restaurantInputSchema = baseRestaurantSchema.extend({
-  logoImage: imageClientInputSchema
+  logoImage: imageFormValueSchema
     .extend({
       status: z.nativeEnum(StatusImageAction).optional()
     })

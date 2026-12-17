@@ -63,8 +63,8 @@ export default function TableCategory() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row, index: number) => (
-                <Table.Tr key={row.name + index}>
+              currentItems.map(row => (
+                <Table.Tr key={row.name + row.id}>
                   <Table.Td className='text-sm'>
                     <Highlight size='sm' highlight={s ?? ''}>
                       {row.name}

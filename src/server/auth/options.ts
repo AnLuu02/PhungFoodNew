@@ -12,8 +12,7 @@ import {
   updateUserCustomService,
   uploadImageUserService
 } from '~/server/modules/user/user.service';
-import { UserAuth } from '~/shared';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
+import { StatusImageAction, UserAuth } from '~/shared';
 import { db } from '../db';
 
 export const authOptions: NextAuthOptions = {

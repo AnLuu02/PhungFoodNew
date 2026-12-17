@@ -160,7 +160,7 @@ export const SettingClient = () => {
                     direction={'column'}
                     pos={'relative'}
                     gap={'md'}
-                    key={index}
+                    key={color.name}
                     onClick={() => setThemeClient({ ...(themeClient as ThemeClient), color })}
                     className={`group h-[max-content] w-full cursor-pointer rounded-md py-4 duration-200 hover:scale-105 ${
                       isSelected ? 'border border-solid border-mainColor' : 'border-gray-200'

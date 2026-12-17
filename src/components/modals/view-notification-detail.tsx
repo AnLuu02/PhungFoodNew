@@ -208,8 +208,8 @@ export const ViewNotificationDetail = ({
                       Thẻ:
                     </Text>
                     <Group gap={4}>
-                      {selectedNotification.tags.map((tag: string, i: number) => (
-                        <Badge key={i} color='gray' variant='light' size='sm'>
+                      {selectedNotification.tags.map((tag: string) => (
+                        <Badge key={tag} color='gray' variant='light' size='sm'>
                           {tag}
                         </Badge>
                       ))}

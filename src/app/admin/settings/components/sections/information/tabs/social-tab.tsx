@@ -45,7 +45,7 @@ export const SocialTab = () => {
             {socials && socials?.length > 0 && (
               <Box className='space-y-2'>
                 {socials?.map((item, index: number) => {
-                  return <SocialTabItem key={index} item={item} index={index} setOpenedSocial={setOpenedSocial} />;
+                  return <SocialTabItem key={item.id} item={item} index={index} setOpenedSocial={setOpenedSocial} />;
                 })}
               </Box>
             )}

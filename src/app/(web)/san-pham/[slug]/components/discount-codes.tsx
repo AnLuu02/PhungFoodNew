@@ -41,7 +41,7 @@ export default async function DiscountCodes() {
           {voucher.length > 0 &&
             voucher.map(promo => (
               <GridCol span={{ base: 12, sm: 6, md: 6 }} key={promo.id}>
-                <VoucherTemplate voucher={promo} products={[]} />
+                <VoucherTemplate key={promo.id + 'voucher-template'} voucher={promo} products={[]} />
               </GridCol>
             ))}
         </Grid>

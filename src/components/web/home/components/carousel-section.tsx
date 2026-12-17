@@ -109,8 +109,12 @@ const TabsPanelCarousel = ({
           containScroll='trimSnaps'
         >
           {data.map((product, index: number) => (
-            <CarouselSlide key={index} h={320} style={{ opacity: fetching ? 0.6 : 1, transition: 'opacity 0.2s' }}>
-              <Reveal key={product.id + index} x={(index + 1) * 2} delay={index * 0.01}>
+            <CarouselSlide
+              key={product?.id}
+              h={320}
+              style={{ opacity: fetching ? 0.6 : 1, transition: 'opacity 0.2s' }}
+            >
+              <Reveal key={product.id + product.name} x={(index + 1) * 2} delay={index * 0.01}>
                 <ProductCardCarouselVertical data={product} key={product.id} />
               </Reveal>
             </CarouselSlide>

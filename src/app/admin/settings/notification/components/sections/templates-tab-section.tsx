@@ -91,8 +91,8 @@ export const TemplatesTabSection = ({
                       <Box>
                         <Text className='mb-1 text-xs font-medium'>Biến số:</Text>
                         <Box className='flex flex-wrap gap-1'>
-                          {template.variables.map((variable, index: number) => (
-                            <Badge key={index} className='text-xs'>
+                          {template.variables.map(variable => (
+                            <Badge key={variable} className='text-xs'>
                               {`{${variable}}`}
                             </Badge>
                           ))}

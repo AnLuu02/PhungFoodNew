@@ -38,7 +38,7 @@ export const PERMISSION_DETAIL_SELECT = {
           id: true,
           name: true,
           email: true,
-          avatarImage: { select: { id: true, url: true, altText: true } }
+          avatarImage: { select: { id: true, url: true, altText: true, publicId: true } }
         }
       }
     }

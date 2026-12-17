@@ -1,6 +1,6 @@
 import { ImageType } from '@prisma/client';
-import { ImageServerInput } from '~/shared/schema/image.schema';
 import { getOptimizedUrl, OptimizeOptions } from '~/lib/config/cloudinary/client';
+import { ImageInput } from '~/shared/schema/image.schema';
 
 export const getImageUrl = (data: { type: ImageType; url: string }[], key: ImageType) => {
   const image = data.find(p => p.type === key);
@@ -11,7 +11,7 @@ export const getImageUrl = (data: { type: ImageType; url: string }[], key: Image
 };
 
 export const getInjectedImageUrl = (
-  imagesData: ImageServerInput[] | null | undefined,
+  imagesData: ImageInput[] | null | undefined,
   type: ImageType | string,
   options: OptimizeOptions = {}
 ): string => {

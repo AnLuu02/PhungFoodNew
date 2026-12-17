@@ -215,11 +215,11 @@ export default async function FoodPromotionPage() {
             </Box>
 
             <Box className='flex gap-4 overflow-x-auto pb-2 lg:overflow-x-visible'>
-              {Object.values(benefitLevel).map((level, i) => {
+              {Object.values(benefitLevel).map(level => {
                 const Icon = level.icon;
                 return (
                   <Card
-                    key={i}
+                    key={level.name + level.className}
                     padding={0}
                     radius={'xl'}
                     withBorder
@@ -250,8 +250,8 @@ export default async function FoodPromotionPage() {
 
                     <Box className='space-y-3'>
                       <Box className='space-y-2 text-left'>
-                        {level.features.map((f, idx) => (
-                          <Text key={idx} className='flex items-center text-sm'>
+                        {level.features.map(f => (
+                          <Text key={f} className='flex items-center text-sm'>
                             <span className='mr-3 h-2 w-2 rounded-full' style={{ backgroundColor: level.color }}></span>
                             <span className='flex-1'>{f}</span>
                           </Text>

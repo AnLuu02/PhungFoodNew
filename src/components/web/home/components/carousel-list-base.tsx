@@ -153,8 +153,8 @@ export const CarouselListBase = ({
               slidesToScroll={1}
               pos={'relative'}
             >
-              {dataRender?.map((item: any, index: number) => (
-                <Carousel.Slide key={index} className={`overflow-hidden`}>
+              {dataRender?.map((item: any) => (
+                <Carousel.Slide key={item?.id} className={`overflow-hidden`}>
                   <CardElement data={item} />
                 </Carousel.Slide>
               ))}

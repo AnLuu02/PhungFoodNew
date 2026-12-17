@@ -75,7 +75,7 @@ export default function ReportDetailPageClient() {
           </Box>
         </Flex>
         <SimpleGrid cols={5}>
-          {navReportDetails?.map((item, index) => (
+          {navReportDetails?.map(item => (
             <Card
               px={'md'}
               py={'xs'}

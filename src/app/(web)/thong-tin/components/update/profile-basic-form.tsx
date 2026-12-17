@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Box, Button, Group, Paper, Select, Stack, Text, TextInput } from '@mantine/core';
+import { Box, Button, Group, Paper, Select, SimpleGrid, Stack, Text, TextInput, Tooltip } from '@mantine/core';
 
 import { IconCalendar, IconCamera, IconCheck, IconMail, IconPhone, IconUser } from '@tabler/icons-react';
 
@@ -17,11 +17,9 @@ import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
-
 import { ProfileBasicInput, profileBasicSchema } from '~/shared/schema/user.schema';
 
-import { UserDetail } from '~/shared';
+import { StatusImageAction, UserDetail } from '~/shared';
 
 import { DateInput } from '@mantine/dates';
 import { api } from '~/trpc/react';
@@ -139,7 +137,7 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
   return (
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <Stack gap='lg'>
+        <Stack gap={'lg'}>
           <Paper withBorder radius='lg' p='md'>
             <Group align='center' gap='md'>
               <Box className='w-24 shrink-0'>
@@ -160,84 +158,86 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
               </Stack>
             </Group>
           </Paper>
+          <SimpleGrid cols={2} spacing='xs'>
+            <Controller
+              name='name'
+              control={control}
+              render={({ field }) => (
+                <TextInput
+                  {...field}
+                  label='Họ và tên'
+                  placeholder='Nhập họ và tên'
+                  leftSection={<IconUser size={17} />}
+                  required
+                  radius='md'
+                  error={errors.name?.message}
+                />
+              )}
+            />
 
-          <Controller
-            name='name'
-            control={control}
-            render={({ field }) => (
+            <Tooltip label={'Không thể thay đổi tại đây'}>
               <TextInput
-                {...field}
-                label='Họ và tên'
-                placeholder='Nhập họ và tên'
-                leftSection={<IconUser size={17} />}
-                required
+                label='Email'
+                value={user.email || ''}
+                readOnly
+                disabled={true}
+                leftSection={<IconMail size={17} />}
                 radius='md'
-                error={errors.name?.message}
               />
-            )}
-          />
+            </Tooltip>
 
-          <TextInput
-            label='Email'
-            value={user.email || ''}
-            readOnly
-            leftSection={<IconMail size={17} />}
-            radius='md'
-            description='Email đăng nhập không thể thay đổi tại đây.'
-          />
+            <Controller
+              name='phone'
+              control={control}
+              render={({ field }) => (
+                <TextInput
+                  {...field}
+                  label='Số điện thoại'
+                  placeholder='Nhập số điện thoại'
+                  leftSection={<IconPhone size={17} />}
+                  radius='md'
+                  error={errors.phone?.message}
+                />
+              )}
+            />
 
-          <Controller
-            name='phone'
-            control={control}
-            render={({ field }) => (
-              <TextInput
-                {...field}
-                label='Số điện thoại'
-                placeholder='Nhập số điện thoại'
-                leftSection={<IconPhone size={17} />}
-                radius='md'
-                error={errors.phone?.message}
-              />
-            )}
-          />
+            <Controller
+              name='dateOfBirth'
+              control={control}
+              render={({ field }) => (
+                <DateInput
+                  label='Ngày sinh'
+                  placeholder='Chọn ngày sinh'
+                  valueFormat='DD/MM/YYYY'
+                  leftSection={<IconCalendar size={17} />}
+                  radius='md'
+                  value={field.value ? new Date(field.value) : null}
+                  onChange={value => field.onChange(value || undefined)}
+                  maxDate={new Date()}
+                  error={errors.dateOfBirth?.message}
+                />
+              )}
+            />
 
-          <Controller
-            name='dateOfBirth'
-            control={control}
-            render={({ field }) => (
-              <DateInput
-                label='Ngày sinh'
-                placeholder='Chọn ngày sinh'
-                valueFormat='DD/MM/YYYY'
-                leftSection={<IconCalendar size={17} />}
-                radius='md'
-                value={field.value ? new Date(field.value) : null}
-                onChange={value => field.onChange(value || undefined)}
-                maxDate={new Date()}
-                error={errors.dateOfBirth?.message}
-              />
-            )}
-          />
-
-          <Controller
-            name='gender'
-            control={control}
-            render={({ field }) => (
-              <Select
-                {...field}
-                label='Giới tính'
-                placeholder='Chọn giới tính'
-                radius='md'
-                data={[
-                  { value: Gender.MALE, label: 'Nam' },
-                  { value: Gender.FEMALE, label: 'Nữ' },
-                  { value: Gender.OTHER, label: 'Khác' }
-                ]}
-                error={errors.gender?.message}
-              />
-            )}
-          />
-
+            <Controller
+              name='gender'
+              control={control}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  label='Giới tính'
+                  placeholder='Chọn giới tính'
+                  radius='md'
+                  data={[
+                    { value: Gender.MALE, label: 'Nam' },
+                    { value: Gender.FEMALE, label: 'Nữ' },
+                    { value: Gender.OTHER, label: 'Khác' }
+                  ]}
+                  error={errors.gender?.message}
+                />
+              )}
+            />
+          </SimpleGrid>
           <Group justify='flex-end'>
             <Button
               type='submit'

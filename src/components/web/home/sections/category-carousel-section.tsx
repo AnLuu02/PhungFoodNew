@@ -153,7 +153,7 @@ export const CategoryCarouselSection = ({ categories }: { categories: CategoryPr
               >
                 {dataProps?.subCategory.map((item, index: number) => (
                   <CarouselSlide key={item.tag}>
-                    <Reveal key={item.tag + index} x={(index + 1) * 2} delay={index * 0.01}>
+                    <Reveal key={item.tag + item.id} x={(index + 1) * 2} delay={index * 0.01}>
                       <Card
                         padding='lg'
                         component='a'

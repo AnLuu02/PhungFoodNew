@@ -63,7 +63,7 @@ export function SidebarFilterContent() {
                 <Box className={`border-0 border-l border-solid border-gray-300 pl-2`}>
                   {category.subCategory?.length > 0 ? (
                     category.subCategory.map((item: CategoryDetail['subCategory'][number]) => (
-                      <Link key={item.name} href={`/thuc-don?danh-muc=${category.tag}&loai-san-pham=${item.tag}`}>
+                      <Link key={item.id} href={`/thuc-don?danh-muc=${category.tag}&loai-san-pham=${item.tag}`}>
                         <Paper
                           key={item.name}
                           py={'xs'}

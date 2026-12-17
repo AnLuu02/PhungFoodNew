@@ -65,11 +65,11 @@ export const ProductCarouselWithTopTitleSection = ({ title, imgaePositon = 'left
               <Flex align={'center'} justify={'flex-end'} direction={{ base: 'column-reverse', sm: 'row', md: 'row' }}>
                 <TabsList justify='center'>
                   <Flex align={'center'}>
-                    {categories.map((c, index) => (
+                    {categories.map(c => (
                       <TabsTab
                         value={c.tag}
                         size={'xl'}
-                        key={index}
+                        key={c?.tag}
                         onMouseEnter={() => handlePrefetch(c.tag)}
                         onPointerDown={() => handlePrefetch(c.tag)}
                       >

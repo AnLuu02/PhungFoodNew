@@ -8,6 +8,7 @@ import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError } from '~/lib/helpers/ui/toast';
 import { UserDetail } from '~/shared';
 import { api } from '~/trpc/react';
+import UserCreate from './forms/user-create';
 
 export function CreateUserButton() {
   const [opened, setOpened] = useState(false);
@@ -28,8 +29,7 @@ export function CreateUserButton() {
           </Title>
         }
       >
-        {/* // */}
-        {/* <UserUpsert setOpened={setOpened} method='create' /> */}
+        <UserCreate onClose={() => setOpened(false)} />
       </Modal>
     </>
   );

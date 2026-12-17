@@ -4,15 +4,15 @@ import { VoucherType } from '@prisma/client';
 import { IconPercentage30 } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useMemo, useState } from 'react';
-import Empty from '~/components/common/empty';
-import { caculateAmount } from '~/lib/helpers/user/calculate-level';
-import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { ApplyVoucher } from '~/app/(web)/thanh-toan/components/apply-voucher';
 import { ButtonCheckout } from '~/app/(web)/thanh-toan/components/button-checkout';
 import { CartItemPayment } from '~/app/(web)/thanh-toan/components/cart-item-payment';
+import Empty from '~/components/common/empty';
+import { RecapCartSkeleton } from '~/components/domain/recap-cart-skeleton';
 import { useCartItems, useVoucherItems } from '~/components/hooks/use-cart';
 import { ModalRecentOrder } from '~/components/modals/modal-recent-order';
-import { RecapCartSkeleton } from '~/components/domain/recap-cart-skeleton';
+import { caculateAmount } from '~/lib/helpers/user/calculate-level';
+import { formatPriceLocaleVi } from '~/lib/utils/format';
 
 export const RecapCart = ({ quickOrder, limit }: { quickOrder?: boolean; limit?: number }) => {
   const [showRecentOrdersModal, setShowRecentOrdersModal] = useState(false);
@@ -98,7 +98,7 @@ export const RecapCart = ({ quickOrder, limit }: { quickOrder?: boolean; limit?:
                 <Stack gap={'md'} py={'sm'} px={16}>
                   {cart.map((item, index: number) => (
                     <Box className={`animate-fadeUp`} style={{ animationDuration: `${index * 0.05 + 0.5}s` }}>
-                      <CartItemPayment key={index} item={item} />
+                      <CartItemPayment key={item.product.id + 'cart'} item={item} />
                     </Box>
                   ))}
                 </Stack>

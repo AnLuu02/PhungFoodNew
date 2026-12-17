@@ -1,5 +1,5 @@
 import z from 'zod';
-import { imageInfoClientInputSchema } from './image.info.schema';
+import { uploadImageFormValueSchema } from './image.schema';
 
 export const baseBannerSchema = z.object({
   id: z.string().optional(),
@@ -10,13 +10,13 @@ export const baseBannerSchema = z.object({
 });
 
 export const bannerReqSchemaCloudinary = baseBannerSchema.extend({
-  imageForEntities: z.array(imageInfoClientInputSchema).optional()
+  imageForEntities: z.array(uploadImageFormValueSchema).optional()
 });
 export const bannerInputSchema = baseBannerSchema.extend({
-  banner1: imageInfoClientInputSchema.optional(),
-  banner2: imageInfoClientInputSchema.optional(),
+  banner1: uploadImageFormValueSchema.optional(),
+  banner2: uploadImageFormValueSchema.optional(),
   galleryInput: z.array(z.instanceof(File)).optional().nullable(),
-  gallery: z.array(imageInfoClientInputSchema).optional()
+  gallery: z.array(uploadImageFormValueSchema).optional()
 });
 
 export type BannerInput = z.infer<typeof bannerInputSchema>;

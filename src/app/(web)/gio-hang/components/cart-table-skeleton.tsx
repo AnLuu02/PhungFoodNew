@@ -15,55 +15,48 @@ export function CartTableSkeleton() {
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {Array(5)
-          .fill(0)
-          .map((_, index) => (
-            <Table.Tr key={index + 'skeleton-cart-table'}>
-              <Table.Td>
-                <Group wrap='nowrap' align='center'>
-                  <Paper
-                    withBorder
-                    w={80}
-                    h={80}
-                    className='hidden items-center justify-center overflow-hidden sm:flex'
-                  >
-                    <Skeleton height={65} width={65} />
-                  </Paper>
+        {[1, 2, 3, 4, 5].map(number => (
+          <Table.Tr key={number + 'skeleton-cart-table'}>
+            <Table.Td>
+              <Group wrap='nowrap' align='center'>
+                <Paper withBorder w={80} h={80} className='hidden items-center justify-center overflow-hidden sm:flex'>
+                  <Skeleton height={65} width={65} />
+                </Paper>
 
-                  <Stack gap={6} align='start' flex={1}>
-                    <Skeleton height={18} width='80%' />
+                <Stack gap={6} align='start' flex={1}>
+                  <Skeleton height={18} width='80%' />
 
-                    <Group>
-                      <Skeleton height={20} width={20} circle />
-                      <Skeleton height={16} width={80} className='lg:hidden' />
-                      <Skeleton height={16} width={50} />
-                    </Group>
+                  <Group>
+                    <Skeleton height={20} width={20} circle />
+                    <Skeleton height={16} width={80} className='lg:hidden' />
+                    <Skeleton height={16} width={50} />
+                  </Group>
 
-                    <Flex justify='space-between' w='100%' align='center'>
-                      <Skeleton height={14} width={100} radius='xl' />
-                      <Skeleton height={24} width={60} />
-                    </Flex>
-                  </Stack>
-                </Group>
-              </Table.Td>
+                  <Flex justify='space-between' w='100%' align='center'>
+                    <Skeleton height={14} width={100} radius='xl' />
+                    <Skeleton height={24} width={60} />
+                  </Flex>
+                </Stack>
+              </Group>
+            </Table.Td>
 
-              <Table.Td className='hidden lg:table-cell'>
-                <Skeleton height={18} width={80} />
-              </Table.Td>
+            <Table.Td className='hidden lg:table-cell'>
+              <Skeleton height={18} width={80} />
+            </Table.Td>
 
-              <Table.Td>
-                <Skeleton height={36} width={80} />
-              </Table.Td>
+            <Table.Td>
+              <Skeleton height={36} width={80} />
+            </Table.Td>
 
-              <Table.Td>
-                <Skeleton height={18} width={80} />
-              </Table.Td>
+            <Table.Td>
+              <Skeleton height={18} width={80} />
+            </Table.Td>
 
-              <Table.Td>
-                <Skeleton height={18} width={80} />
-              </Table.Td>
-            </Table.Tr>
-          ))}
+            <Table.Td>
+              <Skeleton height={18} width={80} />
+            </Table.Td>
+          </Table.Tr>
+        ))}
       </Table.Tbody>
     </Table>
   );

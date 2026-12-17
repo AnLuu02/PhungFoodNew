@@ -5,7 +5,12 @@ export const REVIEW_OPTION_SELECT = {
   comment: true,
   rating: true,
   user: {
-    select: { id: true, name: true, email: true, avatarImage: { select: { id: true, url: true, altText: true } } }
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      avatarImage: { select: { id: true, url: true, altText: true, publicId: true } }
+    }
   }
 } satisfies Prisma.ReviewSelect;
 

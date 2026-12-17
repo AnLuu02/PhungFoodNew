@@ -66,13 +66,14 @@ const Header3 = () => {
                   {subCategories?.length > 0 ? (
                     subCategories?.map((item, index: number) => {
                       return (
-                        <Link href={`/thuc-don?danh-muc=${item?.category?.tag}&loai-san-pham=${item?.tag}`} key={index}>
+                        <Link
+                          href={`/thuc-don?danh-muc=${item?.category?.tag}&loai-san-pham=${item?.tag}`}
+                          key={item?.tag}
+                        >
                           <Menu.Item
-                            key={index}
                             leftSection={
                               <Paper w={30} h={30} pos={'relative'} className='overflow-hidden'>
                                 <Image
-                                  key={index}
                                   loading='lazy'
                                   src={item?.image?.url || '/images/jpg/empty-300x240.jpg'}
                                   style={{ objectFit: 'cover' }}
@@ -82,7 +83,7 @@ const Header3 = () => {
                               </Paper>
                             }
                           >
-                            <Text size='sm' fw={700} className='dark:text-dark-text' key={index}>
+                            <Text size='sm' fw={700} className='dark:text-dark-text'>
                               {item?.name}
                             </Text>
                           </Menu.Item>

@@ -1,10 +1,9 @@
 import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { Session } from 'next-auth';
 import { delCache } from '~/lib/config/cache/with-redis-cache';
-import { ViewPreset } from '~/shared';
+import { StatusImageAction, ViewPreset } from '~/shared';
 import { RESTAURANT_KEY, THEME_KEY } from '~/shared/constants/redis-keys';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
-import { ImageClientInput } from '~/shared/schema/image.schema';
+import { ImageFormValues } from '~/shared/schema/image.schema';
 import { RestaurantInput } from '~/shared/schema/restaurant.schema';
 import { buildSelectRestaurant } from './restaurant.select';
 export const createInitRestaurant = async (tx: Prisma.TransactionClient) => {
@@ -104,7 +103,7 @@ export const upsertRestaurantService = async (db: PrismaClient, input: Restauran
   const { id, theme, socials, logoImage, openingHours, ...data } = input;
 
   const result = await db.$transaction(async tx => {
-    let imageDb: ImageClientInput | undefined, statusFromReq;
+    let imageDb: ImageFormValues | undefined, statusFromReq;
     if (logoImage?.status) {
       const { status, ...rest } = logoImage;
       imageDb = rest;

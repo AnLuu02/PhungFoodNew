@@ -144,7 +144,7 @@ export default function MyOrderPageClient() {
             {statusCounts.map(({ status, count }) => {
               const statusInfo = getStatusInfo(status as OrderStatus);
               return (
-                <Grid.Col key={status} span={{ base: 6, sm: 4, md: 6, lg: 6 }}>
+                <Grid.Col key={status + count} span={{ base: 6, sm: 4, md: 6, lg: 6 }}>
                   <Card
                     withBorder
                     shadow='sm'

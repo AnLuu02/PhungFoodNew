@@ -164,7 +164,7 @@ export const ReportStatistics = () => {
         ))}
       </Box>
       <SimpleGrid cols={4}>
-        {dataRevenue.map((item, index) => {
+        {dataRevenue.map(item => {
           const IconR = item.icon;
           return (
             <AnalyticsMetricCard

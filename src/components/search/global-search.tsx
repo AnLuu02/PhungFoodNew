@@ -183,7 +183,7 @@ export const GlobalSearch = ({ width }: { width?: StyleProp<number | string> | M
         <ScrollArea.Autosize mih={50} mah={440} scrollbarSize={8}>
           {results.length > 0 ? (
             results.map((result, index) => (
-              <Box pb={10} key={index}>
+              <Box pb={10} key={result?.data?.[0]?.id}>
                 <Text size='sm' fw={500} c='dimmed' pl={'md'}>
                   {result.label}
                 </Text>

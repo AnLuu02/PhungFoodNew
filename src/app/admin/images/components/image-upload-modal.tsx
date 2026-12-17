@@ -9,7 +9,7 @@ import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-for
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError } from '~/lib/helpers/ui/toast';
-import { ImageClientInput } from '~/shared/schema/image.schema';
+import { ImageFormValues } from '~/shared/schema/image.schema';
 import { api } from '~/trpc/react';
 
 interface UploadModalProps {
@@ -35,7 +35,7 @@ const entityTypes: EntityType[] = ['PRODUCT', 'BANNER', 'USER', 'CATEGORY', 'RES
 
 export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
   const [isUploading, setIsUploading] = useState(false);
-  const formFields = useForm<ImageClientInput>({
+  const formFields = useForm<ImageFormValues>({
     defaultValues: {
       url: undefined,
       urlFile: undefined,
@@ -57,7 +57,7 @@ export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
 
   const utils = api.useUtils();
 
-  const onSubmit: SubmitHandler<ImageClientInput> = async formData => {
+  const onSubmit: SubmitHandler<ImageFormValues> = async formData => {
     if (!formData.urlFile) return;
 
     setIsUploading(true);

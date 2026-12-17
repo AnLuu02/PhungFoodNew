@@ -43,8 +43,8 @@ export const PaymentForm = () => {
                   error={fieldState.error?.message}
                 >
                   <Stack>
-                    {payment.map((item, index: number) => (
-                      <Paper withBorder p='md'>
+                    {payment.map(item => (
+                      <Paper key={item.id} withBorder p='md'>
                         <Radio
                           label={
                             <Flex align='center' gap='md'>

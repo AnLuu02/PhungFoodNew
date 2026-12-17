@@ -10,6 +10,7 @@ import { db } from '~/server/db';
 import {
   ListPaginationResult,
   RegisterAccountInput,
+  StatusImageAction,
   UserAuth,
   UserDetail,
   UserOption,
@@ -17,9 +18,9 @@ import {
   ViewPreset
 } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
-import { ImageClientInput } from '~/shared/schema/image.schema';
+import { ImageFormValues } from '~/shared/schema/image.schema';
 import {
+  AdminUserCreateInput,
   ProfileAddressInput,
   ProfileBasicInput,
   UserInput,
@@ -29,7 +30,6 @@ import {
 import {
   AdminAdjustPointsInput,
   AdminAssignRoleInput,
-  AdminCreateUserInput,
   AdminLockUserInput,
   AdminToggleActiveInput,
   AdminUpdateUserInput,
@@ -342,7 +342,7 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
     }),
     db.role.findFirst({ where: isAdmin ? { name: UserRole.ADMIN } : { default: true } })
   ]);
-  let imageDb: ImageClientInput | undefined, statusFromReq;
+  let imageDb: ImageFormValues | undefined, statusFromReq;
   if (avatarImage && avatarImage?.status) {
     const { status, ...data } = avatarImage;
     statusFromReq = status;
@@ -436,7 +436,7 @@ export const updateUserInfoService = async (db: PrismaClient, input: UserUpdateI
       message: 'Oops! Có vẻ như tài khoản không tồn tại trong hệ thông. Liên hệ Admin để hỗ trợ.'
     });
   }
-  let imageDb: ImageClientInput | undefined, statusFromReq;
+  let imageDb: ImageFormValues | undefined, statusFromReq;
   if (avatarImage && avatarImage?.status) {
     const { status, ...data } = avatarImage;
     statusFromReq = status;
@@ -768,8 +768,6 @@ export const requestOtpStandardService = async (db: PrismaClient, input: Request
 export const verifyOtpFromEmailService = async (db: PrismaClient, input: VerifyEmailOtpInput) => {
   const normalizedEmail = input.email.trim().toLowerCase();
   const otpHash = hashOTP(input.otp);
-  console.log('inputttttt', otpHash);
-
   const token = await db.token.findUnique({
     where: {
       email_type: {
@@ -1199,7 +1197,7 @@ export const deactivateMyAccountService = async (db: PrismaClient, userId: strin
   };
 };
 
-export const adminCreateUserService = async (db: PrismaClient, input: AdminCreateUserInput) => {
+export const adminCreateUserService = async (db: PrismaClient, input: AdminUserCreateInput) => {
   const normalizedEmail = input.email.trim().toLowerCase();
 
   const existing = await db.user.findUnique({
@@ -1238,7 +1236,7 @@ export const adminCreateUserService = async (db: PrismaClient, input: AdminCreat
       dateOfBirth: input.dateOfBirth ?? null,
       roleId: resolvedRoleId,
       isActive: input.isActive,
-      isVerified: input.isVerified,
+      isVerified: true,
       pointUser: input.pointUser,
       level: resolvedLevel,
       ...(input.address

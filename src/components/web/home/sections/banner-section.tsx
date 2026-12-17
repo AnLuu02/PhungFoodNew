@@ -98,7 +98,7 @@ export const BannerSection = ({ banner }: { banner: BannerDetail }) => {
             .slice(0, 2)
             .map((banner, index: number) => (
               <Paper
-                key={index}
+                key={banner?.url}
                 w={'100%'}
                 h={190}
                 className='relative animate-fadeUp overflow-hidden'
@@ -129,12 +129,11 @@ export const BannerSection = ({ banner }: { banner: BannerDetail }) => {
           ].map((service, index) => (
             <Link
               href={service.href || ''}
-              key={index}
+              key={service.href}
               className='animate-fadeUp'
               style={{ animationDuration: `${index * 0.05 + 0.5}s` }}
             >
               <Paper
-                key={index}
                 className='flex cursor-pointer items-center justify-center bg-gray-100 transition-shadow hover:scale-105 hover:shadow-md dark:bg-dark-background dark:text-dark-text'
                 h={'100%'}
                 shadow='xs'

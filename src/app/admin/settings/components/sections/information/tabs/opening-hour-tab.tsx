@@ -27,7 +27,7 @@ export function OpeningHourTab() {
       </Flex>
       <Box className='space-y-4'>
         {hours.map((item, index: number) => (
-          <OpeningTabItems key={item?.id + index} item={item} index={index} />
+          <OpeningTabItems key={item?.id + item?.viNameDay} item={item} index={index} />
         ))}
       </Box>
     </Paper>

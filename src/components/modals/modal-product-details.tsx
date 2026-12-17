@@ -105,7 +105,7 @@ function ModalProductDetails({ type, opened, onClose, data }: ModalProps<Product
                   : gallery?.imageForEntities?.map((item, index: number) => {
                       if (item?.type === ImageType.GALLERY && item?.image?.url) {
                         return (
-                          <Carousel.Slide key={index}>
+                          <Carousel.Slide key={item?.id}>
                             <Card withBorder>
                               <Card.Section
                                 className='cursor-pointer'

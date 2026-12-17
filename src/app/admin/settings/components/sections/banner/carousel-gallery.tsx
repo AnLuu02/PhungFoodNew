@@ -93,7 +93,7 @@ export const CarouselGallery = ({
               const curUrl = file ? URL.createObjectURL(file) : url;
 
               return (
-                <Carousel.Slide key={index}>
+                <Carousel.Slide key={imageForEntityId}>
                   <Paper className='relative h-[400px] overflow-hidden bg-gradient-to-b from-[#E1F5FE] to-[#FFF9C4]'>
                     <Image
                       src={curUrl}

@@ -66,8 +66,8 @@ export default function InvoicePrintTemplate(props: invoicePrintProps) {
           <Table withRowBorders withColumnBorders striped highlightOnHover fz='md' c='dark'>
             <thead style={{ background: '#f3f4f6' }}>
               <tr>
-                {['STT', 'Sản phẩm', 'Số lượng', 'Giá', 'Giảm giá', 'Thành tiền'].map((header, index) => (
-                  <th key={index} style={{ color: 'black', border: '1px solid black', padding: '8px' }}>
+                {['STT', 'Sản phẩm', 'Số lượng', 'Giá', 'Giảm giá', 'Thành tiền'].map(header => (
+                  <th key={header} style={{ color: 'black', border: '1px solid black', padding: '8px' }}>
                     {header}
                   </th>
                 ))}
@@ -75,7 +75,7 @@ export default function InvoicePrintTemplate(props: invoicePrintProps) {
             </thead>
             <tbody>
               {productSale?.map((saleOrderLine: any, index: number) => (
-                <tr key={index}>
+                <tr key={saleOrderLine?.product?.id}>
                   <td style={{ border: '1px solid black', padding: '8px' }}>{index + 1}</td>
                   <td style={{ border: '1px solid black', padding: '8px' }}>{saleOrderLine?.product?.name || ''}</td>
                   <td style={{ border: '1px solid black', padding: '8px' }}>{saleOrderLine?.quantity || 0}</td>

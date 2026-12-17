@@ -27,7 +27,7 @@ export const MultiCategoryListSection = async ({ categories }: { categories: Cat
         const category = categories.priorityCategories.find(({ id }) => categoryId === id);
         if (!category) return null;
         return (
-          <GridCol span={{ base: 12, xs: 6, xl: 4 }}>
+          <GridCol key={categoryId} span={{ base: 12, xs: 6, xl: 4 }}>
             <Grid>
               <GridCol span={12} pos={'relative'}>
                 <Flex align={'center'} justify={'space-between'}>
@@ -61,9 +61,9 @@ export const MultiCategoryListSection = async ({ categories }: { categories: Cat
               </GridCol>
               {products.map((item: ProductSafe, index: number) => {
                 return (
-                  <GridCol span={12} key={index}>
+                  <GridCol span={12} key={item?.id}>
                     <Reveal y={(index + 1) * 2} delay={index * 0.01}>
-                      <ProductCardCarouselHorizontal key={index} data={item} />
+                      <ProductCardCarouselHorizontal data={item} />
                     </Reveal>
                   </GridCol>
                 );

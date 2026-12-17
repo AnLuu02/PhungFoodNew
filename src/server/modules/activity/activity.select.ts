@@ -18,7 +18,7 @@ export const ACTIVITY_LOG_SAFE_SELECT = {
       name: true,
       email: true,
       avatarImage: {
-        select: { id: true, url: true, altText: true }
+        select: { id: true, url: true, altText: true, publicId: true }
       }
     }
   },

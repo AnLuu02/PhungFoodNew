@@ -54,7 +54,7 @@ export const OpeningTabItems = ({ item, index }: { item: OpeningHourSafe; index:
     <Paper
       component='div'
       withBorder
-      key={index}
+      key={item.id}
       className='flex items-center gap-4 bg-gray-100 p-4 dark:bg-dark-card'
       mih={100}
     >

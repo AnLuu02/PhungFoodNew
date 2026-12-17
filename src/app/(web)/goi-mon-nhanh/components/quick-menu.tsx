@@ -171,14 +171,14 @@ export const QuickMenu = ({
                 </Button>
               </Link>
 
-              {visibleCategories.map((item, index) => {
+              {visibleCategories.map(item => {
                 const active = item.tag === currentCategory;
 
                 return (
                   <Button
                     component={Link}
                     href={`/goi-mon-nhanh?danh-muc=${item.tag}`}
-                    key={`${item.id}-${index}`}
+                    key={item.id}
                     size='sm'
                     variant='subtle'
                     onMouseEnter={() => handlePrefetch(item.tag)}
@@ -281,7 +281,7 @@ export const QuickMenu = ({
           {isLoading ? (
             Array.from({ length: 8 }).map((_, index) => <QuickMenuItemSkeleton key={index} />)
           ) : products.length > 0 ? (
-            products.map((item, index) => <QuickMenuItem key={`${item.id}-${index}`} product={item} index={index} />)
+            products.map((item, index) => <QuickMenuItem key={item.id} product={item} index={index} />)
           ) : (
             <Empty
               hasButton={false}

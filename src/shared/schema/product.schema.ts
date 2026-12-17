@@ -1,6 +1,6 @@
 import z from 'zod';
 import { createTag } from '~/lib/utils/generate-tag';
-import { imageInfoClientInputSchema, imageInfoServerInputSchema } from './image.info.schema';
+import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';
 
 export const baseProductSchema = z.object({
   id: z.string().optional(),
@@ -33,8 +33,8 @@ export const baseProductSchema = z.object({
 
 export const productInputSchema = baseProductSchema
   .extend({
-    thumbnail: imageInfoClientInputSchema.optional(),
-    gallery: z.array(imageInfoClientInputSchema).optional(),
+    thumbnail: uploadImageFormValueSchema.optional(),
+    gallery: z.array(uploadImageFormValueSchema).optional(),
     galleryInput: z.array(z.instanceof(File)).optional()
   })
   .transform(data => ({
@@ -48,7 +48,7 @@ export const productInputSchema = baseProductSchema
 
 export const productFromDbSchema = baseProductSchema
   .extend({
-    imageForEntities: z.array(imageInfoServerInputSchema).optional()
+    imageForEntities: z.array(uploadImageInputSchema).optional()
   })
   .transform(data => ({
     ...data,

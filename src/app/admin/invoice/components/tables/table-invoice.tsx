@@ -91,7 +91,7 @@ export default function TableInvoice() {
         {dataFilter.map((item, index) => {
           const IconR = item.icon;
           return (
-            <Card style={{ backgroundColor: item.color + 10 }} shadow='md' pos={'relative'} key={index} p={'md'}>
+            <Card style={{ backgroundColor: item.color + 10 }} shadow='md' pos={'relative'} key={item.label} p={'md'}>
               <Flex align={'center'} gap={'md'}>
                 <ActionIcon variant='light' size={'xl'} color={item.color}>
                   <IconR size={20} />
@@ -132,8 +132,8 @@ export default function TableInvoice() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((row, index: number) => (
-                <Table.Tr key={row.id + index}>
+              currentItems.map(row => (
+                <Table.Tr key={row.id + row.invoiceNumber}>
                   <Table.Td>
                     <Text fw={700} size='sm' c='blue'>
                       {row.invoiceNumber}
@@ -192,7 +192,9 @@ export default function TableInvoice() {
                       <Tooltip label='In hóa đơn'>
                         <InvoiceToPrint orderId={row?.order?.id || ''} />
                       </Tooltip>
-                      <Tooltip label='Gửi hóa đơn'>{/* // */} Cân xử lý</Tooltip>
+                      {/* <Tooltip label='Gửi hóa đơn'>
+                        <InvoiceToSend order={row?.order} />
+                      </Tooltip> */}
                       <Tooltip label='Xóa'>
                         <DeleteInvoiceButton id={row.id} />
                       </Tooltip>

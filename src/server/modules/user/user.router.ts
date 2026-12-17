@@ -9,6 +9,7 @@ import {
 } from '~/server/api/trpc';
 import { UserRole, viewPresetSchema } from '~/shared';
 import {
+  adminUserCreateInputSchema,
   profileAddressSchema,
   profileBasicSchema,
   registerAccountSchema,
@@ -36,6 +37,7 @@ import {
 import {
   adminAdjustPointsService,
   adminAssignRoleService,
+  adminCreateUserService,
   adminGetUserSummaryService,
   adminHardDeleteUserService,
   adminListUserService,
@@ -174,17 +176,11 @@ const userAdminRouter = createTRPCRouter({
     .use(requirePermission('read:user'))
     .query(({ ctx }) => adminGetUserSummaryService(ctx.db)),
 
-  // create: protectedProcedure
-  //   .use(requirePermission('create:user'))
-  //   .use(activityLogger)
-  //   .input(adminCreateUserDto)
-  //   .mutation(({ ctx, input }) => adminCreateUserService(ctx.db, input)),
-
-  // update: protectedProcedure
-  //   .use(requirePermission('update:user'))
-  //   .use(activityLogger)
-  //   .input(adminUpdateUserDto)
-  //   .mutation(({ ctx, input }) => adminUpdateUserService(ctx.db, input)),
+  create: protectedProcedure
+    .use(requirePermission('create:user'))
+    .use(activityLogger)
+    .input(adminUserCreateInputSchema)
+    .mutation(({ ctx, input }) => adminCreateUserService(ctx.db, input)),
 
   update: protectedProcedure
     .use(requirePermission('update:user'))

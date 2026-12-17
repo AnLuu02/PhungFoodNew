@@ -1,9 +1,14 @@
 import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
-import { ListPaginationResult, SubCategoryDetail, SubCategoryOption, SubCategorySafe } from '~/shared';
-import { StatusImageAction } from '~/shared/schema/image.info.schema';
-import { ImageClientInput } from '~/shared/schema/image.schema';
+import {
+  ListPaginationResult,
+  StatusImageAction,
+  SubCategoryDetail,
+  SubCategoryOption,
+  SubCategorySafe
+} from '~/shared';
+import { ImageFormValues } from '~/shared/schema/image.schema';
 import { SubCategoryInput } from '~/shared/schema/subCategory.schema';
 import { ListSubCategoryInput } from './sub-category.schema';
 import {
@@ -129,7 +134,7 @@ export const getByIdOrTagService = async (db: PrismaClient, key: string): Promis
 
 export const upsertSubCategoryService = async (db: PrismaClient, input: SubCategoryInput) => {
   const { id, image, categoryId, ...data } = input;
-  let imageDb: ImageClientInput | undefined, statusFromReq;
+  let imageDb: ImageFormValues | undefined, statusFromReq;
   if (image?.status) {
     const { status, ...rest } = image;
     imageDb = rest;

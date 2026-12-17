@@ -87,7 +87,7 @@ export default function ProfileUpdateModal({ opened, onClose, user }: Props) {
       onClose={handleClose}
       centered
       fullScreen={isMobile}
-      size={680}
+      size={900}
       radius={isMobile ? 0 : 'xl'}
       padding={0}
       withCloseButton={false}

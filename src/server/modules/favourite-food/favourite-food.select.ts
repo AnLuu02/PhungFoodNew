@@ -5,7 +5,12 @@ export const FAVOURITE_FOOD_OPTION_SELECT = {
   id: true,
   product: { select: PRODUCT_OPTION_SELECT },
   user: {
-    select: { id: true, name: true, email: true, avatarImage: { select: { id: true, url: true, altText: true } } }
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      avatarImage: { select: { id: true, url: true, altText: true, publicId: true } }
+    }
   }
 } satisfies Prisma.FavouriteFoodSelect;
 

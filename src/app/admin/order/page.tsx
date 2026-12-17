@@ -9,7 +9,7 @@ import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
 import { DirectOrderSortField } from '~/server/modules/order';
 import { api, HydrateClient } from '~/trpc/server';
 export const metadata: Metadata = {
-  title: 'Quản lý hóa đơn '
+  title: 'Quản lý đơn hàng '
 };
 export default async function OrderManagementPage({
   searchParams
@@ -39,7 +39,7 @@ export default async function OrderManagementPage({
         <Flex align={'center'} justify={'space-between'}>
           <Box>
             <Title mb={4} className='font-quicksand' order={2}>
-              Quản lý hóa đơn
+              Quản lý đơn hàng
             </Title>
             <Text size='sm' c={'dimmed'}>
               Danh sách tất cả hóa đơn trong hệ thống PhungFood

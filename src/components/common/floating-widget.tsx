@@ -97,7 +97,7 @@ export default function FloatingWidget({ restaurant }: { restaurant: RestaurantD
                 const { icon: IconComponent, color } = iconMap[item?.platform] || { icon: IconLink, color: '#000000' };
                 return (
                   <MenuItem
-                    key={index}
+                    key={item.id}
                     leftSection={IconComponent && <IconComponent size={24} stroke={1.5} color={color} />}
                     component='a'
                     href={`${generateSocialUrl(item?.pattern, item?.value)}`}

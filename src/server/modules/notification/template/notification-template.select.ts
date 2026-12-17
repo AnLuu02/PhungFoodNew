@@ -1,9 +1,5 @@
 import { Prisma } from '@prisma/client';
 
-/**
- * 1. OPTION: Dùng cho dropdown / select chọn template
- * Chỉ lấy đủ thông tin nhận diện và phân loại mẫu.
- */
 export const NOTIFICATION_TEMPLATE_OPTION_SELECT = {
   id: true,
   name: true,

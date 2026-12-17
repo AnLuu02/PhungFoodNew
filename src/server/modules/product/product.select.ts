@@ -59,6 +59,8 @@ export const PRODUCT_DETAIL_SELECT = {
       altText: true,
       image: {
         select: {
+          id: true,
+          altText: true,
           url: true,
           publicId: true
         }

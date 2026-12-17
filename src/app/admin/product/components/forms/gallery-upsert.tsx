@@ -3,7 +3,7 @@ import { ActionIcon, AspectRatio, Box, FileButton, Flex, Image, Stack, Text } fr
 import { IconEdit, IconTrash, IconUpload } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { ImageInfoClientInput, StatusImageAction } from '~/shared/schema/image.info.schema';
+import { StatusImageAction, UploadImageFormValues } from '~/shared';
 export type ImageAddition = {
   imageForEntityId?: string;
   image: {
@@ -18,7 +18,7 @@ export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: strin
   const [imageAddition, setImageAddition] = useState<ImageAddition[] | null>(null);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const formFields = useFormContext();
-  const imageGalleryValue = formFields.getValues('gallery') as ImageInfoClientInput[];
+  const imageGalleryValue = formFields.getValues('gallery') as UploadImageFormValues[];
 
   useEffect(() => {
     if (imageGalleryValue) {

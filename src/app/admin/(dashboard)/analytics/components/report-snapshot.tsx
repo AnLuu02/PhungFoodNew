@@ -42,19 +42,23 @@ export default function ReportSnapshotChart() {
           <DatePickerInput size='xs' leftSection={<IconCalendar size={20} />} placeholder='Select date' />
         </Flex>
         <SimpleGrid cols={4}>
-          {overview.map((item, index) => (
-            <>
-              <Card h={80} px={'md'} py={'xs'} style={{ backgroundColor: item.color }}>
-                <Flex direction={'column'} justify={'space-between'} align={'flex-start'} h={'100%'}>
-                  <Text className='dark:text-black' size='sm' fw={600}>
-                    {item.title}
-                  </Text>
-                  <Text className='dark:text-black' fw={700} size='lg'>
-                    {item.value}
-                  </Text>
-                </Flex>
-              </Card>
-            </>
+          {overview.map(item => (
+            <Card
+              key={item.value + item.color + item.title}
+              h={80}
+              px={'md'}
+              py={'xs'}
+              style={{ backgroundColor: item.color }}
+            >
+              <Flex direction={'column'} justify={'space-between'} align={'flex-start'} h={'100%'}>
+                <Text className='dark:text-black' size='sm' fw={600}>
+                  {item.title}
+                </Text>
+                <Text className='dark:text-black' fw={700} size='lg'>
+                  {item.value}
+                </Text>
+              </Flex>
+            </Card>
           ))}
         </SimpleGrid>
         <AreaChart

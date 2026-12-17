@@ -1,14 +1,16 @@
 'use client';
 
-import { Avatar, Badge, Box, Group, Highlight, Table, Text } from '@mantine/core';
+import { Badge, Box, Group, Highlight, Table, Text } from '@mantine/core';
+import { EntityType, ImageType } from '@prisma/client';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { DeleteSubCategoryButton, UpdateSubCategoryButton } from '~/app/admin/category/components/button';
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
+import { ImageIncludeAction } from '~/components/image/image-include-action';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
-import { SubCategorySafe } from '~/shared';
+import { StatusImageAction, SubCategorySafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function TableSubCategory() {
@@ -66,18 +68,28 @@ export default function TableSubCategory() {
                 </Table.Td>
               </Table.Tr>
             ) : currentItems.length > 0 ? (
-              currentItems.map((item, index: number) => (
-                <Table.Tr key={item.id + index}>
+              currentItems.map(item => (
+                <Table.Tr key={item.id}>
                   <Table.Td className='text-sm'>
                     <Highlight size='sm' highlight={s ?? ''}>
                       {item.name}
                     </Highlight>
                   </Table.Td>
                   <Table.Td className='text-sm'>
-                    <Avatar
-                      src={item.image?.url}
-                      alt={item?.image?.altText || 'Đang cập nhật ảnh danh mục'}
-                      size={40}
+                    <ImageIncludeAction
+                      key={item.id + item?.image?.id}
+                      onSuccess={() => {
+                        utils.SubCategory.list.invalidate();
+                      }}
+                      uploaded={{
+                        id: item?.image?.id,
+                        type: ImageType.THUMBNAIL,
+                        entityType: EntityType.CATEGORY,
+                        entityId: item?.id,
+                        status: StatusImageAction.EXISTING,
+                        altText: item?.image?.altText ?? 'Ảnh mô tả danh mục',
+                        image: { ...item?.image, altText: item?.image?.altText ?? 'Ảnh mô tả danh mục' } as any
+                      }}
                     />
                   </Table.Td>
                   <Table.Td className='text-sm'>

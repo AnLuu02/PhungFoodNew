@@ -239,9 +239,9 @@ export default function ModernChatbox() {
       >
         <Box p='md'>
           <Stack gap='md'>
-            {messages.map((message, index) => (
+            {messages.map(message => (
               <Flex
-                key={index}
+                key={message.sender + message.timestamp}
                 direction={message.sender === 'User' ? 'row-reverse' : 'row'}
                 align='flex-start'
                 gap='sm'

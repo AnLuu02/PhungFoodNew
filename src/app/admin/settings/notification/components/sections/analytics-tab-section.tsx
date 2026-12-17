@@ -96,7 +96,7 @@ export const AnalyticsTabSection = () => {
                 color: 'bg-blue-500'
               }
             ].map((item, index) => (
-              <Card withBorder key={index} className='space-y-2'>
+              <Card withBorder key={item.type + item.viName} className='space-y-2'>
                 <Box className='flex items-center justify-between'>
                   <Box className='flex items-center gap-2'>
                     <Box className={`h-3 w-3 rounded-full ${item.color}`}></Box>

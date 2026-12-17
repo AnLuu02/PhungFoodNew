@@ -103,7 +103,7 @@ export default function TableOrder() {
         {dataFilter?.map((item, index) => {
           const IconR = item.icon;
           return (
-            <Card shadow='md' pos={'relative'} key={index} p={'md'} style={{ backgroundColor: item.color + 10 }}>
+            <Card shadow='md' pos={'relative'} key={item.label} p={'md'} style={{ backgroundColor: item.color + 10 }}>
               <Flex align={'center'} gap={'md'}>
                 <ActionIcon variant='light' size={'xl'} color={item.color}>
                   <IconR size={20} />

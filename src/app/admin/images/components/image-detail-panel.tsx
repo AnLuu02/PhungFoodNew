@@ -275,7 +275,7 @@ export default function ImageDetailPanel({ imageId, onClose, onRefresh }: ImageD
                     <Stack gap='sm' px={'xs'}>
                       {image.associations.map(assoc => (
                         <Paper
-                          key={`${assoc.type}-${assoc.id}`}
+                          key={assoc.id}
                           p='sm'
                           className='flex w-full items-center justify-between bg-gray-100 dark:bg-dark-background'
                         >

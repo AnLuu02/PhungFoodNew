@@ -33,8 +33,8 @@ export const TopProductTable = ({ startTime, endTime }: { startTime?: number; en
               </Table.Td>
             </Table.Tr>
           ) : topProducts?.length > 0 ? (
-            topProducts.map((product, index: number) => (
-              <Table.Tr key={index}>
+            topProducts.map(product => (
+              <Table.Tr key={product?.product?.id + 'table'}>
                 <Table.Td>{product?.product?.name || 'Đang cập nhật'}</Table.Td>
                 <Table.Td>{product?.product?.subCategory?.name || 'Đang cập nhật'}</Table.Td>
                 <Table.Td>{formatPriceLocaleVi(product?.product?.price || 0)}</Table.Td>

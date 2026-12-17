@@ -84,7 +84,7 @@ export default function TableProduct() {
         {dataFilter?.map((item, index) => {
           const IconR = item.icon;
           return (
-            <Card style={{ backgroundColor: item.color + 10 }} shadow='md' pos={'relative'} key={index} p={'md'}>
+            <Card style={{ backgroundColor: item.color + 10 }} shadow='md' pos={'relative'} key={item.label} p={'md'}>
               <Flex align={'center'} gap={'md'}>
                 <ActionIcon variant='light' size={'xl'} color={item.color}>
                   <IconR size={20} />
@@ -241,7 +241,7 @@ export default function TableProduct() {
                   <Group gap={6}>
                     {item?.materials?.length > 0 ? (
                       item?.materials?.map((i, index: number) => (
-                        <Tooltip label={i?.name} key={index}>
+                        <Tooltip label={i?.name} key={i?.id}>
                           <Badge bg={randomColorHex(index + 20)}>{i?.name}</Badge>
                         </Tooltip>
                       ))

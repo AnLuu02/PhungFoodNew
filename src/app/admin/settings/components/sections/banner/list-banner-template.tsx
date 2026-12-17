@@ -89,9 +89,9 @@ export default function ListBannerTemplate({
       <Box>
         {dataClient?.length > 0 && (
           <Box className='mb-4 grid grid-cols-3 gap-4'>
-            {dataClient.map((banner, index: number) => (
+            {dataClient.map(banner => (
               <Card
-                key={banner.id + index}
+                key={banner.id + banner.createdAt}
                 pos='relative'
                 h={320}
                 p={0}

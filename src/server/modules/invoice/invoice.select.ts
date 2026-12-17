@@ -87,7 +87,8 @@ export const INVOICE_DETAIL_SELECT = {
         select: {
           id: true,
           url: true,
-          altText: true
+          altText: true,
+          publicId: true
         }
       }
     }
@@ -101,7 +102,8 @@ export const INVOICE_DETAIL_SELECT = {
         select: {
           id: true,
           url: true,
-          altText: true
+          altText: true,
+          publicId: true
         }
       }
     }

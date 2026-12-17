@@ -69,7 +69,7 @@ export default function TablePermission() {
               </Table.Tr>
             ) : currentItems.length > 0 ? (
               currentItems.map((row: PermissionDetail, index: number) => (
-                <Table.Tr key={index}>
+                <Table.Tr key={row?.id}>
                   <Table.Td className='text-sm'>{row.id}</Table.Td>
                   <Table.Td className='text-sm'>
                     <Highlight className='text-sm' highlight={s ?? ''}>
