@@ -62,7 +62,7 @@ export default function ThemeSettingsManagement({
         faviconUrl: theme.faviconUrl
       });
     }
-  }, [theme, reset]);
+  }, [theme?.id, reset]);
   const utils = api.useUtils();
   const updateMutation = api.Theme.changeTheme.useMutation({
     onSuccess: () => {

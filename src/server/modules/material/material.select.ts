@@ -25,7 +25,7 @@ export const MATERIAL_DETAIL_SELECT = {
       tag: true,
       price: true,
       discount: true,
-      thumbnailAlt: true,
+      thumbnailAltText: true,
       thumbnailUrl: true,
       availableQuantity: true,
       soldQuantity: true,

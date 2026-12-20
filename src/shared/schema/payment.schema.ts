@@ -10,15 +10,15 @@ export const basePaymentSchema = z
     name: z
       .string({ required_error: 'Hãy đặt tên cho phương thức thanh toán.' })
       .min(1, 'Hãy đặt tên cho phương thức thanh toán.'),
-    apiKey: z.string().optional(),
-    secretKey: z.string().optional(),
-    clientId: z.string().optional(),
-    clientSecret: z.string().optional(),
-    webhookUrl: z.string().optional(),
-    webhookSecret: z.string().optional(),
+    apiKey: z.string().nullish(),
+    secretKey: z.string().nullish(),
+    clientId: z.string().nullish(),
+    clientSecret: z.string().nullish(),
+    webhookUrl: z.string().nullish(),
+    webhookSecret: z.string().nullish(),
     isSandbox: z.boolean().default(true),
     isActive: z.boolean().default(true),
-    metadata: z.any().optional()
+    metadata: z.any().nullish()
   })
   .transform(data => ({
     ...data,

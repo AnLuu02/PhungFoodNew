@@ -25,6 +25,7 @@ export const SUB_CATEGORY_SAFE_SELECT = {
   ...SUB_CATEGORY_OPTION_SELECT,
   isActive: true,
   description: true,
+  imageAltText: true,
   _count: {
     select: {
       products: {

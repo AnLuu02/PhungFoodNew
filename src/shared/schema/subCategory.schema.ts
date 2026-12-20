@@ -7,7 +7,7 @@ export const baseSubCategorySchema = z.object({
   tag: z.string().optional(),
   isActive: z.boolean().default(true),
   name: z.string({ required_error: 'Tên danh mục con là bắt buộc' }).min(1, 'Tên không được để trống'),
-  description: z.string().optional(),
+  description: z.string().nullish(),
   categoryId: z
     .string({ required_error: 'Danh mục con phải thuộc ít nhất 1 danh mục.' })
     .min(1, 'Danh mục con phải thuộc ít nhất 1 danh mục.')

@@ -76,29 +76,16 @@ export default function UpdateVoucher({
   useEffect(() => {
     if (queryResult?.id) {
       reset({
-        id: queryResult.id,
-        name: queryResult.name,
-        description: queryResult.description || '',
-        type: queryResult.type,
-        isActive: queryResult.isActive || true,
+        ...queryResult,
         discountValue: toNumber(queryResult.discountValue),
         minOrderPrice: toNumber(queryResult.minOrderPrice),
-        maxDiscount: toNumber(queryResult.maxDiscount),
-        applyAll: queryResult.applyAll,
-        quantity: queryResult.quantity,
-        code: queryResult.code,
-        quantityForUser: queryResult.quantityForUser,
-        usedQuantity: queryResult.usedQuantity,
-        availableQuantity: queryResult.availableQuantity,
-        startDate: queryResult?.startDate,
-        endDate: queryResult.endDate,
-        pointUser: queryResult?.pointUser || -1
+        maxDiscount: toNumber(queryResult.maxDiscount)
       });
     }
     if (queryResult?.applyAll === false) {
       setApplyForLevel(true);
     }
-  }, [queryResult, reset]);
+  }, [queryResult?.id, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Voucher.update.useMutation({
@@ -191,7 +178,13 @@ export default function UpdateVoucher({
                 control={control}
                 name='description'
                 render={({ field }) => (
-                  <Textarea label='Mô tả' placeholder='Nhập mô tả' error={errors.description?.message} {...field} />
+                  <Textarea
+                    label='Mô tả'
+                    placeholder='Nhập mô tả'
+                    error={errors.description?.message}
+                    {...field}
+                    value={field?.value ?? undefined}
+                  />
                 )}
               />
             </Grid.Col>

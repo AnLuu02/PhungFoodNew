@@ -21,6 +21,7 @@ export const USER_OPTION_SELECT = {
   name: true,
   email: true,
   phone: true,
+  avatarAltText: true,
   avatarImage: {
     select: {
       url: true
@@ -34,10 +35,7 @@ export const USER_OPTION_SELECT = {
 } satisfies Prisma.UserSelect;
 
 export const USER_SAFE_SELECT = {
-  id: true,
-  name: true,
-  email: true,
-  phone: true,
+  ...USER_OPTION_SELECT,
   dateOfBirth: true,
   gender: true,
   isActive: true,

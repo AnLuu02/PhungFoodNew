@@ -80,8 +80,7 @@ export default function TimelineRecentActivity({
                     radius='xl'
                     size={36}
                     alt={
-                      (item?.user?.avatarImage?.altText ?? 'Ảnh đại diện của người dùng ' + item.user.name) ||
-                      item.user.email
+                      (item?.user?.avatarAltText ?? 'Ảnh đại diện của người dùng ' + item.user.name) || item.user.email
                     }
                   >
                     {(item.user.name || item.user.email)?.charAt(0)}

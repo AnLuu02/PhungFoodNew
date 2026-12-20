@@ -340,296 +340,6 @@ export const getProductByIdOrTagService = async (
   return product;
 };
 
-export const upsertProductService = async (db: PrismaClient, input1: ProductFromDb) => {
-  const { id, subCategoryId, imageForEntities, ...data } = input1;
-  const existed = id
-    ? await db.product.findUnique({
-        where: { id },
-        include: { imageForEntities: { include: { image: true } } }
-      })
-    : null;
-
-  if (!id || (existed && existed.tag !== data.tag)) {
-    const duplicateProduct = await db.product.findUnique({
-      where: { tag_subCategoryId: { tag: data.tag, subCategoryId } }
-    });
-
-    if (duplicateProduct) {
-      throw new TRPCError({ code: 'CONFLICT', message: 'Sản phẩm đã tồn tại.' });
-    }
-  }
-
-  const inputImageForEntities = [...(imageForEntities || [])];
-  const newImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.NEW) || [];
-  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.DELETED) || [];
-  const upserted = await db.product.upsert({
-    where: {
-      id: id || ''
-    },
-    create: {
-      ...data,
-      tag: data.tag || 'san-pham',
-      thumbnailUrl: '',
-      subCategory: {
-        connect: {
-          id: subCategoryId
-        }
-      },
-      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
-      imageForEntities: newImages?.length
-        ? {
-            create: newImages.map(({ status, ...item }: any) => ({
-              id: undefined,
-              entityType: EntityType.PRODUCT,
-              altText: `Ảnh  ${data.name}`,
-              type: item?.image?.type || ImageType.THUMBNAIL,
-              image: {
-                connectOrCreate: {
-                  where: {
-                    publicId: item?.image?.publicId
-                  },
-                  create: {
-                    ...(item?.image ?? {}),
-                    url: item?.image?.url || '',
-                    altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
-                    type: item?.image?.type || ImageType.THUMBNAIL
-                  }
-                }
-              }
-            }))
-          }
-        : undefined
-    },
-    update: {
-      ...data,
-      subCategory: {
-        connect: {
-          id: subCategoryId
-        }
-      },
-      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
-      imageForEntities: {
-        ...(newImages?.length
-          ? {
-              upsert: newImages.map(({ status, ...item }: any) => ({
-                where: {
-                  id: item?.id || 'default_id'
-                },
-                create: {
-                  entityType: EntityType.PRODUCT,
-                  altText: `Ảnh  ${data.name}`,
-                  type: item?.image?.type || ImageType.THUMBNAIL,
-                  image: {
-                    connectOrCreate: {
-                      where: {
-                        publicId: item?.image?.publicId
-                      },
-                      create: {
-                        ...(item?.image ?? {}),
-                        url: item?.image?.url || '',
-                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
-                        type: item?.image?.type || ImageType.THUMBNAIL
-                      }
-                    }
-                  }
-                },
-                update: {
-                  entityType: EntityType.PRODUCT,
-                  altText: `Ảnh  ${data.name}`,
-                  type: item?.image?.type || ImageType.THUMBNAIL,
-                  image: {
-                    connectOrCreate: {
-                      where: {
-                        publicId: item?.image?.publicId
-                      },
-                      create: {
-                        ...(item?.image ?? {}),
-                        url: item?.image?.url || '',
-                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
-                        type: item?.image?.type || ImageType.THUMBNAIL
-                      }
-                    }
-                  }
-                }
-              }))
-            }
-          : {}),
-        delete: deleteImages ? deleteImages?.map(item => ({ id: item?.id })) : undefined
-      }
-    },
-    include: { imageForEntities: { include: { image: true } } }
-  });
-
-  if (upserted?.tag) {
-    ManageTagVi('upsert', {
-      oldTag: existed?.tag,
-      newTag: upserted.tag,
-      newName: upserted.name
-    });
-  }
-  return {
-    metaData: {
-      before: existed
-        ? {
-            ...existed,
-            price: toNumber(existed.price),
-            discount: toNumber(existed.discount)
-          }
-        : {},
-      after: {
-        ...upserted,
-        discount: toNumber(upserted.discount),
-        price: toNumber(upserted.price)
-      }
-    }
-  };
-};
-
-export const createProductService = async (db: PrismaClient, input1: ProductFromDb) => {
-  const { id, subCategoryId, imageForEntities, ...data } = input1;
-  const existed = id
-    ? await db.product.findUnique({
-        where: { id },
-        include: { imageForEntities: { include: { image: true } } }
-      })
-    : null;
-
-  if (!id || (existed && existed.tag !== data.tag)) {
-    const duplicateProduct = await db.product.findUnique({
-      where: { tag_subCategoryId: { tag: data.tag, subCategoryId } }
-    });
-
-    if (duplicateProduct) {
-      throw new TRPCError({ code: 'CONFLICT', message: 'Sản phẩm đã tồn tại.' });
-    }
-  }
-
-  const inputImageForEntities = [...(imageForEntities || [])];
-  const newImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.NEW) || [];
-  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.DELETED) || [];
-  const upserted = await db.product.upsert({
-    where: {
-      id: id || ''
-    },
-    create: {
-      ...data,
-      tag: data.tag || 'san-pham',
-      thumbnailUrl: '',
-      subCategory: {
-        connect: {
-          id: subCategoryId
-        }
-      },
-      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
-      imageForEntities: newImages?.length
-        ? {
-            create: newImages.map(({ status, ...item }: any) => ({
-              id: undefined,
-              entityType: EntityType.PRODUCT,
-              altText: `Ảnh  ${data.name}`,
-              type: item?.image?.type || ImageType.THUMBNAIL,
-              image: {
-                connectOrCreate: {
-                  where: {
-                    publicId: item?.image?.publicId
-                  },
-                  create: {
-                    ...(item?.image ?? {}),
-                    url: item?.image?.url || '',
-                    altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
-                    type: item?.image?.type || ImageType.THUMBNAIL
-                  }
-                }
-              }
-            }))
-          }
-        : undefined
-    },
-    update: {
-      ...data,
-      subCategory: {
-        connect: {
-          id: subCategoryId
-        }
-      },
-      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
-      imageForEntities: {
-        ...(newImages?.length
-          ? {
-              upsert: newImages.map(({ status, ...item }: any) => ({
-                where: {
-                  id: item?.id || 'default_id'
-                },
-                create: {
-                  entityType: EntityType.PRODUCT,
-                  altText: `Ảnh  ${data.name}`,
-                  type: item?.image?.type || ImageType.THUMBNAIL,
-                  image: {
-                    connectOrCreate: {
-                      where: {
-                        publicId: item?.image?.publicId
-                      },
-                      create: {
-                        ...(item?.image ?? {}),
-                        url: item?.image?.url || '',
-                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
-                        type: item?.image?.type || ImageType.THUMBNAIL
-                      }
-                    }
-                  }
-                },
-                update: {
-                  entityType: EntityType.PRODUCT,
-                  altText: `Ảnh  ${data.name}`,
-                  type: item?.image?.type || ImageType.THUMBNAIL,
-                  image: {
-                    connectOrCreate: {
-                      where: {
-                        publicId: item?.image?.publicId
-                      },
-                      create: {
-                        ...(item?.image ?? {}),
-                        url: item?.image?.url || '',
-                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
-                        type: item?.image?.type || ImageType.THUMBNAIL
-                      }
-                    }
-                  }
-                }
-              }))
-            }
-          : {}),
-        delete: deleteImages ? deleteImages?.map(item => ({ id: item?.id })) : undefined
-      }
-    },
-    include: { imageForEntities: { include: { image: true } } }
-  });
-
-  if (upserted?.tag) {
-    ManageTagVi('upsert', {
-      oldTag: existed?.tag,
-      newTag: upserted.tag,
-      newName: upserted.name
-    });
-  }
-  return {
-    metaData: {
-      before: existed
-        ? {
-            ...existed,
-            price: toNumber(existed.price),
-            discount: toNumber(existed.discount)
-          }
-        : {},
-      after: {
-        ...upserted,
-        discount: toNumber(upserted.discount),
-        price: toNumber(upserted.price)
-      }
-    }
-  };
-};
-
 export const listInfiniteProductService = async (
   db: PrismaClient,
   input: ProductSearchParam & { cursor?: string },
@@ -659,5 +369,295 @@ export const listInfiniteProductService = async (
   return {
     items,
     nextCursor
+  };
+};
+
+export const upsertProductService = async (db: PrismaClient, input: ProductFromDb) => {
+  const { id, subCategoryId, imageForEntities, ...data } = input;
+  const existed = id
+    ? await db.product.findUnique({
+        where: { id },
+        include: { imageForEntities: { include: { image: true } } }
+      })
+    : null;
+
+  if (!id || (existed && existed.tag !== data.tag)) {
+    const duplicateProduct = await db.product.findUnique({
+      where: { tag_subCategoryId: { tag: data.tag, subCategoryId } }
+    });
+
+    if (duplicateProduct) {
+      throw new TRPCError({ code: 'CONFLICT', message: 'Sản phẩm đã tồn tại.' });
+    }
+  }
+
+  const inputImageForEntities = [...(imageForEntities || [])];
+  const newImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.NEW) || [];
+  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.DELETED) || [];
+  const upserted = await db.product.upsert({
+    where: {
+      id: id || ''
+    },
+    create: {
+      ...data,
+      tag: data.tag || 'san-pham',
+      thumbnailUrl: '',
+      subCategory: {
+        connect: {
+          id: subCategoryId
+        }
+      },
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
+      imageForEntities: newImages?.length
+        ? {
+            create: newImages.map(({ status, ...item }: any) => ({
+              id: undefined,
+              entityType: EntityType.PRODUCT,
+              altText: `Ảnh  ${data.name}`,
+              type: item?.image?.type || ImageType.THUMBNAIL,
+              image: {
+                connectOrCreate: {
+                  where: {
+                    publicId: item?.image?.publicId
+                  },
+                  create: {
+                    ...(item?.image ?? {}),
+                    url: item?.image?.url || '',
+                    altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
+                    type: item?.image?.type || ImageType.THUMBNAIL
+                  }
+                }
+              }
+            }))
+          }
+        : undefined
+    },
+    update: {
+      ...data,
+      subCategory: {
+        connect: {
+          id: subCategoryId
+        }
+      },
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
+      imageForEntities: {
+        ...(newImages?.length
+          ? {
+              upsert: newImages.map(({ status, ...item }: any) => ({
+                where: {
+                  id: item?.id || 'default_id'
+                },
+                create: {
+                  entityType: EntityType.PRODUCT,
+                  altText: `Ảnh  ${data.name}`,
+                  type: item?.image?.type || ImageType.THUMBNAIL,
+                  image: {
+                    connectOrCreate: {
+                      where: {
+                        publicId: item?.image?.publicId
+                      },
+                      create: {
+                        ...(item?.image ?? {}),
+                        url: item?.image?.url || '',
+                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
+                        type: item?.image?.type || ImageType.THUMBNAIL
+                      }
+                    }
+                  }
+                },
+                update: {
+                  entityType: EntityType.PRODUCT,
+                  altText: `Ảnh  ${data.name}`,
+                  type: item?.image?.type || ImageType.THUMBNAIL,
+                  image: {
+                    connectOrCreate: {
+                      where: {
+                        publicId: item?.image?.publicId
+                      },
+                      create: {
+                        ...(item?.image ?? {}),
+                        url: item?.image?.url || '',
+                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
+                        type: item?.image?.type || ImageType.THUMBNAIL
+                      }
+                    }
+                  }
+                }
+              }))
+            }
+          : {}),
+        delete: deleteImages ? deleteImages?.map(item => ({ id: item?.id })) : undefined
+      }
+    },
+    include: { imageForEntities: { include: { image: true } } }
+  });
+
+  if (upserted?.tag) {
+    await ManageTagVi('upsert', {
+      oldTag: existed?.tag,
+      newTag: upserted.tag,
+      newName: upserted.name
+    });
+  }
+  return {
+    metaData: {
+      before: existed
+        ? {
+            ...existed,
+            price: toNumber(existed.price),
+            discount: toNumber(existed.discount)
+          }
+        : {},
+      after: {
+        ...upserted,
+        discount: toNumber(upserted.discount),
+        price: toNumber(upserted.price)
+      }
+    }
+  };
+};
+
+export const createProductService = async (db: PrismaClient, input: ProductFromDb) => {
+  const { id, subCategoryId, imageForEntities, ...data } = input;
+  const existed = id
+    ? await db.product.findUnique({
+        where: { id },
+        select: { tag: true, price: true, discount: true, imageForEntities: { select: { image: true } } }
+      })
+    : null;
+
+  if (!id || (existed && existed.tag !== data.tag)) {
+    const duplicateProduct = await db.product.findUnique({
+      where: { tag_subCategoryId: { tag: data.tag, subCategoryId } }
+    });
+
+    if (duplicateProduct) {
+      throw new TRPCError({ code: 'CONFLICT', message: 'Sản phẩm đã tồn tại.' });
+    }
+  }
+
+  const inputImageForEntities = [...(imageForEntities || [])];
+  const newImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.NEW) || [];
+  const deleteImages = inputImageForEntities.filter(i => i?.status === StatusImageAction.DELETED) || [];
+  const upserted = await db.product.upsert({
+    where: {
+      id: id || ''
+    },
+    create: {
+      ...data,
+      tag: data.tag || 'san-pham',
+      thumbnailUrl: '',
+      subCategory: {
+        connect: {
+          id: subCategoryId
+        }
+      },
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
+      imageForEntities: newImages?.length
+        ? {
+            create: newImages.map(({ status, ...item }: any) => ({
+              id: undefined,
+              entityType: EntityType.PRODUCT,
+              altText: `Ảnh  ${data.name}`,
+              type: item?.image?.type || ImageType.THUMBNAIL,
+              image: {
+                connectOrCreate: {
+                  where: {
+                    publicId: item?.image?.publicId
+                  },
+                  create: {
+                    ...(item?.image ?? {}),
+                    url: item?.image?.url || '',
+                    altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
+                    type: item?.image?.type || ImageType.THUMBNAIL
+                  }
+                }
+              }
+            }))
+          }
+        : undefined
+    },
+    update: {
+      ...data,
+      subCategory: {
+        connect: {
+          id: subCategoryId
+        }
+      },
+      materials: data.materials ? { connect: data.materials.map(item => ({ id: item })) } : undefined,
+      imageForEntities: {
+        ...(newImages?.length
+          ? {
+              upsert: newImages.map(({ status, ...item }: any) => ({
+                where: {
+                  id: item?.id || 'default_id'
+                },
+                create: {
+                  entityType: EntityType.PRODUCT,
+                  altText: `Ảnh  ${data.name}`,
+                  type: item?.image?.type || ImageType.THUMBNAIL,
+                  image: {
+                    connectOrCreate: {
+                      where: {
+                        publicId: item?.image?.publicId
+                      },
+                      create: {
+                        ...(item?.image ?? {}),
+                        url: item?.image?.url || '',
+                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
+                        type: item?.image?.type || ImageType.THUMBNAIL
+                      }
+                    }
+                  }
+                },
+                update: {
+                  entityType: EntityType.PRODUCT,
+                  altText: `Ảnh  ${data.name}`,
+                  type: item?.image?.type || ImageType.THUMBNAIL,
+                  image: {
+                    connectOrCreate: {
+                      where: {
+                        publicId: item?.image?.publicId
+                      },
+                      create: {
+                        ...(item?.image ?? {}),
+                        url: item?.image?.url || '',
+                        altText: item?.image?.altText || 'Ảnh của sản phẩm ' + (data?.name || ''),
+                        type: item?.image?.type || ImageType.THUMBNAIL
+                      }
+                    }
+                  }
+                }
+              }))
+            }
+          : {}),
+        delete: deleteImages ? deleteImages?.map(item => ({ id: item?.id })) : undefined
+      }
+    },
+    include: { imageForEntities: { include: { image: true } } }
+  });
+
+  if (upserted?.tag) {
+    ManageTagVi('upsert', {
+      oldTag: existed?.tag,
+      newTag: upserted.tag,
+      newName: upserted.name
+    });
+  }
+  return {
+    metaData: {
+      before: existed
+        ? {
+            ...existed,
+            price: toNumber(existed.price),
+            discount: toNumber(existed.discount)
+          }
+        : {},
+      after: {
+        ...upserted,
+        discount: toNumber(upserted.discount),
+        price: toNumber(upserted.price)
+      }
+    }
   };
 };

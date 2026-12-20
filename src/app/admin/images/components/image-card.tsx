@@ -1,32 +1,48 @@
 'use client';
 
 import { ActionIcon, Badge, Box, Card, Checkbox, Group, Image, Menu, Text, Tooltip } from '@mantine/core';
-import { ImageType } from '@prisma/client';
 import { IconAlertCircle, IconDotsVertical, IconLink, IconLinkOff, IconPencil, IconTrash } from '@tabler/icons-react';
 import Link from 'next/link';
-import { memo } from 'react';
-import { ConnectedState, ImageWithAssociations } from '../../../../shared/types/image.types';
+import { memo, useMemo } from 'react';
+import { ConnectedState, ImageDetailWithAssociation } from '~/shared';
 
 interface ImageCardProps {
-  image: ImageWithAssociations;
-  mode: 'library' | 'page';
+  image: ImageDetailWithAssociation;
+  type: {
+    mode: 'library' | 'page';
+    payload?: { entityId?: string };
+  };
   isSelected: boolean;
-  linkedPayload: { id?: string; type?: ImageType };
   onSelect: () => void;
   onConnected: ({ mode, opened, imageId }: ConnectedState) => void;
   onEdit: () => void;
 }
 
-function ImageCard({ image, isSelected, mode, linkedPayload, onSelect, onConnected, onEdit }: ImageCardProps) {
-  const isLinked = Boolean(linkedPayload?.id);
+function ImageCard({ image, isSelected, type, onSelect, onConnected, onEdit }: ImageCardProps) {
+  const isLibrary = type.mode === 'library';
+  const linkedWithEntity =
+    isLibrary && type?.payload?.entityId
+      ? useMemo(() => {
+          const association = image.associations.find(as => as.id === type?.payload?.entityId);
+          if (!association) return { isLinked: false };
+          return {
+            isLinked: true,
+            id: association?.id,
+            imageType: image.type,
+            entityType: association?.type,
+            imageId: image.id
+          };
+        }, [image.associations, type?.payload?.entityId])
+      : { isLinked: false };
+
   return (
     <>
       <Card
         withBorder
         padding={0}
         radius='xl'
-        className={`group relative overflow-hidden border-2 transition-all duration-300 hover:-translate-y-1 ${
-          isSelected || isLinked
+        className={`group relative overflow-hidden border-2 transition-all duration-300 hover:-translate-y-1 hover:border-mainColor ${
+          isSelected || linkedWithEntity.isLinked
             ? 'border-mainColor shadow-lg'
             : 'border-transparent bg-white shadow-sm dark:bg-dark-card'
         }`}
@@ -71,11 +87,11 @@ function ImageCard({ image, isSelected, mode, linkedPayload, onSelect, onConnect
           </div>
 
           <div className='absolute right-4 top-4 z-10 flex flex-col gap-2'>
-            {isLinked && (
+            {linkedWithEntity.isLinked && (
               <Badge
-                className={`h-6 rounded-full ${linkedPayload.type === 'THUMBNAIL' ? 'bg-mainColor' : linkedPayload.type === 'GALLERY' ? 'bg-red-600' : 'bg-gray-300'} px-3 text-[10px] font-black shadow-lg`}
+                className={`h-6 rounded-full ${linkedWithEntity.imageType === 'THUMBNAIL' ? 'bg-mainColor' : linkedWithEntity.imageType === 'GALLERY' ? 'bg-red-600' : 'bg-gray-300'} px-3 text-[10px] font-black shadow-lg`}
               >
-                {linkedPayload?.type}
+                {linkedWithEntity?.imageType}
               </Badge>
             )}
           </div>
@@ -93,11 +109,11 @@ function ImageCard({ image, isSelected, mode, linkedPayload, onSelect, onConnect
               <IconPencil size={20} />
             </ActionIcon>
 
-            {mode === 'library' && (
-              <Tooltip label={isLinked ? 'Ngắt kết nối' : 'Kết nối'}>
+            {isLibrary && (
+              <Tooltip label={linkedWithEntity.isLinked ? 'Ngắt kết nối' : 'Kết nối'}>
                 <ActionIcon
-                  variant={isLinked ? 'default' : 'white'}
-                  color={isLinked ? 'gray' : 'blue'}
+                  variant={linkedWithEntity.isLinked ? 'default' : 'white'}
+                  color={linkedWithEntity.isLinked ? 'gray' : 'blue'}
                   size={42}
                   radius='xl'
                   onClick={async e => {
@@ -105,16 +121,16 @@ function ImageCard({ image, isSelected, mode, linkedPayload, onSelect, onConnect
                     if (image?.id) {
                       onConnected({
                         opened: true,
-                        mode: isLinked ? 'disconnect' : 'connect',
+                        mode: linkedWithEntity.isLinked ? 'disconnect' : 'connect',
                         imageId: image?.id
                       });
                     }
                   }}
                   className={`text-gray-900 shadow-xl transition-all hover:bg-mainColor hover:text-white ${
-                    isLinked ? 'bg-mainColor text-white' : ''
+                    linkedWithEntity.isLinked ? 'bg-mainColor text-white' : ''
                   }`}
                 >
-                  {isLinked ? <IconLinkOff size={20} /> : <IconLink size={20} />}
+                  {linkedWithEntity.isLinked ? <IconLinkOff size={20} /> : <IconLink size={20} />}
                 </ActionIcon>
               </Tooltip>
             )}

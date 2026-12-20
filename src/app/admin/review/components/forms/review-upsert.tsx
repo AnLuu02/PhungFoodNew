@@ -43,16 +43,15 @@ export default function ReviewUpsert({
   });
 
   useEffect(() => {
-    if (review) {
+    if (review?.id) {
       reset({
-        id: review?.id,
+        ...review,
         userId: review?.user?.id ?? undefined,
         productId: review?.product?.id,
-        rating: review?.rating,
         comment: review?.comment || ''
       });
     }
-  }, [review, reset]);
+  }, [review?.id, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Review.upsert.useMutation({

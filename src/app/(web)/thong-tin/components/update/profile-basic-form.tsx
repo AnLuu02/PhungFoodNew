@@ -19,7 +19,7 @@ import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 
 import { ProfileBasicInput, profileBasicSchema } from '~/shared/schema/user.schema';
 
-import { StatusImageAction, UserDetail } from '~/shared';
+import { StatusImageAction, UploadImageInput, UserDetail } from '~/shared';
 
 import { DateInput } from '@mantine/dates';
 import { api } from '~/trpc/react';
@@ -34,22 +34,7 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
 
   const form = useForm<ProfileBasicInput>({
     resolver: zodResolver(profileBasicSchema),
-    mode: 'onBlur',
-    defaultValues: {
-      name: user.name || '',
-      phone: user.phone || '',
-      dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth) : new Date('2000-01-01'),
-      gender: user.gender || Gender.OTHER,
-      avatarImage: user.avatarImage
-        ? ({
-            ...user.avatarImage,
-            url: user.avatarImage.url || '',
-            publicId: user.avatarImage.publicId || '',
-            altText: user.avatarImage.altText || `Ảnh đại diện của ${user.name}`,
-            type: user.avatarImage.type || ImageType.THUMBNAIL
-          } as any)
-        : undefined
-    }
+    mode: 'onBlur'
   });
 
   const {
@@ -66,18 +51,18 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
 
   useEffect(() => {
     reset({
-      name: user.name || '',
-      phone: user.phone || '',
-      dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth) : new Date('2000-01-01'),
-      gender: user.gender || Gender.OTHER,
+      ...user,
+      phone: user?.phone ?? undefined,
+      gender: user?.gender ?? undefined,
+      dateOfBirth: user?.dateOfBirth ?? undefined,
       avatarImage: user.avatarImage
-        ? ({
+        ? {
             ...user.avatarImage,
             url: user.avatarImage.url || '',
             publicId: user.avatarImage.publicId || '',
-            altText: user.avatarImage.altText || `Ảnh đại diện của ${user.name}`,
-            type: user.avatarImage.type || ImageType.THUMBNAIL
-          } as any)
+            altText: user?.avatarAltText || `Ảnh đại diện của ${user.name}`,
+            type: ImageType.THUMBNAIL
+          }
         : undefined
     });
   }, [user, reset]);
@@ -105,29 +90,38 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
         folder: `${EntityType.USER}/${ImageType.THUMBNAIL}`
       });
 
-      let avatarImage: any = undefined;
+      let avatarImage: UploadImageInput = {
+        id: data?.avatarImage?.id,
+        type: ImageType.THUMBNAIL,
+        entityType: EntityType.USER,
+        entityId: user?.id,
+        altText: user?.avatarAltText || `Ảnh đại diện của ${data.name}`,
+        status: StatusImageAction.EXISTING,
+        image: {
+          url: data.avatarImage?.url ?? '',
+          publicId: data.avatarImage?.publicId ?? ''
+        }
+      };
 
       if (imageToSave) {
-        avatarImage = {
-          ...imageToSave,
-          status: StatusImageAction.NEW,
-          id: undefined,
-          altText: data.avatarImage?.altText || `Ảnh đại diện của ${data.name}`,
-          type: ImageType.THUMBNAIL
+        avatarImage.status = StatusImageAction.NEW;
+        avatarImage.image = {
+          ...imageToSave
         };
       } else if (user.avatarImage?.id && !imagePublicId && !data.avatarImage?.url) {
-        avatarImage = {
-          id: user.avatarImage.id,
-          status: StatusImageAction.DELETED
-        };
+        avatarImage.status = StatusImageAction.DELETED;
+      } else {
+        avatarImage.status = StatusImageAction.EXISTING;
       }
+
+      const { image, ...rest } = avatarImage;
 
       await updateMutation.mutateAsync({
         name: data.name,
         phone: data.phone,
         dateOfBirth: data.dateOfBirth,
         gender: data.gender,
-        avatarImage
+        avatarImage: { ...rest, ...image }
       });
     } catch (error) {
       NotifyError(error instanceof Error ? error.message : 'Không thể cập nhật thông tin.');

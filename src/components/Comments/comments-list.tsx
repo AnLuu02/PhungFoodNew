@@ -52,7 +52,7 @@ export const CommentsList = ({ productId }: { productId: string }) => {
                   width={30}
                   height={30}
                   src={comment?.user?.avatarImage?.url || '/images/webp/user-default.webp'}
-                  alt='User avatar'
+                  alt={comment?.user?.avatarAltText ?? 'Ảnh đại diện của ' + comment?.user?.name}
                 />
                 <Box className='hidden text-left sm:block'>
                   <Text fw={700} size='sm' lh={1} className='text-black dark:text-dark-text'>

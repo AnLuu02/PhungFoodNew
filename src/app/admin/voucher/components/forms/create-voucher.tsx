@@ -151,7 +151,13 @@ export default function CreateVoucher({ setOpened }: { setOpened: Dispatch<SetSt
                 control={control}
                 name='description'
                 render={({ field }) => (
-                  <Textarea label='Mô tả' placeholder='Nhập mô tả' error={errors.description?.message} {...field} />
+                  <Textarea
+                    label='Mô tả'
+                    placeholder='Nhập mô tả'
+                    error={errors.description?.message}
+                    {...field}
+                    value={field?.value ?? undefined}
+                  />
                 )}
               />
             </Grid.Col>

@@ -4,7 +4,7 @@ import { Group, Modal, ScrollAreaAutosize, ThemeIcon, Title } from '@mantine/cor
 import { useMediaQuery } from '@mantine/hooks';
 import { EntityType, ImageType } from '@prisma/client';
 import { IconPictureInPicture } from '@tabler/icons-react';
-import ImageManager from '~/app/admin/images/components/image-manager';
+import ImageManagement from '~/app/admin/images/components/image-manager';
 import { ModalProps } from '~/shared/types/modal.types';
 export interface ConnectedModalPayload {
   entityId?: string;
@@ -24,7 +24,7 @@ function ModalImageLibrary({ type, opened, onClose }: ModalProps<ConnectedModalP
         fullScreen
         transitionProps={{ transition: 'fade-down', duration: 200 }}
         padding='md'
-        zIndex={151}
+        zIndex={999}
         title={
           <Group gap='md'>
             <ThemeIcon size={40} variant='light' color='teal'>
@@ -43,7 +43,7 @@ function ModalImageLibrary({ type, opened, onClose }: ModalProps<ConnectedModalP
           }
         }}
       >
-        {type === 'images_library' && <ImageManager mode={'library'} />}
+        {type === 'images_library' && <ImageManagement mode={'library'} />}
       </Modal>
     </>
   );

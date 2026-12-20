@@ -1,5 +1,5 @@
 import z from 'zod';
-import { uploadImageFormValueSchema } from './image.schema';
+import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';
 
 export const baseBannerSchema = z.object({
   id: z.string().optional(),
@@ -10,7 +10,7 @@ export const baseBannerSchema = z.object({
 });
 
 export const bannerReqSchemaCloudinary = baseBannerSchema.extend({
-  imageForEntities: z.array(uploadImageFormValueSchema).optional()
+  imageForEntities: z.array(uploadImageInputSchema).optional()
 });
 export const bannerInputSchema = baseBannerSchema.extend({
   banner1: uploadImageFormValueSchema.optional(),

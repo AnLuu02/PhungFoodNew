@@ -32,15 +32,9 @@ export default function CategoryUpsert({
   });
   useEffect(() => {
     if (category?.id) {
-      reset({
-        id: category.id,
-        name: category?.name,
-        isActive: category?.isActive || false,
-        tag: category?.tag,
-        description: category?.description || ''
-      });
+      reset(category);
     }
-  }, [category, reset]);
+  }, [category?.id, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Category.upsert.useMutation({
@@ -82,7 +76,14 @@ export default function CategoryUpsert({
             control={control}
             name='description'
             render={({ field }) => (
-              <Textarea size='sm' label='Mô tả' placeholder='Nhập mô tả' error={errors.name?.message} {...field} />
+              <Textarea
+                size='sm'
+                label='Mô tả'
+                placeholder='Nhập mô tả'
+                error={errors.name?.message}
+                {...field}
+                value={field?.value ?? undefined}
+              />
             )}
           />
         </GridCol>

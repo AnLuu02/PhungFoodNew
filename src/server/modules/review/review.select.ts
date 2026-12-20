@@ -9,6 +9,7 @@ export const REVIEW_OPTION_SELECT = {
       id: true,
       name: true,
       email: true,
+      avatarAltText: true,
       avatarImage: { select: { id: true, url: true, altText: true, publicId: true } }
     }
   }
@@ -24,7 +25,7 @@ export const REVIEW_SAFE_SELECT = {
       price: true,
       availableQuantity: true,
       soldQuantity: true,
-      thumbnailAlt: true,
+      thumbnailAltText: true,
       thumbnailUrl: true
     }
   },

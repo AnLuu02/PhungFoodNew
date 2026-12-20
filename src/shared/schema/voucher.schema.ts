@@ -6,7 +6,7 @@ export const baseVoucherSchema = z
     id: z.string().optional(),
     tag: z.string().optional(),
     name: z.string({}).min(1, 'Tên voucher không được để trống'),
-    description: z.string().optional(),
+    description: z.string().nullish(),
     type: z.nativeEnum(VoucherType).default('FIXED'),
     code: z.string({ required_error: 'Mã khuyên mái là bắt buộc' }).min(1, 'Mã khuyên mái là bắt buộc'),
     isActive: z.boolean().default(true),

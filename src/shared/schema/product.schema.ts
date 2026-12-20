@@ -5,11 +5,11 @@ import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.sche
 export const baseProductSchema = z.object({
   id: z.string().optional(),
   name: z.string({ required_error: 'Tên sản phẩm là bắt buộc' }).min(1, 'Tên sản phẩm không được để trống'),
-  description: z.string().optional(),
+  description: z.string().nullish(),
   descriptionDetailJson: z.any().optional().nullable(),
   descriptionDetailHtml: z.string().default('<p>Đang cập nhật</p>'),
   thumbnailUrl: z.string().optional(),
-  thumbnailAlt: z.string().optional(),
+  thumbnailAltText: z.string().optional(),
   region: z.string({ required_error: 'Món ăn này là của miền nào đây?' }).min(1, 'Món ăn này là của miền nào đây?'),
   tag: z.string().optional(),
   tags: z.array(z.string()),

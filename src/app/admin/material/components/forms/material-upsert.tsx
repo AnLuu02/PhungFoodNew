@@ -32,16 +32,10 @@ export default function MaterialUpsert({
     }
   });
   useEffect(() => {
-    if (material) {
-      reset({
-        id: material?.id || '',
-        name: material?.name,
-        tag: material?.tag || '',
-        description: material?.description || '',
-        category: material?.category
-      });
+    if (material?.id) {
+      reset(material);
     }
-  }, [material, reset]);
+  }, [material?.id, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Material.upsert.useMutation({
@@ -110,6 +104,7 @@ export default function MaterialUpsert({
                 placeholder='Nhập mô tả'
                 error={errors.description?.message}
                 {...field}
+                value={field?.value ?? undefined}
               />
             )}
           />

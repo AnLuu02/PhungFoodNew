@@ -56,26 +56,21 @@ export default function UserUpdate({
   useEffect(() => {
     if (user?.id) {
       formFields.reset({
-        id: user?.id,
-        name: user?.name,
-        email: user?.email,
-        dateOfBirth: user?.dateOfBirth || new Date(),
-        gender: user?.gender || Gender.OTHER,
-        phone: user?.phone || '',
+        ...user,
+        dateOfBirth: user?.dateOfBirth ?? undefined,
+        gender: user?.gender ?? undefined,
+        phone: user?.phone ?? undefined,
+        roleId: user?.roleId ?? undefined,
         avatarImage: user?.avatarImage
-          ? ({
+          ? {
               ...user?.avatarImage,
               url: user?.avatarImage?.url || '',
               publicId: user?.avatarImage?.publicId || '',
-              altText: user?.avatarImage?.altText || 'Ảnh đại diện của ' + user?.name,
-              type: user?.avatarImage?.type || ImageType.THUMBNAIL
-            } as any)
+              altText: user?.avatarAltText || 'Ảnh đại diện của ' + user?.name,
+              type: ImageType.THUMBNAIL
+            }
           : undefined,
-        roleId: user?.roleId || '',
-        address: user?.address as any,
-        pointUser: user?.pointUser,
-        level: user?.level,
-        isActive: user?.isActive
+        address: user?.address as any
       });
     }
   }, [user, formFields.reset]);
@@ -109,12 +104,13 @@ export default function UserUpdate({
             ...imageToSave,
             status: StatusImageAction.NEW,
             id: undefined,
-            altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || ''),
+            altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || formData?.email),
             type: formData?.avatarImage?.type || ImageType.THUMBNAIL
           }
         : user?.avatarImage?.id && !imagePublicId
           ? {
               id: user?.avatarImage?.id,
+              altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || formData?.email),
               status: StatusImageAction.DELETED
             }
           : undefined

@@ -19,6 +19,23 @@ export const IMAGE_SAFE_SELECT = {
       users: true
     }
   },
+  imageForEntities: {
+    select: {
+      id: true,
+      altText: true,
+      bannerId: true,
+      productId: true
+    }
+  },
+  users: {
+    select: { id: true, name: true, email: true }
+  },
+  subCategories: {
+    select: { id: true, name: true }
+  },
+  restaurants: {
+    select: { id: true, name: true }
+  },
   createdAt: true,
   fileHash: true,
   type: true
@@ -28,7 +45,18 @@ export const IMAGE_DETAIL_SELECT = {
   imageForEntities: {
     select: {
       id: true,
-      altText: true
+      altText: true,
+      banner: {
+        select: {
+          id: true
+        }
+      },
+      product: {
+        select: {
+          id: true,
+          name: true
+        }
+      }
     }
   },
   restaurants: {

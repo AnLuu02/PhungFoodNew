@@ -4,26 +4,17 @@ import { IconPhoto } from '@tabler/icons-react';
 
 import { Box, Card, Flex, Progress, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { useMemo } from 'react';
-import { ImageWithAssociations } from '../../../../shared/types/image.types';
+import { ImageDetailWithAssociation, ListPaginationResult } from '~/shared';
 
 export default function HeroSectionImages({
   imagesData
 }: {
-  imagesData:
-    | {
-        data: ImageWithAssociations[];
-        total: number;
-        pageInfo: {
-          skip: number;
-          take: number;
-          hasMore: boolean;
-        };
-      }
-    | undefined;
+  imagesData?: ListPaginationResult<ImageDetailWithAssociation>;
 }) {
-  const orphanedCount = useMemo(() => imagesData?.data.filter(img => img.isOrphaned).length ?? 0, [imagesData?.data]);
+  const images = (imagesData?.items ?? []) as ImageDetailWithAssociation[];
+  const orphanedCount = useMemo(() => images.filter(img => img.isOrphaned).length ?? 0, [images]);
   const unused = orphanedCount;
-  const total = imagesData?.total ?? 0;
+  const total = imagesData?.pagination?.totalFilter ?? 0;
   const linked = total - unused;
 
   const linkedHeight = (linked / total) * 100;

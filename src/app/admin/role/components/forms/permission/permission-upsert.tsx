@@ -39,7 +39,7 @@ export default function PermissionUpsert({
   });
 
   useEffect(() => {
-    if (permission) {
+    if (permission?.id) {
       reset({
         viName: permission.viName || '',
         name: permission.name || '',
@@ -47,7 +47,7 @@ export default function PermissionUpsert({
         id: permission.id || ''
       });
     }
-  }, [permission, reset]);
+  }, [permission?.id, reset]);
 
   const onSubmit: SubmitHandler<PermissionInput> = async data => {
     try {

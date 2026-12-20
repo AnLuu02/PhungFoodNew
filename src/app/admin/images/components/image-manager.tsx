@@ -29,9 +29,15 @@ import ImageFilters from '~/app/admin/images/components/image-filters';
 import PaginationLocal from '~/components/common/pagination-local';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { ConnectedModalPayload } from '~/components/modals/modal-image-library';
+import {
+  ConnectedState,
+  ConnectedStateWithEntity,
+  ImageDetailWithAssociation,
+  ImageFilterOptions,
+  ListPaginationResult
+} from '~/shared';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
-import { ConnectedState, ConnectedStateWithEntity, ImageFilterOptions } from '../../../../shared/types/image.types';
 
 const ITEMS_PER_PAGE = 12;
 const TABS = [
@@ -40,14 +46,8 @@ const TABS = [
   { value: ImageType.GALLERY, label: 'Ảnh bổ sung' }
 ];
 
-export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
-  const { data }: { data: ConnectedModalPayload } = useModalStore(s => s.data) ?? {};
-  const { data: imageForEntity, isLoading: isLoadingImageForEntity } = api.Images.getImageForEntity.useQuery(
-    {
-      entityId: data?.entityId || ''
-    },
-    { enabled: !!data?.entityId }
-  );
+export default function ImageManagement({ mode }: { mode: 'library' | 'page' }) {
+  const data: ConnectedModalPayload = useModalStore(s => s.data) ?? {};
 
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(ITEMS_PER_PAGE);
@@ -64,14 +64,16 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
     data: imagesData,
     isLoading,
     refetch
-  } = api.Images.find.useQuery({
-    skip: (page - 1) * perPage,
-    take: perPage,
-    ...filters
-  });
+  } = api.Images.list.useQuery({ page, limit: perPage, view: 'detail', withAssociation: true, ...filters });
+
+  const images = (imagesData?.items ?? []) as ImageDetailWithAssociation[];
+
   const bulkDeleteMutation = api.Images.bulkDeleteImages.useMutation({
     onSuccess: () => {
-      setSelectedImages(new Set());
+      setSelectedImages(prev => {
+        prev.clear();
+        return prev;
+      });
       closeDeleteConfirm();
       refetch();
     }
@@ -82,14 +84,20 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
     }
   });
   const toggleSelectAll = useCallback(() => {
-    if (imagesData?.data) {
-      if (selectedImages.size === imagesData?.data?.length) {
-        setSelectedImages(new Set());
+    if (images) {
+      if (selectedImages.size === images?.length) {
+        setSelectedImages(prev => {
+          prev.clear();
+          return prev;
+        });
       } else {
-        setSelectedImages(new Set(imagesData.data.map(img => img.id)));
+        setSelectedImages(prev => {
+          images.map(i => prev.add(i.id));
+          return prev;
+        });
       }
     }
-  }, [imagesData?.data, selectedImages.size]);
+  }, [images, selectedImages.size]);
   const handleFilterChange = useCallback((key: keyof ImageFilterOptions, value: any) => {
     setFilters(prev => ({
       ...prev,
@@ -104,12 +112,13 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
     });
   }, [selectedImages, bulkDeleteOrphaned, bulkDeleteMutation]);
   const imageTypeOptions = enumOptions?.imageTypes.map(type => ({ value: type, label: type })) ?? [];
-  const totalPages = Math.ceil((imagesData?.total ?? 0) / perPage);
+  const totalPages = Math.ceil((imagesData?.pagination?.totalFilter ?? 0) / perPage);
   const handleConnectImage = useCallback((state: ConnectedState) => {
-    const existingImage = imageForEntity?.find(item => item?.imageId === state?.imageId);
+    const existingImage = images.find(item => item.id === state?.imageId);
     setConnectedState(prev => ({
       ...prev,
       ...state,
+      url: existingImage?.url,
       entityId: data.entityId,
       entityType: data.entityType,
       imageType: data.initImageType,
@@ -120,29 +129,20 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
 
   const handleSelectImage = useCallback((imageId: string) => {
     setSelectedImages(prev => {
-      const next = new Set(prev);
-      if (next.has(imageId)) {
-        next.delete(imageId);
+      if (prev.has(imageId)) {
+        prev.delete(imageId);
       } else {
-        next.add(imageId);
+        prev.add(imageId);
       }
-      return next;
+      return prev;
     });
   }, []);
 
-  const onLinked = useCallback(
-    (imageId: string) => {
-      const linked = imageForEntity ? imageForEntity.find(i => i.imageId === imageId) : null;
-      if (Boolean(linked)) return { id: linked?.id, type: linked?.type };
-      return { id: undefined, type: undefined };
-    },
-    [imageForEntity]
-  );
   return (
     <>
-      <Box p='lg'>
+      <Box>
         <Stack gap={'md'}>
-          <HeroSectionImages imagesData={imagesData} />
+          <HeroSectionImages imagesData={imagesData as ListPaginationResult<ImageDetailWithAssociation>} />
           <ImageFilters filters={filters} onFilters={handleFilterChange} refetch={refetch} />
           <Box className='flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center'>
             <Group gap={12} wrap='wrap'>
@@ -168,7 +168,7 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
             </Group>
 
             <Box className='flex w-full items-center gap-3 lg:w-auto'>
-              {imagesData && imagesData?.data?.length > 0 && (
+              {images.length > 0 && (
                 <Flex
                   align={'center'}
                   component='label'
@@ -181,7 +181,7 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
                   </Text>
                   <Checkbox
                     id='select_all_image_delete'
-                    checked={selectedImages.size === imagesData?.data?.length && imagesData?.data?.length > 0}
+                    checked={selectedImages.size === images.length && images.length > 0}
                     onChange={toggleSelectAll}
                     p={0}
                     m={0}
@@ -206,15 +206,20 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
             <BulkActionsBar
               selectedCount={selectedImages.size}
               onDelete={openDeleteConfirm}
-              onClearSelection={() => setSelectedImages(new Set())}
+              onClearSelection={() =>
+                setSelectedImages(prev => {
+                  prev.clear();
+                  return prev;
+                })
+              }
               bulkUpdateTypeMutation={bulkUpdateTypeMutation}
               imageTypeOptions={imageTypeOptions}
             />
           )}
           <>
-            {isLoading || isLoadingImageForEntity ? (
+            {isLoading ? (
               <ModalUpsertSkeleton />
-            ) : imagesData?.data?.length === 0 ? (
+            ) : images.length === 0 ? (
               <Center py={120}>
                 <Stack align='center'>
                   <IconAlertTriangle size={48} color='var(--mantine-color-gray-4)' />
@@ -224,13 +229,12 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
             ) : (
               <>
                 <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing='md' mb='xl'>
-                  {(imagesData?.data ?? []).map(image => {
+                  {images.map(image => {
                     return (
                       <ImageCard
-                        key={`${image.id}`}
+                        key={image.id}
                         image={image}
-                        mode={mode}
-                        linkedPayload={onLinked(image.id)}
+                        type={{ mode, payload: { entityId: data?.entityId } }}
                         isSelected={selectedImages.has(image.id)}
                         onSelect={() => handleSelectImage(image.id)}
                         onConnected={handleConnectImage}
@@ -248,7 +252,8 @@ export default function ImageManager({ mode }: { mode: 'library' | 'page' }) {
 
           <Group justify='space-between' my='xl'>
             <Text size='sm' c='dimmed'>
-              Hiển thị {(page - 1) * perPage} - {(page + 1) * perPage} trong tổng số {imagesData?.total} ảnh
+              Hiển thị {(page - 1) * perPage} - {(page + 1) * perPage} trong tổng số{' '}
+              {imagesData?.pagination?.totalFilter} ảnh
             </Text>
 
             <PaginationLocal

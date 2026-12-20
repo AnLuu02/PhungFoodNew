@@ -4,9 +4,22 @@ import cloudinary from '~/lib/config/cloudinary/server';
 import { getServerAuthSession } from '~/server/auth';
 import { getRestaurantInfoService } from '~/server/modules/restaurant/restaurant.service';
 import { getUserByIdOrEmail } from '~/server/modules/user/user.service';
-import { ImageInput, RestaurantOption, StatusImageAction, UploadImageInput, UserOption } from '~/shared';
-import { ImageAssociation, ImageWithAssociationInput, ImageWithAssociations } from '~/shared/types/image.types';
+import {
+  ImageAssociation,
+  ImageDetail,
+  ImageDetailWithAssociation,
+  ImageInput,
+  ImageOption,
+  ImageSafe,
+  ListPaginationResult,
+  RestaurantOption,
+  StatusImageAction,
+  UploadImageInput,
+  UserOption
+} from '~/shared';
 import { BannerOption, getDefaultBannerService } from '../restaurant/banners';
+import { ImageListInput } from './image.schema';
+import { IMAGE_DETAIL_SELECT, IMAGE_OPTION_SELECT, IMAGE_SAFE_SELECT } from './image.select';
 
 const ENTITY_RELATION_MAP: Partial<
   Record<EntityType, { type: 'N_TO_N'; fkField: string; selectField: string } | { type: 'DIRECT'; fieldName: string }>
@@ -18,214 +31,282 @@ const ENTITY_RELATION_MAP: Partial<
   [EntityType.RESTAURANT]: { type: 'DIRECT', fieldName: 'restaurants' }
 };
 
-export const uploadImageService = async (db: PrismaClient, input: UploadImageInput) => {
+export const uploadThumbnailImageService = async (db: PrismaClient, input: UploadImageInput) => {
   try {
-    const { status, entityType, ...rest } = input;
-    console.log('data server: ', input);
+    const { status, entityType, entityId, ...rest } = input;
+    if (!rest.altText || (status !== StatusImageAction.DELETED && !rest.image.publicId && !rest.image.url))
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Missing some fields important. Include: altText, publicId, imageUrl,...'
+      });
 
     switch (entityType) {
       case 'PRODUCT': {
         if (status === StatusImageAction.NEW) {
-          await db.image.upsert({
-            where: {
-              publicId: String(rest?.image?.publicId)
-            },
-            create: {
-              ...rest?.image,
-              url: rest?.image?.url ?? '',
-              imageForEntities: {
-                create: {
-                  ...rest,
-                  productId: rest?.entityId
+          await db.$transaction(async tx => {
+            await tx.imageForEntity.upsert({
+              where: { id: String(rest?.id) },
+              create: {
+                type: ImageType.THUMBNAIL,
+                altText: rest.altText,
+                entityType,
+                product: { connect: { id: entityId } },
+                image: {
+                  connectOrCreate: {
+                    where: { publicId: rest.image.publicId },
+                    create: { ...rest.image, altText: rest?.altText, type: rest.type }
+                  }
+                }
+              },
+              update: {
+                type: ImageType.THUMBNAIL,
+                altText: rest.altText,
+                image: {
+                  connectOrCreate: {
+                    where: { publicId: rest.image.publicId },
+                    create: { ...rest.image, altText: rest?.altText, type: rest.type }
+                  }
                 }
               }
-            },
-            update: {
-              imageForEntities: {
-                upsert: {
-                  where: {
-                    id: String(rest?.id)
-                  },
-                  create: {
-                    type: rest?.type ?? ImageType.THUMBNAIL,
-                    altText: rest?.altText,
-                    entityType: entityType ?? EntityType.PRODUCT,
-                    productId: rest?.entityId
-                  },
-                  update: {}
-                }
-              }
-            }
+            });
+            await tx.product.update({
+              where: { id: entityId },
+              data: { thumbnailUrl: rest.image.url, thumbnailAltText: rest.altText }
+            });
           });
+          return { success: true };
         } else if (status === StatusImageAction.DELETED) {
-          return await db.imageForEntity.delete({
-            where: {
-              id: String(rest?.id)
+          await db.$transaction(async tx => {
+            await tx.imageForEntity.delete({
+              where: { id: String(rest?.id) }
+            });
+            await tx.product.update({
+              where: { id: entityId },
+              data: { thumbnailUrl: null, thumbnailAltText: null }
+            });
+          });
+          return { success: true };
+        }
+        await db.$transaction(async tx => {
+          await tx.imageForEntity.update({
+            where: { id: String(rest?.id) },
+            data: {
+              altText: rest?.altText,
+              type: rest.type
             }
           });
-        }
+          await tx.product.update({
+            where: { id: entityId },
+            data: { thumbnailAltText: rest?.altText }
+          });
+        });
+        return { success: true };
       }
       case 'BANNER': {
         if (status === StatusImageAction.NEW) {
-          await db.image.upsert({
+          await db.imageForEntity.upsert({
             where: {
-              publicId: String(rest?.image?.publicId)
+              id: String(rest?.id)
             },
             create: {
-              ...rest?.image,
-              url: rest?.image?.url ?? '',
-              imageForEntities: {
-                create: {
-                  ...rest,
-                  bannerId: rest?.entityId
+              type: ImageType.THUMBNAIL,
+              altText: rest.altText,
+              entityType,
+              banner: {
+                connect: {
+                  id: entityId
+                }
+              },
+              image: {
+                connectOrCreate: {
+                  where: { publicId: rest.image.publicId },
+                  create: { ...rest.image, altText: rest?.altText, type: rest.type }
                 }
               }
             },
             update: {
-              imageForEntities: {
-                upsert: {
-                  where: {
-                    id: String(rest?.id)
-                  },
-                  create: {
-                    type: rest?.type ?? ImageType.THUMBNAIL,
-                    altText: rest?.altText,
-                    entityType: entityType ?? EntityType.BANNER,
-                    bannerId: rest?.entityId
-                  },
-                  update: {}
+              type: ImageType.THUMBNAIL,
+              altText: rest.altText,
+              image: {
+                connectOrCreate: {
+                  where: { publicId: rest.image.publicId },
+                  create: { ...rest.image, altText: rest?.altText, type: rest.type }
                 }
               }
             }
           });
+
+          return { success: true };
         } else if (status === StatusImageAction.DELETED) {
-          return await db.imageForEntity.delete({
+          await db.imageForEntity.delete({
             where: {
-              id: String(rest?.id)
+              id: String(rest?.id),
+              type: ImageType.THUMBNAIL
             }
           });
+
+          return { success: true };
         }
       }
       case 'CATEGORY': {
         if (status === StatusImageAction.NEW) {
-          await db.image.upsert({
-            where: {
-              publicId: String(rest?.image?.publicId)
-            },
-            create: {
-              ...rest?.image,
-              url: rest?.image?.url ?? '',
-              subCategories: {
-                connect: {
-                  id: String(rest?.entityId)
+          return await db.$transaction(async tx => {
+            await tx.image.upsert({
+              where: {
+                publicId: String(rest.image.publicId)
+              },
+              create: {
+                ...rest?.image,
+                altText: rest?.altText,
+                type: rest?.type ?? ImageType.THUMBNAIL,
+                subCategories: {
+                  connect: {
+                    id: entityId
+                  }
+                }
+              },
+              update: {
+                subCategories: {
+                  connect: {
+                    id: entityId
+                  }
                 }
               }
-            },
-            update: {
-              subCategories: {
-                connect: {
-                  id: String(rest?.entityId)
-                }
-              }
-            }
+            });
+            await tx.subCategory.update({ where: { id: String(entityId) }, data: { imageAltText: rest.altText } });
+            return { success: true };
           });
         } else if (status === StatusImageAction.DELETED) {
-          return await db.image.update({
-            where: {
-              id: String(rest?.id) || String(rest?.image?.id)
-            },
-            data: {
-              subCategories: {
-                disconnect: {
-                  id: String(rest?.entityId)
+          return await db.$transaction(async tx => {
+            await tx.image.update({
+              where: {
+                id: String(rest.id ?? rest.image.id)
+              },
+              data: {
+                subCategories: {
+                  disconnect: {
+                    id: entityId
+                  }
                 }
               }
-            }
+            });
+            await tx.subCategory.update({ where: { id: String(entityId) }, data: { imageAltText: null } });
+            return { success: true };
           });
         }
+        await db.subCategory.update({ where: { id: String(entityId) }, data: { imageAltText: rest.altText } });
+        return { success: true };
       }
       case 'RESTAURANT': {
         if (status === StatusImageAction.NEW) {
-          await db.image.upsert({
-            where: {
-              publicId: String(rest?.image?.publicId)
-            },
-            create: {
-              ...rest?.image,
-              url: rest?.image?.url ?? '',
-              restaurants: {
-                connect: {
-                  id: String(rest?.entityId)
+          return await db.$transaction(async tx => {
+            await tx.image.upsert({
+              where: {
+                publicId: String(rest.image.publicId)
+              },
+              create: {
+                ...rest?.image,
+                altText: rest?.altText,
+                type: rest?.type ?? ImageType.THUMBNAIL,
+                restaurants: {
+                  connect: {
+                    id: entityId
+                  }
+                }
+              },
+              update: {
+                restaurants: {
+                  connect: {
+                    id: entityId
+                  }
                 }
               }
-            },
-            update: {
-              restaurants: {
-                connect: {
-                  id: String(rest?.entityId)
-                }
-              }
-            }
+            });
+            await tx.restaurant.update({ where: { id: String(entityId) }, data: { logoAltText: rest.altText } });
+            return { success: true };
           });
         } else if (status === StatusImageAction.DELETED) {
-          return await db.image.update({
-            where: {
-              id: String(rest?.id) || String(rest?.image?.id)
-            },
-            data: {
-              restaurants: {
-                disconnect: {
-                  id: String(rest?.entityId)
+          return await db.$transaction(async tx => {
+            await tx.image.update({
+              where: {
+                id: String(rest.id ?? rest.image.id)
+              },
+              data: {
+                restaurants: {
+                  disconnect: {
+                    id: entityId
+                  }
                 }
               }
-            }
+            });
+            await tx.restaurant.update({ where: { id: String(entityId) }, data: { logoAltText: null } });
+            return { success: true };
           });
         }
+        await db.restaurant.update({ where: { id: String(entityId) }, data: { logoAltText: rest.altText } });
+        return { success: true };
+      }
+
+      case 'USER': {
+        if (status === StatusImageAction.NEW) {
+          return await db.$transaction(async tx => {
+            await tx.image.upsert({
+              where: {
+                publicId: String(rest.image.publicId)
+              },
+              create: {
+                ...rest?.image,
+                altText: rest?.altText,
+                type: rest?.type ?? ImageType.THUMBNAIL,
+                users: {
+                  connect: {
+                    id: entityId
+                  }
+                }
+              },
+              update: {
+                users: {
+                  connect: {
+                    id: entityId
+                  }
+                }
+              }
+            });
+            await tx.user.update({ where: { id: String(entityId) }, data: { avatarAltText: rest.altText } });
+            return { success: true };
+          });
+        } else if (status === StatusImageAction.DELETED) {
+          return await db.$transaction(async tx => {
+            await tx.image.update({
+              where: {
+                id: String(rest.id ?? rest.image.id)
+              },
+              data: {
+                users: {
+                  disconnect: {
+                    id: entityId
+                  }
+                }
+              }
+            });
+            await tx.user.update({ where: { id: String(entityId) }, data: { avatarAltText: null } });
+            return { success: true };
+          });
+        }
+        await db.user.update({ where: { id: String(entityId) }, data: { avatarAltText: rest.altText } });
+        return { success: true };
       }
       case 'UNASSIGNED': {
         return null;
       }
-      case 'USER': {
-        if (status === StatusImageAction.NEW) {
-          await db.image.upsert({
-            where: {
-              publicId: String(rest?.image?.publicId)
-            },
-            create: {
-              ...rest?.image,
-              url: rest?.image?.url ?? '',
-              users: {
-                connect: {
-                  id: String(rest?.entityId)
-                }
-              }
-            },
-            update: {
-              users: {
-                connect: {
-                  id: String(rest?.entityId)
-                }
-              }
-            }
-          });
-        } else if (status === StatusImageAction.DELETED) {
-          return await db.image.update({
-            where: {
-              id: String(rest?.id) || String(rest?.image?.id)
-            },
-            data: {
-              users: {
-                disconnect: {
-                  id: String(rest?.entityId)
-                }
-              }
-            }
-          });
-        }
-      }
     }
-  } catch (e) {
-    return e;
+  } catch (error) {
+    console.error('Lỗi Prisma:', error);
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Thiếu các trường quan trọng.',
+      cause: error
+    });
   }
 };
 
@@ -338,27 +419,20 @@ const FILTER_ENTITY_MAP: Record<EntityType, Prisma.ImageWhereInput> = {
   }
 };
 
-export const findImageService = async (
+export const listImageService = async (
   db: PrismaClient,
-  input: {
-    imageType?: ImageType;
-    entityType?: EntityType;
-    showOrphanedOnly?: boolean;
-    searchQuery?: string;
-    skip: number;
-    take: number;
-  }
-) => {
-  const { imageType, entityType, showOrphanedOnly, searchQuery, skip, take } = input;
+  input: ImageListInput
+): Promise<ListPaginationResult<ImageOption | ImageSafe | ImageDetail | ImageDetailWithAssociation>> => {
+  const { imageType, entityType, showOrphanedOnly, limit, page, sort, view, isAll, search, withAssociation } = input;
 
   const where: Prisma.ImageWhereInput = {
     AND: [
-      entityType ? FILTER_ENTITY_MAP[entityType] : {},
       {
         url: {
           contains: 'res.cloudinary.com'
         }
       },
+      entityType ? FILTER_ENTITY_MAP[entityType] : {},
       imageType
         ? {
             OR: [
@@ -375,11 +449,11 @@ export const findImageService = async (
             ]
           }
         : {},
-      searchQuery
+      search
         ? {
             OR: [
-              { altText: { contains: searchQuery, mode: 'insensitive' } },
-              { url: { contains: searchQuery, mode: 'insensitive' } }
+              { altText: { contains: search, mode: 'insensitive' } },
+              { url: { contains: search, mode: 'insensitive' } }
             ]
           }
         : {},
@@ -393,58 +467,33 @@ export const findImageService = async (
     ]
   };
 
-  const [images, total] = await db.$transaction([
+  const [images, totalImages, totalImageQuery] = await db.$transaction([
     db.image.findMany({
+      ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      include: {
-        users: true,
-        restaurants: true,
-        subCategories: true,
-        imageForEntities: {
-          include: {
-            product: true,
-            banner: true
-          }
-        }
-      },
-      skip,
-      take,
-      orderBy: { createdAt: 'desc' }
+      select: view === 'option' ? IMAGE_OPTION_SELECT : view === 'safe' ? IMAGE_SAFE_SELECT : IMAGE_DETAIL_SELECT,
+      orderBy: sort ? sort.map(s => ({ [s.by]: s.order })) : [{ createdAt: 'desc' }]
     }),
+    db.image.count(),
     db.image.count({ where })
   ]);
+
+  const totalPages = Math.ceil(
+    Object.entries(input)?.length > 2 ? (totalImageQuery == 0 ? 1 : totalImageQuery / limit) : totalImages / limit
+  );
+
   return {
-    data: images.map(img => enrichImageWithAssociations(img)),
-    total,
-    pageInfo: {
-      skip,
-      take,
-      hasMore: skip + take < total
+    items:
+      view === 'detail' && withAssociation
+        ? (images as ImageDetail[]).map(img => enrichImageWithAssociations(img))
+        : images,
+    pagination: {
+      hasNext: Boolean(totalPages > page),
+      total: totalImages,
+      totalFilter: totalImageQuery,
+      totalPages
     }
   };
-};
-
-export const getImageForEntityService = async (
-  db: PrismaClient,
-  input: {
-    entityId: string;
-    include?: Prisma.ImageInclude;
-  }
-) => {
-  const { entityId, include } = input;
-  return await db.imageForEntity.findMany({
-    where: {
-      OR: [
-        {
-          bannerId: entityId
-        },
-        {
-          productId: entityId
-        }
-      ]
-    },
-    include: { ...(include ?? {}), image: true }
-  });
 };
 
 export const getImageByIdService = async (
@@ -455,17 +504,7 @@ export const getImageByIdService = async (
 ) => {
   const image = await db.image.findUnique({
     where: { id: input.id },
-    include: {
-      users: true,
-      restaurants: true,
-      subCategories: true,
-      imageForEntities: {
-        include: {
-          product: true,
-          banner: true
-        }
-      }
-    }
+    select: IMAGE_DETAIL_SELECT
   });
 
   if (!image) {
@@ -491,17 +530,7 @@ export const updateImageMetadataService = async (
       ...(type !== undefined && { type }),
       updatedAt: new Date()
     },
-    include: {
-      users: true,
-      restaurants: true,
-      subCategories: true,
-      imageForEntities: {
-        include: {
-          product: true,
-          banner: true
-        }
-      }
-    }
+    select: IMAGE_DETAIL_SELECT
   });
 
   return enrichImageWithAssociations(updated);
@@ -525,7 +554,7 @@ export const detachImageFromEntityService = async (
   const { imageId, imageForEntityId, entityId, entityType } = input;
 
   if (entityType === EntityType.UNASSIGNED) {
-    const currentImage = await db.image.findUnique({ where: { id: imageId } });
+    const currentImage = await db.image.findUnique({ where: { id: imageId }, select: IMAGE_DETAIL_SELECT });
     if (!currentImage) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image not found' });
     return enrichImageWithAssociations(currentImage);
   }
@@ -583,10 +612,13 @@ export const detachImageFromEntityService = async (
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Không thể gỡ liên kết. Thử lại sau.' });
   }
 
-  return enrichImageWithAssociations(detached);
+  return enrichImageWithAssociations(detached as any);
 };
 
-export const detachAllAssociationsService = async (db: PrismaClient, input: { imageId: string }) => {
+export const detachAllAssociationsService = async (
+  db: PrismaClient,
+  input: { imageId: string }
+): Promise<ImageDetailWithAssociation> => {
   const { imageId } = input;
   const image = await db.image.findUnique({
     where: { id: imageId }
@@ -595,7 +627,7 @@ export const detachAllAssociationsService = async (db: PrismaClient, input: { im
   if (!image) {
     throw new TRPCError({
       code: 'NOT_FOUND',
-      message: 'Image not found'
+      message: 'Đã có lỗi xảy ra khi tìm kiếm ảnh với ID: ' + imageId
     });
   }
 
@@ -618,7 +650,8 @@ export const detachAllAssociationsService = async (db: PrismaClient, input: { im
       })
     ]);
     return await db.image.findUnique({
-      where: { id: input.imageId }
+      where: { id: input.imageId },
+      select: IMAGE_DETAIL_SELECT
     });
   });
 
@@ -935,6 +968,7 @@ export const connectedEntityService = async (
       return;
   }
 };
+
 export const deleteFromCloudinary = async (db: PrismaClient, imageIds: string[]) => {
   const publicIds = await db.image.findMany({
     where: { id: { in: imageIds } },
@@ -945,32 +979,31 @@ export const deleteFromCloudinary = async (db: PrismaClient, imageIds: string[])
   }
 };
 
-export function enrichImageWithAssociations(image: ImageWithAssociationInput): ImageWithAssociations {
+export function enrichImageWithAssociations(image: ImageDetail): ImageDetailWithAssociation {
   const associations: ImageAssociation[] = [];
 
-  if (image && image?.imageForEntities) {
-    image?.imageForEntities?.map(imgForEntity => {
-      if (imgForEntity?.product) {
-        associations.push({
-          id: imgForEntity.product.id,
-          imageForEntityId: imgForEntity.id,
-          type: EntityType.PRODUCT,
-          name: imgForEntity.product.name,
-          label: `Product: ${imgForEntity.product.name}`
-        });
-      }
+  (image?.imageForEntities ?? []).map(imgForEntity => {
+    if (imgForEntity?.product?.id) {
+      associations.push({
+        id: imgForEntity.product?.id,
+        imageForEntityId: imgForEntity.id,
+        type: EntityType.PRODUCT,
+        name: imgForEntity.product.name,
+        label: `Product: ${imgForEntity.product.name}`
+      });
+    }
 
-      if (imgForEntity?.banner) {
-        associations.push({
-          id: imgForEntity.banner.id,
-          imageForEntityId: imgForEntity.id,
-          type: EntityType.BANNER,
-          name: imgForEntity.altText || 'Untitled Banner',
-          label: `Banner: ${imgForEntity.altText || 'Untitled'}`
-        });
-      }
-    });
-  }
+    if (imgForEntity?.banner) {
+      associations.push({
+        id: imgForEntity.banner.id,
+        imageForEntityId: imgForEntity.id,
+        type: EntityType.BANNER,
+        name: imgForEntity.altText || 'Untitled Banner',
+        label: `Banner: ${imgForEntity.altText || 'Untitled'}`
+      });
+    }
+  });
+
   if (image?.users && Array.isArray(image?.users)) {
     image?.users.map(user =>
       associations.push({
@@ -982,6 +1015,7 @@ export function enrichImageWithAssociations(image: ImageWithAssociationInput): I
       })
     );
   }
+
   if (image?.restaurants && Array.isArray(image?.restaurants)) {
     image?.restaurants.map(restaurant =>
       associations.push({
@@ -993,6 +1027,7 @@ export function enrichImageWithAssociations(image: ImageWithAssociationInput): I
       })
     );
   }
+
   if (image?.subCategories && Array.isArray(image?.subCategories)) {
     image?.subCategories.map(subCategory =>
       associations.push({

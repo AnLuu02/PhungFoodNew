@@ -8,39 +8,55 @@ export enum StatusImageAction {
 }
 
 export const baseImageSchema = z.object({
-  id: z.string().optional(),
-  publicId: z.string().nullish(),
+  id: z.string(),
+  publicId: z.string(),
   width: z.number().optional(),
   height: z.number().optional(),
   format: z.string().optional(),
-  altText: z.string().nullish(),
+  altText: z.string(),
   type: z.nativeEnum(ImageType).default(ImageType.THUMBNAIL)
 });
 export const imageInputSchema = baseImageSchema.extend({
-  url: z.string().optional()
+  id: z.string().optional(),
+  url: z.string()
 });
 
 export const imageFormValueSchema = baseImageSchema.extend({
+  id: z.string().optional(),
+  publicId: z.string().nullish(),
   url: z.string().optional(),
-  urlFile: z.instanceof(File).nullable().optional()
+  urlFile: z.instanceof(File).nullish()
 });
 
 export const baseImageUploadSchema = z.object({
-  id: z.string().optional(),
-  altText: z.string().nullish(),
+  id: z.string(),
+  altText: z.string(),
   type: z.nativeEnum(ImageType).default(ImageType.THUMBNAIL),
-  entityId: z.string().optional(),
-  entityType: z.nativeEnum(EntityType).optional(),
+  entityId: z.string(),
+  entityType: z.nativeEnum(EntityType),
   status: z.nativeEnum(StatusImageAction).default(StatusImageAction.EXISTING)
 });
 
 export const uploadImageInputSchema = baseImageUploadSchema.extend({
-  image: imageInputSchema.nullish()
+  id: z.string().optional(),
+  image: imageInputSchema.omit({ altText: true, type: true })
 });
 
-export const uploadImageFormValueSchema = baseImageUploadSchema.extend({
-  image: imageFormValueSchema.nullish()
-});
+export const uploadImageFormValueSchema = baseImageUploadSchema
+  .extend({
+    id: z.string().optional(),
+    altText: z.string().nullish(),
+    image: imageFormValueSchema.omit({ type: true, altText: true })
+  })
+  .superRefine((data, ctx) => {
+    if (!data.altText && (data?.image.url || data?.image.urlFile)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['altText'],
+        message: 'Mô tả ảnh là bắt buộc khi tải ảnh lên.'
+      });
+    }
+  });
 
 export type UploadImageInput = z.infer<typeof uploadImageInputSchema>;
 export type UploadImageFormValues = z.infer<typeof uploadImageFormValueSchema>;

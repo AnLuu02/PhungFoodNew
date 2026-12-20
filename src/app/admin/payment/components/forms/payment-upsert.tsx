@@ -41,20 +41,8 @@ export default function PaymentUpsert({
 
   useEffect(() => {
     if (!payment) return;
-    reset({
-      id: payment.id,
-      provider: payment.provider,
-      name: payment.name,
-      apiKey: payment.apiKey || '',
-      secretKey: payment.secretKey || '',
-      clientId: payment.clientId || '',
-      clientSecret: payment.clientSecret || '',
-      webhookUrl: payment.webhookUrl || '',
-      webhookSecret: payment.webhookSecret || '',
-      isSandbox: payment.isSandbox,
-      isActive: payment.isActive
-    });
-  }, [payment, reset]);
+    reset(payment);
+  }, [payment?.provider, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.Payment.upsert.useMutation({
@@ -114,7 +102,13 @@ export default function PaymentUpsert({
             control={control}
             name='apiKey'
             render={({ field }) => (
-              <TextInput {...field} label='API Key' placeholder='Nhập API Key' error={errors.apiKey?.message} />
+              <TextInput
+                {...field}
+                value={field?.value ?? undefined}
+                label='API Key'
+                placeholder='Nhập API Key'
+                error={errors.apiKey?.message}
+              />
             )}
           />
         </Grid.Col>
@@ -125,6 +119,7 @@ export default function PaymentUpsert({
             render={({ field }) => (
               <TextInput
                 {...field}
+                value={field?.value ?? undefined}
                 label='Secret Key'
                 placeholder='Nhập Secret Key'
                 error={errors.secretKey?.message}
@@ -137,7 +132,13 @@ export default function PaymentUpsert({
             control={control}
             name='clientId'
             render={({ field }) => (
-              <TextInput {...field} label='Client ID' placeholder='Nhập Client ID' error={errors.clientId?.message} />
+              <TextInput
+                {...field}
+                value={field?.value ?? undefined}
+                label='Client ID'
+                placeholder='Nhập Client ID'
+                error={errors.clientId?.message}
+              />
             )}
           />
         </Grid.Col>
@@ -148,6 +149,7 @@ export default function PaymentUpsert({
             render={({ field }) => (
               <TextInput
                 {...field}
+                value={field?.value ?? undefined}
                 label=' Client Secret'
                 placeholder='Nhập   Client Secret'
                 error={errors.clientSecret?.message}
@@ -162,6 +164,7 @@ export default function PaymentUpsert({
             render={({ field }) => (
               <TextInput
                 {...field}
+                value={field?.value ?? undefined}
                 label='Webhook Url'
                 placeholder='Nhập  Webhook Url'
                 error={errors.webhookUrl?.message}
@@ -176,6 +179,7 @@ export default function PaymentUpsert({
             render={({ field }) => (
               <TextInput
                 {...field}
+                value={field?.value ?? undefined}
                 label='Webhook Secret'
                 placeholder='Nhập  Webhook Secret'
                 error={errors.webhookSecret?.message}

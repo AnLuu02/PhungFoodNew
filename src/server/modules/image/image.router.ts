@@ -1,4 +1,4 @@
-import { EntityType, ImageType, Prisma } from '@prisma/client';
+import { EntityType, ImageType } from '@prisma/client';
 import { z } from 'zod';
 import {
   activityLogger,
@@ -8,6 +8,7 @@ import {
   requirePermission
 } from '~/server/api/trpc';
 import { imageInputSchema, uploadImageInputSchema } from '~/shared';
+import { imageListInputSchema } from './image.schema';
 import {
   bulkDeleteImagesService,
   bulkUpdateImageTypeService,
@@ -16,11 +17,10 @@ import {
   deleteImageService,
   detachAllAssociationsService,
   detachImageFromEntityService,
-  findImageService,
   getImageByIdService,
-  getImageForEntityService,
+  listImageService,
   updateImageMetadataService,
-  uploadImageService,
+  uploadThumbnailImageService,
   upsertImageService
 } from './image.service';
 export const imagesRouter = createTRPCRouter({
@@ -33,9 +33,9 @@ export const imagesRouter = createTRPCRouter({
     .input(imageInputSchema)
     .mutation(async ({ ctx, input }) => await upsertImageService(ctx.db, input)),
 
-  upload: protectedProcedure
+  uploadThumbnail: protectedProcedure
     .input(uploadImageInputSchema)
-    .mutation(async ({ ctx, input }) => uploadImageService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) => uploadThumbnailImageService(ctx.db, input)),
 
   delete: publicProcedure
     .use(requirePermission(undefined, { requiredAdmin: true }))
@@ -43,26 +43,10 @@ export const imagesRouter = createTRPCRouter({
     .input(z.object({ publicId: z.string() }))
     .mutation(async ({ ctx, input }) => await deleteImageService(ctx.db, input)),
 
-  find: protectedProcedure
-    .input(
-      z.object({
-        imageType: z.nativeEnum(ImageType).optional(),
-        entityType: z.nativeEnum(EntityType).optional(),
-        showOrphanedOnly: z.boolean().optional().default(false),
-        searchQuery: z.string().optional(),
-        skip: z.number().optional().default(0),
-        take: z.number().optional().default(24)
-      })
-    )
-    .query(async ({ ctx, input }) => await findImageService(ctx.db, input)),
-  getImageForEntity: protectedProcedure
-    .input(
-      z.object({
-        entityId: z.string(),
-        include: z.custom<Prisma.ImageInclude>().optional()
-      })
-    )
-    .query(async ({ ctx, input }) => await getImageForEntityService(ctx.db, input)),
+  list: protectedProcedure
+    .input(imageListInputSchema)
+    .query(async ({ ctx, input }) => await listImageService(ctx.db, input)),
+
   getImageById: protectedProcedure
     .input(z.object({ id: z.string().cuid() }))
     .query(async ({ ctx, input }) => await getImageByIdService(ctx.db, input)),

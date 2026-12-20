@@ -1,14 +1,27 @@
 'use client';
 
-import { Button, Grid, GridCol, Group, Modal, Select, Stack, Text, Textarea, Title } from '@mantine/core';
+import {
+  Box,
+  Button,
+  Grid,
+  GridCol,
+  Group,
+  Image,
+  Modal,
+  Select,
+  SimpleGrid,
+  Stack,
+  Text,
+  Textarea,
+  Title
+} from '@mantine/core';
 
 import { EntityType, ImageType } from '@prisma/client';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { UploadImageFormValues } from '~/shared';
+import { ConnectedStateWithEntity, UploadImageFormValues } from '~/shared';
 import { api } from '~/trpc/react';
-import { ConnectedStateWithEntity } from '../../../../shared/types/image.types';
 
 interface UploadModalProps {
   connectedState: ConnectedStateWithEntity;
@@ -77,42 +90,47 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
         title: 'font-quicksand text-2xl font-bold'
       }}
       size={'lg'}
-      zIndex={152}
+      zIndex={1000}
     >
       <FormProvider {...formFields}>
         <form onSubmit={formFields.handleSubmit(onSubmit)}>
           {connectedState.mode === 'connect' ? (
             <>
-              <Grid>
-                <GridCol span={12}>
-                  <Controller
-                    name='altText'
-                    control={formFields.control}
-                    render={({ field }) => (
-                      <Textarea
-                        label='Alt Text'
-                        placeholder='Nhập mô tả ảnh...'
-                        {...field}
-                        value={field.value ?? undefined}
-                      />
-                    )}
-                  />
-                </GridCol>
-                <GridCol span={12}>
-                  <Controller
-                    name='type'
-                    control={formFields.control}
-                    defaultValue={connectedState.imageType}
-                    render={({ field }) => (
-                      <Select
-                        label='Loại ảnh'
-                        data={imageTypes.map(({ value, label }) => ({ value, label }))}
-                        {...field}
-                      />
-                    )}
-                  />
-                </GridCol>
-              </Grid>
+              <SimpleGrid cols={2}>
+                <Box className='relative overflow-hidden rounded-xl border-2 border-blue-100'>
+                  <Image src={connectedState?.url} alt='Preview' className='h-full w-full object-contain' />
+                </Box>
+                <Grid>
+                  <GridCol span={12}>
+                    <Controller
+                      name='altText'
+                      control={formFields.control}
+                      render={({ field }) => (
+                        <Textarea
+                          label='Alt Text'
+                          placeholder='Nhập mô tả ảnh...'
+                          {...field}
+                          value={field.value ?? undefined}
+                        />
+                      )}
+                    />
+                  </GridCol>
+                  <GridCol span={12}>
+                    <Controller
+                      name='type'
+                      control={formFields.control}
+                      defaultValue={connectedState.imageType}
+                      render={({ field }) => (
+                        <Select
+                          label='Loại ảnh'
+                          data={imageTypes.map(({ value, label }) => ({ value, label }))}
+                          {...field}
+                        />
+                      )}
+                    />
+                  </GridCol>
+                </Grid>
+              </SimpleGrid>
             </>
           ) : (
             <Stack>

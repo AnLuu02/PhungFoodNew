@@ -16,7 +16,7 @@ import {
 } from '@mantine/core';
 import { EntityType, ImageType } from '@prisma/client';
 import { IconCheck, IconX } from '@tabler/icons-react';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import GalleryUpsert from '~/app/admin/product/components/forms/gallery-upsert';
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
@@ -25,7 +25,7 @@ import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/
 import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { MaterialOption, ProductDetail, StatusImageAction, SubCategoryDetail } from '~/shared';
+import { MaterialOption, ProductDetail, StatusImageAction, SubCategoryDetail, UploadImageInput } from '~/shared';
 import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
@@ -64,7 +64,7 @@ export default function ProductUpsert({
       descriptionDetailHtml: '<p>Đang cập nhật</p>',
       thumbnail: undefined,
       thumbnailUrl: undefined,
-      thumbnailAlt: undefined,
+      thumbnailAltText: undefined,
       gallery: [],
       subCategoryId: '',
       materials: []
@@ -72,37 +72,46 @@ export default function ProductUpsert({
     mode: 'onChange'
   });
 
+  const { thumbnail, gallery } = useMemo(() => {
+    return (product?.imageForEntities ?? []).reduce(
+      (acc: { thumbnail?: UploadImageInput; gallery: UploadImageInput[] }, item) => {
+        const uploadImageInput: UploadImageInput = {
+          ...item,
+          status: StatusImageAction.EXISTING,
+          entityId: product?.id ?? '',
+          entityType: EntityType.PRODUCT,
+          image: {
+            ...item.image,
+            publicId: item?.image?.publicId ?? ''
+          }
+        };
+
+        if (item.type === ImageType.THUMBNAIL) acc.thumbnail = uploadImageInput;
+        else if (item.type === ImageType.GALLERY) acc.gallery.push(uploadImageInput);
+        return acc;
+      },
+      { thumbnail: undefined, gallery: [] }
+    );
+  }, [product?.imageForEntities]);
+
   useEffect(() => {
     if (product) {
       formFields.reset({
-        id: product?.id,
-        name: product?.name,
-        tag: product?.tag,
-        description: product?.description || '',
+        ...product,
         price: toNumber(product?.price, 0),
         discount: toNumber(product?.discount, 0),
-        region: product?.region,
-        tags: product?.tags,
-        availableQuantity: product?.availableQuantity || 0,
-        soldQuantity: product?.soldQuantity || 0,
-        isActive: product?.isActive || false,
         subCategoryId: product?.subCategory?.id,
-        materials: Array.isArray(product?.materials) ? product.materials.map(material => material.id) : [],
+        materials: product.materials.map(material => material.id),
         descriptionDetailJson: product?.descriptionDetailJson || {},
         descriptionDetailHtml: product?.descriptionDetailHtml || '<p>Đang cập nhật</p>',
         thumbnailUrl: product?.thumbnailUrl ?? undefined,
-        thumbnailAlt: product?.thumbnailAlt ?? undefined,
-        thumbnail:
-          product?.imageForEntities?.length > 0
-            ? product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL)
-            : undefined,
-        gallery:
-          product?.imageForEntities?.length > 0
-            ? product?.imageForEntities?.filter(item => item?.type === ImageType.GALLERY)
-            : []
+        thumbnailAltText: product?.thumbnailAltText ?? undefined,
+        thumbnail,
+        gallery
       });
     }
-  }, [product, formFields.reset]);
+  }, [product, formFields.reset, thumbnail, gallery]);
+
   const utils = api.useUtils();
   const updateMutation = api.Product.upsert.useMutation({
     onSuccess: () => {
@@ -133,64 +142,83 @@ export default function ProductUpsert({
 
     const thumbnailItem = product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL);
 
-    const formDataWithImageUrlAsString = {
+    let formDataWithImageUrlAsString = {
       ...formData,
       thumbnailUrl: thumbnailToSave?.url ? thumbnailToSave?.url : undefined,
-      thumbnailAlt: thumbnailToSave?.url ? 'Ảnh thumbnail của sản phẩm ' + formData?.name : undefined,
-      imageForEntities: [
-        ...(thumbnailToSave
-          ? [
-              {
-                altText: thumbnailItem?.altText || 'Ảnh chính của sản phẩm ' + product?.name,
-                type: thumbnailItem?.type || ImageType.THUMBNAIL,
-                status: StatusImageAction.NEW,
-                image: {
-                  ...thumbnailToSave,
-                  id: undefined,
-                  altText: formData?.thumbnail?.altText || 'Ảnh chính của sản phẩm ' + (formData?.name || ''),
-                  type: formData?.thumbnail?.type || ImageType.THUMBNAIL
-                }
-              },
-              ...(thumbnailItem?.image?.publicId
-                ? [
-                    {
-                      id: thumbnailItem?.id,
-                      status: StatusImageAction.DELETED
-                    }
-                  ]
-                : [])
-            ]
-          : thumbnailItem?.id && !thumbnailPublicId
-            ? [
-                {
-                  id: thumbnailItem?.id,
-                  type: ImageType.THUMBNAIL,
-                  status: StatusImageAction.DELETED
-                }
-              ]
-            : []),
-        ...(galleryToSave && galleryToSave?.length > 0
-          ? galleryToSave?.map((item, index: number) => ({
-              type: ImageType.GALLERY,
-              altText: `Ảnh bổ sung ${index + 1} của sản phẩm ` + product?.name,
-              status: StatusImageAction.NEW,
-              image: {
-                ...item,
-                id: undefined,
-                altText: 'Ảnh của danh mục ' + (formData?.name || ''),
-                type: ImageType.GALLERY
-              }
-            }))
-          : []),
-        ...(imageDeleted && imageDeleted?.length > 0
-          ? imageDeleted.map(imageForEntityId => ({
-              id: imageForEntityId,
-              type: ImageType.GALLERY,
-              status: StatusImageAction.DELETED
-            }))
-          : [])
-      ]
+      thumbnailAltText: thumbnailToSave?.url ? 'Ảnh thumbnail của sản phẩm ' + formData?.name : undefined,
+      imageForEntities: []
     };
+
+    let imageForEntities: UploadImageInput[] = formDataWithImageUrlAsString.imageForEntities;
+
+    if (thumbnailToSave) {
+      imageForEntities.push({
+        altText: thumbnailItem?.altText || 'Ảnh chính của sản phẩm ' + product?.name,
+        type: thumbnailItem?.type ?? ImageType.THUMBNAIL,
+        status: StatusImageAction.NEW,
+        entityId: formData?.id ?? product?.id ?? '',
+        entityType: EntityType.PRODUCT,
+        image: {
+          ...thumbnailToSave,
+          id: undefined
+        }
+      });
+
+      if (thumbnailItem?.image?.publicId) {
+        imageForEntities.push({
+          id: thumbnailItem?.id,
+          status: StatusImageAction.DELETED,
+          altText: '',
+          type: thumbnailItem?.type ?? ImageType.THUMBNAIL,
+          entityId: formData?.id ?? product?.id ?? '',
+          entityType: EntityType.PRODUCT,
+          image: {
+            ...thumbnailToSave
+          }
+        });
+      }
+
+      if (thumbnailItem?.id && !thumbnailPublicId) {
+        imageForEntities.push({
+          id: thumbnailItem?.id,
+          type: ImageType.THUMBNAIL,
+          status: StatusImageAction.DELETED,
+          altText: '',
+          entityId: formData?.id ?? product?.id ?? '',
+          entityType: EntityType.PRODUCT,
+          image: { ...thumbnailToSave }
+        });
+      }
+    }
+
+    (galleryToSave ?? []).map((item, index: number) =>
+      item
+        ? imageForEntities.push({
+            type: ImageType.GALLERY,
+            altText: `Ảnh bổ sung ${index + 1} của sản phẩm ` + product?.name,
+            status: StatusImageAction.NEW,
+            entityId: formData?.id ?? product?.id ?? '',
+            entityType: EntityType.PRODUCT,
+            image: {
+              ...item,
+              id: undefined
+            }
+          })
+        : undefined
+    );
+
+    imageDeleted.map(imageForEntityId =>
+      imageForEntities.push({
+        id: imageForEntityId,
+        type: ImageType.GALLERY,
+        entityId: formData?.id ?? product?.id ?? '',
+        entityType: EntityType.PRODUCT,
+        altText: '',
+        status: StatusImageAction.DELETED,
+        image: { url: '', publicId: '' }
+      })
+    );
+
     await updateMutation.mutateAsync({
       ...formDataWithImageUrlAsString,
       id: formData?.id || '',
@@ -450,7 +478,7 @@ export default function ProductUpsert({
               control={formFields.control}
               name='description'
               render={({ field, formState: { errors } }) => (
-                <Textarea label='Mô tả' placeholder='Nhập mô tả' {...field} />
+                <Textarea label='Mô tả' placeholder='Nhập mô tả' {...field} value={field?.value ?? undefined} />
               )}
             />
           </Grid.Col>

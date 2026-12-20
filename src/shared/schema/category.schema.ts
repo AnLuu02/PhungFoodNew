@@ -7,7 +7,7 @@ export const baseCategorySchema = z
     isActive: z.boolean().default(true),
     tag: z.string().optional(),
     name: z.string({ required_error: 'Tên danh mục là bắt buộc' }).min(1, 'Tên không được để trống').trim(),
-    description: z.string().optional()
+    description: z.string().nullish()
   })
   .transform(data => ({
     ...data,

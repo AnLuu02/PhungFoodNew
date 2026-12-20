@@ -10,6 +10,7 @@ export default function ThumbnailUpsert({ nameField, size }: { nameField?: strin
     watch,
     reset,
     setValue,
+    getValues,
     formState: { errors }
   } = useFormContext();
   const [previewThumbnail, setPreviewThumbnail] = useState<string | null>(null);
@@ -58,6 +59,7 @@ export default function ThumbnailUpsert({ nameField, size }: { nameField?: strin
                             ? setValue(
                                 nameField,
                                 {
+                                  ...getValues(nameField),
                                   url: undefined,
                                   urlFile: undefined,
                                   publicId: undefined
@@ -68,6 +70,7 @@ export default function ThumbnailUpsert({ nameField, size }: { nameField?: strin
                                 }
                               )
                             : reset({
+                                ...getValues(),
                                 url: undefined,
                                 urlFile: undefined,
                                 publicId: undefined

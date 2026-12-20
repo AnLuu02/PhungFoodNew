@@ -81,14 +81,17 @@ export default function TableSubCategory() {
                       onSuccess={() => {
                         utils.SubCategory.list.invalidate();
                       }}
-                      uploaded={{
+                      init={{
                         id: item?.image?.id,
                         type: ImageType.THUMBNAIL,
                         entityType: EntityType.CATEGORY,
-                        entityId: item?.id,
+                        entityId: item.id,
                         status: StatusImageAction.EXISTING,
-                        altText: item?.image?.altText ?? 'Ảnh mô tả danh mục',
-                        image: { ...item?.image, altText: item?.image?.altText ?? 'Ảnh mô tả danh mục' } as any
+                        altText: item?.imageAltText || item?.image?.altText || 'Ảnh mô tả danh mục ' + item?.name,
+                        image: {
+                          url: item?.image?.url ?? '',
+                          publicId: item?.image?.publicId ?? ''
+                        }
                       }}
                     />
                   </Table.Td>

@@ -31,7 +31,7 @@ export default function SubCategoryUpsert({
       name: '',
       tag: undefined,
       isActive: true,
-      description: '',
+      description: undefined,
       categoryId: undefined,
       image: undefined
     }
@@ -40,13 +40,11 @@ export default function SubCategoryUpsert({
   useEffect(() => {
     if (subCategory) {
       formFields.reset({
-        id: subCategory?.id,
-        name: subCategory?.name,
-        isActive: subCategory?.isActive ?? undefined,
-        tag: subCategory?.tag,
-        description: subCategory?.description || '',
+        ...subCategory,
         categoryId: subCategory?.category?.id ?? undefined,
-        image: subCategory?.image ? subCategory?.image : undefined
+        image: subCategory?.image
+          ? { ...subCategory?.image, altText: subCategory?.image?.altText ?? undefined }
+          : undefined
       });
     }
   }, [subCategory, formFields.reset]);
@@ -83,6 +81,8 @@ export default function SubCategoryUpsert({
         : subCategory?.image?.id && !imagePublicId
           ? {
               id: subCategory?.image?.id,
+              altText: formData?.image?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
+              type: formData?.image?.type || ImageType.THUMBNAIL,
               status: StatusImageAction.DELETED
             }
           : undefined
@@ -140,6 +140,7 @@ export default function SubCategoryUpsert({
                           placeholder='Mô tả ngắn về danh mục này...'
                           rows={3}
                           {...field}
+                          value={field?.value ?? undefined}
                           error={errors.description?.message}
                         />
                       )}
@@ -150,7 +151,7 @@ export default function SubCategoryUpsert({
                     <Controller
                       name='isActive'
                       control={formFields.control}
-                      render={({ field, formState: { errors } }) => (
+                      render={({ field }) => (
                         <Paper withBorder p='xs'>
                           <Switch
                             label='Trạng thái hoạt động'

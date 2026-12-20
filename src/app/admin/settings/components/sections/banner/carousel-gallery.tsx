@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { ImageAddition } from '~/app/admin/product/components/forms/gallery-upsert';
 import { BannerDetail } from '~/server/modules/restaurant/banners';
-import { StatusImageAction } from '~/shared';
+import { StatusImageAction, UploadImageInput } from '~/shared';
 
 export const CarouselGallery = ({
   onDeleted,
@@ -15,7 +15,7 @@ export const CarouselGallery = ({
   mode = 'edit'
 }: {
   onDeleted?: (value: string[]) => void;
-  galleries?: BannerDetail['imageForEntities'];
+  galleries?: UploadImageInput[];
   mode?: 'view' | 'edit';
 }) => {
   const formFields = useFormContext();

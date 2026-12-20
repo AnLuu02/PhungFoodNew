@@ -1,12 +1,12 @@
 'use client';
 
 import { Flex, Modal, Text } from '@mantine/core';
-import { ImageType } from '@prisma/client';
+import { EntityType, ImageType } from '@prisma/client';
 import { Dispatch, SetStateAction, useMemo } from 'react';
 import BannerInputSection from '~/app/admin/settings/components/sections/banner/banner-input';
 import { CarouselGallery } from '~/app/admin/settings/components/sections/banner/carousel-gallery';
 import { BannerDetail } from '~/server/modules/restaurant/banners';
-import { StateWithPayload } from '~/shared';
+import { StateWithPayload, StatusImageAction, UploadImageInput } from '~/shared';
 
 export default function ModalViewBanner({
   viewBanner,
@@ -20,13 +20,20 @@ export default function ModalViewBanner({
       ? viewBanner?.item?.imageForEntities?.reduce(
           (
             acc: {
-              banners: BannerDetail['imageForEntities'];
-              galleries: BannerDetail['imageForEntities'];
+              banners: UploadImageInput[];
+              galleries: UploadImageInput[];
             },
             item: BannerDetail['imageForEntities'][number]
           ) => {
-            item?.type === ImageType.THUMBNAIL && acc.banners?.push(item);
-            item?.type === ImageType.GALLERY && acc.galleries?.push(item);
+            const image: UploadImageInput = {
+              ...item,
+              entityId: '',
+              entityType: EntityType.BANNER,
+              status: StatusImageAction.EXISTING,
+              image: { ...item.image, publicId: item.image?.publicId ?? '' }
+            };
+            if (item?.type === ImageType.THUMBNAIL) acc.banners?.push(image);
+            else if (item?.type === ImageType.GALLERY) acc.galleries?.push(image);
             return acc;
           },
           { banners: [], galleries: [] }

@@ -74,7 +74,7 @@ export function UserInfo({
                   width={90}
                   height={90}
                   src={userInfo?.avatarImage?.url || '/images/webp/user-default.webp'}
-                  alt={userInfo?.avatarImage?.altText || 'Ảnh đại diện ' + userInfo?.name}
+                  alt={userInfo?.avatarAltText || 'Ảnh đại diện ' + userInfo?.name}
                 />
                 <Flex
                   onClick={() => setOpened(true)}

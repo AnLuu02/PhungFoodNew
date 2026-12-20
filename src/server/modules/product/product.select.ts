@@ -4,7 +4,7 @@ export const PRODUCT_OPTION_SELECT = {
   id: true,
   name: true,
   tag: true,
-  thumbnailAlt: true,
+  thumbnailAltText: true,
   thumbnailUrl: true,
   price: true,
   discount: true,

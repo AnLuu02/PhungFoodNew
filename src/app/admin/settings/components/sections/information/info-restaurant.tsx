@@ -111,6 +111,8 @@ export default function RestaurantInfoSettings() {
         : data?.logoImage?.id && !imagePublicId
           ? {
               id: data?.logoImage?.id,
+              altText: formData?.logoImage?.altText || 'Ảnh Logo nhà hàng ' + (formData?.name || ''),
+              type: ImageType.THUMBNAIL,
               status: StatusImageAction.DELETED
             }
           : undefined

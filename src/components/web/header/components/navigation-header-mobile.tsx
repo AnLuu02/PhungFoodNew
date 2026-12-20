@@ -51,7 +51,7 @@ function NavigationHeaderMobile({ subCategories }: { subCategories?: SubCategory
         <IconMenu3 size={32} />
       </ActionIcon>
       <Drawer.Root
-        opened={opened || false}
+        opened={opened}
         onClose={() => {
           close?.();
         }}

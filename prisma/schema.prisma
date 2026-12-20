@@ -46,7 +46,7 @@ enum ActivityStatus {
 model Category {
   id          String        @id @default(cuid())
   name        String
-  isActive    Boolean?      @default(true)
+  isActive    Boolean       @default(false)
   tag         String        @unique
   description String?
   subCategory SubCategory[]
@@ -58,7 +58,7 @@ model SubCategory {
   id           String    @id @default(cuid())
   name         String
   tag          String
-  isActive     Boolean?  @default(true)
+  isActive     Boolean   @default(false)
   categoryId   String
   description  String?
   imageId      String?
@@ -77,7 +77,7 @@ model Voucher {
   name              String
   description       String?
   type              VoucherType
-  isActive          Boolean?         @default(false)
+  isActive          Boolean          @default(false)
   discountValue     Decimal
   code              String           @default("GIAMGIANE")
   maxDiscount       Decimal
@@ -89,7 +89,7 @@ model Voucher {
   applyAll          Boolean          @default(false)
   startDate         DateTime
   endDate           DateTime
-  pointUser         Int?
+  pointUser         Int              @default(0)
   voucherForUser    VoucherForUser[]
   createdAt         DateTime         @default(now())
   updatedAt         DateTime?        @updatedAt
@@ -231,7 +231,7 @@ model Payment {
   webhookUrl    String?
   webhookSecret String?
   isSandbox     Boolean   @default(true)
-  isActive      Boolean   @default(true)
+  isActive      Boolean   @default(false)
   metadata      Json?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime? @updatedAt
@@ -245,12 +245,12 @@ model Product {
   descriptionDetailJson Json?
   descriptionDetailHtml String?          @default("<p>Đang cập nhật</p>")
   thumbnailUrl          String?          @db.Text
-  thumbnailAlt          String?          @db.Text
+  thumbnailAltText      String?          @db.Text
   price                 Decimal          @default(0)
   discount              Decimal          @default(0)
   tag                   String           @unique
   tags                  String[]
-  isActive              Boolean?         @default(false)
+  isActive              Boolean          @default(false)
   region                String
   soldQuantity          Int              @default(0)
   availableQuantity     Int              @default(100)
@@ -301,7 +301,7 @@ model User {
   name               String
   email              String                  @unique
   password           String
-  isActive           Boolean                 @default(true)
+  isActive           Boolean                 @default(false)
   isVerified         Boolean                 @default(false)
   phone              String?                 @db.VarChar(10)
   dateOfBirth        DateTime?               @default(now())
@@ -315,6 +315,7 @@ model User {
   review             Review[]
   favouriteFoods     FavouriteFood[]
   revenue            Revenue[]
+  avatarAltText      String?
   avatarImageId      String?
   avatarImage        Image?                  @relation(fields: [avatarImageId], references: [id], onDelete: SetNull)
   roleId             String?
@@ -373,6 +374,7 @@ model Restaurant {
   isActive     Boolean       @default(false)
   name         String
   description  String?
+  logoAltText  String?
   logoImageId  String?
   logoImage    Image?        @relation(fields: [logoImageId], references: [id], onDelete: SetNull)
   email        String        @unique
@@ -422,7 +424,7 @@ model Social {
   label        String
   value        String
   pattern      String
-  isActive     Boolean     @default(true)
+  isActive     Boolean     @default(false)
   icon         String?
   restaurant   Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   restaurantId String?
@@ -552,6 +554,7 @@ model Image {
 
 model ImageForEntity {
   id         String     @id @default(cuid())
+  order      Int?       @default(0)
   altText    String?    @db.Text
   type       ImageType  @default(OTHER)
   entityType EntityType @default(UNASSIGNED)
@@ -561,8 +564,8 @@ model ImageForEntity {
   product    Product?   @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt  DateTime?  @default(now())
   updatedAt  DateTime?  @updatedAt
-  image      Image?     @relation(fields: [imageId], references: [id], onDelete: Cascade)
-  imageId    String?
+  image      Image      @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  imageId    String
 
   @@index([productId, entityType])
   @@index([type])

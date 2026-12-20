@@ -3,6 +3,7 @@ export type * from './activity.types';
 export type * from './category.types';
 export type * from './contact.types';
 export type * from './favourite-food.types';
+export type * from './image.types';
 export type * from './invoice.types';
 export type * from './material.types';
 export type * from './news.types';

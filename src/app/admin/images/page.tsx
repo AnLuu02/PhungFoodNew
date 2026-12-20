@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ImageManager from '~/app/admin/images/components/image-manager';
+import ImageManagement from '~/app/admin/images/components/image-manager';
 
 export const dynamic = 'force-static';
 
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default async function ImageManagerPage() {
-  return <ImageManager mode={'page'} />;
+  return <ImageManagement mode={'page'} />;
 }
