@@ -125,15 +125,16 @@ export const listOrderService = async (
 
 export const upsertOrderService = async (db: PrismaClient, input: OrderInput) => {
   const { id, userId, paymentId, vouchers, orderItems, delivery, ...data } = input;
+
   const result = await db.$transaction(async tx => {
     const oldData = id ? await tx.order.findUnique({ where: { id }, include: { orderItems: true } }) : null;
     const newData = await tx.order.upsert({
-      where: { id: id || 'new-item-' + Math.random() },
+      where: { id: String(id) },
       create: {
         ...data,
         user: {
           connect: {
-            id: userId ?? ''
+            id: userId
           }
         },
         payment: paymentId ? { connect: { id: paymentId } } : undefined,
@@ -174,7 +175,7 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
           },
           upsert: orderItems?.map(({ id, orderId, ...item }) => ({
             where: {
-              id: id || 'new-item-' + Math.random() * 100
+              id: String(id)
             },
             create: item,
             update: item
@@ -183,7 +184,7 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
         delivery: {
           upsert: {
             where: {
-              id: delivery?.id || ''
+              orderId: String(id)
             },
             create: {
               ...delivery,
@@ -204,7 +205,7 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
                 ? {
                     upsert: {
                       where: {
-                        id: delivery?.address?.id || ''
+                        id: String(delivery?.address?.id)
                       },
                       create: {
                         ...delivery?.address,
@@ -240,34 +241,8 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
     }
 
     return {
-      oldData: oldData && {
-        ...oldData,
-        discountAmount: toNumber(oldData?.discountAmount),
-        finalAmount: toNumber(oldData?.finalAmount),
-        originalAmount: toNumber(oldData?.originalAmount),
-        taxAmount: toNumber(oldData?.taxAmount),
-        shippingAmount: toNumber(oldData?.shippingAmount),
-        orderItems: oldData?.orderItems.map(orItem => ({
-          ...orItem,
-          unitPrice: toNumber(orItem.unitPrice),
-          discount: toNumber(orItem.discount),
-          totalPrice: toNumber(orItem.totalPrice)
-        }))
-      },
-      newData: {
-        ...newData,
-        discountAmount: toNumber(newData?.discountAmount),
-        finalAmount: toNumber(newData?.finalAmount),
-        originalAmount: toNumber(newData?.originalAmount),
-        taxAmount: toNumber(newData?.taxAmount),
-        shippingAmount: toNumber(newData?.shippingAmount),
-        orderItems: newData?.orderItems.map(orItem => ({
-          ...orItem,
-          unitPrice: toNumber(orItem.unitPrice),
-          discount: toNumber(orItem.discount),
-          totalPrice: toNumber(orItem.totalPrice)
-        }))
-      }
+      oldData,
+      newData
     };
   });
   if (result?.oldData && result?.oldData?.id != result.newData?.id) {
@@ -329,21 +304,9 @@ export const updateOrderService = async (
       })
     );
   }
-  return {
-    ...order,
-    orderItems: order.orderItems.map(orItem => ({
-      ...orItem,
-      unitPrice: toNumber(orItem.unitPrice),
-      discount: toNumber(orItem.discount),
-      totalPrice: toNumber(orItem.totalPrice)
-    })),
-    discountAmount: toNumber(order?.discountAmount),
-    finalAmount: toNumber(order?.finalAmount),
-    originalAmount: toNumber(order?.originalAmount),
-    taxAmount: toNumber(order?.taxAmount),
-    shippingAmount: toNumber(order?.shippingAmount)
-  };
+  return order;
 };
+
 export const deleteOrderService = async (db: PrismaClient, input: { id: string }) => {
   const deleted = await db.order.update({
     where: { id: input.id },

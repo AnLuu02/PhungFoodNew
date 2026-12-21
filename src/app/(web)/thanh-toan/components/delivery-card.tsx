@@ -1,16 +1,38 @@
-import { Card, Grid, GridCol, Stack, Textarea, TextInput, Title } from '@mantine/core';
+import { Button, Card, Grid, GridCol, Group, Stack, Textarea, TextInput, Title } from '@mantine/core';
 import { IconMail, IconPhone, IconUser } from '@tabler/icons-react';
 import { Controller, useFormContext } from 'react-hook-form';
 import AddressSection from '~/components/forms/address-section';
 import { DeliveryCheckout } from '~/shared';
 
 export function DeliveryCard() {
-  const { control } = useFormContext<DeliveryCheckout>();
+  const { control, reset } = useFormContext<DeliveryCheckout>();
   return (
     <Card shadow='sm' padding='lg' withBorder>
-      <Title order={2} className='mb-4 font-quicksand text-xl'>
-        Thông tin vận chuyển
-      </Title>
+      <Group>
+        <Title order={2} className='mb-4 font-quicksand text-xl'>
+          Thông tin vận chuyển
+        </Title>
+
+        <Button
+          size='xs'
+          onClick={() => {
+            reset({
+              delivery: {
+                email: 'anluu099@gmail.com',
+                name: 'An Luu',
+                note: 'Test don hang',
+                phone: '0918064618',
+                address: {
+                  detail: '267/11a, đường Hoàng Văn Thụ',
+                  postalCode: '97000'
+                }
+              }
+            });
+          }}
+        >
+          Dữ liệu mẫu
+        </Button>
+      </Group>
       <Stack gap='md'>
         <Grid>
           <GridCol span={12}>

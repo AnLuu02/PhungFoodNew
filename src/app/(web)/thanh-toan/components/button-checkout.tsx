@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { useVoucherItems } from '~/components/hooks/use-cart';
 import { generateGuestCredentials } from '~/lib/helpers/auth/generate-guest-credentials';
 import { NotifyError } from '~/lib/helpers/ui/toast';
+import { RedirectOverlayProps } from '~/shared';
 import { OrderItemInput } from '~/shared/schema/order.schema';
+import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
 export const ButtonCheckout = ({
@@ -28,10 +30,21 @@ export const ButtonCheckout = ({
   const appliedVouchers = useVoucherItems();
   const { data: user } = useSession();
   const [loading, setLoading] = useState(false);
+
+  const openRedirectOverplay = useModalStore(s => s.open);
+
   const mutationOrder = api.Order.upsert.useMutation({
     onSuccess: resp => {
+      const pathname = `/thanh-toan/${resp?.metaData?.after?.id}`;
+      openRedirectOverplay<RedirectOverlayProps>('redirect-overplay', {
+        label: 'Đang tạo đơn hàng. Đợi trong giây lát...',
+        isSuccess: true,
+        redirectUrl: pathname,
+        destinationLabel: 'trang đích',
+        countdownSeconds: 10
+      });
       onClick?.();
-      window.location.href = `/thanh-toan/${resp?.metaData?.after?.id}`;
+      window.location.href = pathname;
     },
     onError: e => {
       setLoading(false);

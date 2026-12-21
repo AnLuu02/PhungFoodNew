@@ -10,16 +10,16 @@ export const baseAddressSchema = z.object({
     })
     .default(AddressType.USER),
 
-  provinceId: z.string().trim().min(1, 'Vui lòng chọn Tỉnh/Thành phố'),
-  districtId: z.string().trim().min(1, 'Vui lòng chọn Quận/Huyện'),
-  wardId: z.string().trim().min(1, 'Vui lòng chọn Phường/Xã'),
+  provinceId: z.string({ required_error: 'Vui lòng chọn Tỉnh/Thành phố' }).trim(),
+  districtId: z.string({ required_error: 'Vui lòng chọn Quận/Huyện' }).trim(),
+  wardId: z.string({ required_error: 'Vui lòng chọn Phường/Xã' }).trim(),
 
-  province: z.string().trim().min(1, 'Tên Tỉnh/Thành phố không được để trống'),
-  district: z.string().trim().min(1, 'Tên Quận/Huyện không được để trống'),
-  ward: z.string().trim().min(1, 'Tên Phường/Xã không được để trống'),
+  province: z.string({ required_error: 'Tên Tỉnh/Thành phố không được để trống' }).trim(),
+  district: z.string({ required_error: 'Tên Quận/Huyện không được để trống' }).trim(),
+  ward: z.string({ required_error: 'Tên Phường/Xã không được để trống' }).trim(),
 
   detail: z
-    .string()
+    .string({ required_error: 'Vui lòng nhập địa chỉ cụ thể (số nhà, tên đường...)' })
     .trim()
     .min(1, 'Vui lòng nhập địa chỉ cụ thể (số nhà, tên đường...)')
     .min(5, 'Địa chỉ cụ thể phải có ít nhất 5 ký tự')
@@ -32,7 +32,7 @@ export const baseAddressSchema = z.object({
     .or(z.literal('')),
 
   fullAddress: z
-    .string()
+    .string({ required_error: 'Địa chỉ đầy đủ không được để trống' })
     .trim()
     .min(1, 'Địa chỉ đầy đủ không được để trống')
     .max(500, 'Địa chỉ đầy đủ không được vượt quá 500 ký tự')
