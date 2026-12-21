@@ -25,7 +25,7 @@ export default function ListBannerTemplate({
     item: null
   });
   const [activeBanner, setActiveBanner] = useState<BannerDetail | null>(null);
-  const formFields = useFormContext();
+  const { reset } = useFormContext();
   const [loading, setLoading] = useState<{ type: 'set-default' | 'delete'; value: boolean } | null>(null);
   const { data, isLoading } = api.Banner.list.useQuery({ isAll: true, view: 'detail' });
   const utils = api.useUtils();
@@ -56,7 +56,7 @@ export default function ListBannerTemplate({
   });
   const deleteBannerMutation = api.Banner.deleteBanner.useMutation({
     onSuccess: () => {
-      formFields.reset(bannerdefaultValues);
+      reset(bannerdefaultValues);
       utils.Restaurant.invalidate();
     },
     onError: e => {

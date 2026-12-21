@@ -37,10 +37,24 @@ export const baseImageUploadSchema = z.object({
   status: z.nativeEnum(StatusImageAction).default(StatusImageAction.EXISTING)
 });
 
-export const uploadImageInputSchema = baseImageUploadSchema.extend({
-  id: z.string().optional(),
-  image: imageInputSchema.omit({ altText: true, type: true })
-});
+export const uploadImageInputSchema = baseImageUploadSchema
+  .extend({
+    id: z.string().optional(),
+    image: imageInputSchema.omit({ altText: true, type: true })
+  })
+  .superRefine((data, ctx) => {
+    const image = data?.image;
+    const isCloudinary = image?.url?.startsWith('https://res.cloudinary.com/');
+    const hasPublicId = Boolean(image?.publicId?.trim());
+
+    if (isCloudinary && !hasPublicId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Ảnh Cloudinary bắt buộc phải có publicId',
+        path: ['thumbnail', 'image', 'publicId']
+      });
+    }
+  });
 
 export const uploadImageFormValueSchema = baseImageUploadSchema
   .extend({

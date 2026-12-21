@@ -13,7 +13,6 @@ export type UserAdminListItem = UserAdminList['items'][number];
 export type UserAdminSummary = RouterOutputs['User']['admin']['getSummary'];
 
 export type UserRegisterInput = RouterInputs['User']['account']['register'];
-export type UserUpdateProfileInput = RouterInputs['User']['me']['updateProfile'];
 export type UserAdminOptionsInput = RouterInputs['User']['admin']['options'];
 export type UserAdminListInput = RouterInputs['User']['admin']['list'];
 export type UserAdminUpdateInput = RouterInputs['User']['admin']['update'];

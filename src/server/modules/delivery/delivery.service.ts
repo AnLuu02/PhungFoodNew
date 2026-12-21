@@ -21,23 +21,25 @@ export const upsertDeliveryService = async (db: PrismaClient, input: DeliveryInp
       },
       update: {
         ...data,
-        address: {
-          upsert: {
-            where: {
-              id: data?.address?.id || ''
-            },
-            create: {
-              ...data?.address,
-              id: undefined,
-              type: 'DELIVERY'
-            },
-            update: {
-              ...data.address,
-              id: data?.address?.id || '',
-              type: 'DELIVERY'
+        address: data?.address
+          ? {
+              upsert: {
+                where: {
+                  id: data?.address?.id || ''
+                },
+                create: {
+                  ...data?.address,
+                  id: undefined,
+                  type: 'DELIVERY'
+                },
+                update: {
+                  ...data.address,
+                  id: data?.address?.id || '',
+                  type: 'DELIVERY'
+                }
+              }
             }
-          }
-        }
+          : undefined
       }
     });
     return { oldData, newData };

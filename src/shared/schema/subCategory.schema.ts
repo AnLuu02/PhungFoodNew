@@ -1,6 +1,6 @@
 import z from 'zod';
 import { createTag } from '~/lib/utils/generate-tag';
-import { imageFormValueSchema, StatusImageAction } from './image.schema';
+import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';
 
 export const baseSubCategorySchema = z.object({
   id: z.string().optional(),
@@ -13,17 +13,19 @@ export const baseSubCategorySchema = z.object({
     .min(1, 'Danh mục con phải thuộc ít nhất 1 danh mục.')
 });
 
-export const subCategoryInputSchema = baseSubCategorySchema
+export const subCategoryFormValueSchema = baseSubCategorySchema
   .extend({
-    image: imageFormValueSchema
-      .extend({
-        status: z.nativeEnum(StatusImageAction).optional()
-      })
-      .optional()
+    thumbnail: uploadImageFormValueSchema.optional()
   })
   .transform(data => ({
     ...data,
     tag: createTag('Danh mục ' + data?.name)
   }));
 
+export const subCategoryInputSchema = baseSubCategorySchema.extend({
+  tag: z.string().min(1, 'Tag của danh mục là bắt buộc và phải duy nhất.'),
+  thumbnail: uploadImageInputSchema.optional()
+});
+
+export type SubCategoryFormValues = z.infer<typeof subCategoryFormValueSchema>;
 export type SubCategoryInput = z.infer<typeof subCategoryInputSchema>;

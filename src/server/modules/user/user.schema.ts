@@ -1,6 +1,6 @@
-import { Gender, ImageType, TokenType } from '@prisma/client';
+import { ImageType, TokenType } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, phoneSchema, strongPasswordSchema, UserLevel, UserRole, viewPresetSchema } from '~/shared';
+import { listInputSchema, strongPasswordSchema, UserLevel, UserRole, viewPresetSchema } from '~/shared';
 
 export const directUserSortFieldtSchema = z.enum([
   'createdAt',
@@ -119,44 +119,17 @@ export const adminUserIdDto = z.object({
   id: z.string().min(1, 'User ID là bắt buộc.')
 });
 
-export const adminCreateUserDto = z.object({
-  name: z.string().trim().min(1, 'Tên người dùng là bắt buộc.').max(120),
-  email: z.string().trim().toLowerCase().email('Email không hợp lệ.'),
-  password: strongPasswordSchema,
-  phone: phoneSchema.optional(),
-  gender: z.nativeEnum(Gender).default(Gender.OTHER),
-  dateOfBirth: z.coerce.date().optional(),
-  roleId: z.string().optional(),
-  isActive: z.boolean().default(true),
-  isVerified: z.boolean().default(true),
-  pointUser: z.number().int().min(0).default(0),
-  level: z.nativeEnum(UserLevel).optional(),
-  address: userAddressDto.optional()
-});
-
-export const adminUpdateUserDto = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1).max(120).optional(),
-  phone: phoneSchema.nullable().optional(),
-  gender: z.nativeEnum(Gender).optional(),
-  dateOfBirth: z.coerce.date().nullable().optional(),
-  isActive: z.boolean().optional(),
-  isVerified: z.boolean().optional(),
-  roleId: z.string().nullable().optional(),
-  address: userAddressDto.optional()
-});
-
-export const adminAssignRoleDto = z.object({
+export const adminAssignRoleSchema = z.object({
   id: z.string().min(1),
   roleId: z.string().min(1, 'Role ID là bắt buộc.')
 });
 
-export const adminToggleActiveDto = z.object({
+export const adminToggleActiveSchema = z.object({
   id: z.string().min(1),
   isActive: z.boolean()
 });
 
-export const adminLockUserDto = z.object({
+export const adminLockUserSchema = z.object({
   id: z.string().min(1),
   durationMinutes: z
     .number()
@@ -166,7 +139,7 @@ export const adminLockUserDto = z.object({
     .default(60)
 });
 
-export const adminAdjustPointsDto = z.object({
+export const adminAdjustPointsSchema = z.object({
   id: z.string().min(1),
   mode: z.enum(['add', 'subtract', 'set']),
   points: z.number().int().min(0)
@@ -213,10 +186,8 @@ export type UpdateMyAvatarInput = z.infer<typeof updateMyAvatarDto>;
 export type ChangeMyPasswordInput = z.infer<typeof changeMyPasswordDto>;
 export type DeactivateMyAccountInput = z.infer<typeof deactivateMyAccountDto>;
 export type AdminListUsersInput = z.infer<typeof adminListUsersDto>;
-export type AdminCreateUserInput = z.infer<typeof adminCreateUserDto>;
-export type AdminUpdateUserInput = z.infer<typeof adminUpdateUserDto>;
-export type AdminAssignRoleInput = z.infer<typeof adminAssignRoleDto>;
-export type AdminToggleActiveInput = z.infer<typeof adminToggleActiveDto>;
-export type AdminLockUserInput = z.infer<typeof adminLockUserDto>;
-export type AdminAdjustPointsInput = z.infer<typeof adminAdjustPointsDto>;
+export type AdminAssignRoleInput = z.infer<typeof adminAssignRoleSchema>;
+export type AdminToggleActiveInput = z.infer<typeof adminToggleActiveSchema>;
+export type AdminLockUserInput = z.infer<typeof adminLockUserSchema>;
+export type AdminAdjustPointsInput = z.infer<typeof adminAdjustPointsSchema>;
 export type UserOptionsInput = z.infer<typeof userOptionsDto>;

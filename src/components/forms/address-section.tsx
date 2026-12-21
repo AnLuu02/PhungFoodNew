@@ -7,13 +7,21 @@ import { District, Province, Ward } from '~/shared';
 
 export default function AddressSection({ cols, name = 'address' }: { cols?: number; name?: string }) {
   const { control, setValue } = useFormContext();
+
   const validName = name.includes('address') ? name : name + '.address';
+
   const address = useWatch({ control, name: validName });
+
   const { provinces, getProvince } = useProvinces();
+
   const [dbProvinceId] = useDebouncedValue(address?.provinceId, 300);
+
   const [dbDistrictId] = useDebouncedValue(address?.districtId, 300);
+
   const { districts, getDistrict } = useDistricts(dbProvinceId);
+
   const { wards, getWard } = useWards(dbDistrictId);
+
   useEffect(() => {
     if (!address?.provinceId && !address?.detail) return setValue('address', undefined);
     const p = getProvince(address?.provinceId, provinces);
@@ -28,6 +36,7 @@ export default function AddressSection({ cols, name = 'address' }: { cols?: numb
     };
     Object.entries(updates).forEach(([key, val]) => setValue(`${validName}.${key}`, val));
   }, [address?.provinceId, address?.districtId, address?.wardId, address?.detail]);
+
   return (
     <>
       <SimpleGrid cols={cols || 1}>

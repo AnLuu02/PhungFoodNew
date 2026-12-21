@@ -45,6 +45,7 @@ export const orderRouter = createTRPCRouter({
     .use(activityLogger)
     .input(baseOrderSchema)
     .mutation(async ({ ctx, input }) => await upsertOrderService(ctx.db, input)),
+
   update: publicProcedure
     .use(activityLogger)
     .input(

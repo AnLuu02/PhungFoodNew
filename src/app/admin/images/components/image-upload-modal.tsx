@@ -2,7 +2,7 @@
 
 import { Button, Grid, GridCol, Group, Modal, Select, Textarea } from '@mantine/core';
 
-import { EntityType, ImageType } from '@prisma/client';
+import { ImageType } from '@prisma/client';
 import { useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 
@@ -31,7 +31,6 @@ const imageTypes: { label: string; value: ImageType }[] = [
     value: 'OTHER'
   }
 ];
-const entityTypes: EntityType[] = ['PRODUCT', 'BANNER', 'USER', 'CATEGORY', 'RESTAURANT', 'UNASSIGNED'];
 
 export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
   const [isUploading, setIsUploading] = useState(false);
@@ -44,12 +43,14 @@ export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
     }
   });
 
-  const file = formFields.watch('urlFile');
+  const { reset, watch, handleSubmit, control } = formFields;
+
+  const file = watch('urlFile');
 
   const mutationUpload = api.Images.upsert.useMutation({
     onSuccess: () => {
       onSuccess?.();
-      formFields.reset();
+      reset();
       onClose();
     },
     onError: e => NotifyError(e.message)
@@ -90,12 +91,12 @@ export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
       size='lg'
     >
       <FormProvider {...formFields}>
-        <form onSubmit={formFields.handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Grid>
             <GridCol span={7}>
               <Controller
                 name='altText'
-                control={formFields.control}
+                control={control}
                 render={({ field }) => (
                   <Textarea
                     label='Alt Text'
@@ -110,7 +111,7 @@ export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
 
               <Controller
                 name='type'
-                control={formFields.control}
+                control={control}
                 render={({ field }) => (
                   <Select
                     label='Loại ảnh'

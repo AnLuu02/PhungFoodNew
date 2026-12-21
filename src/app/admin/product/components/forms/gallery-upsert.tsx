@@ -17,8 +17,8 @@ export type ImageAddition = {
 export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: string[]) => void }) {
   const [imageAddition, setImageAddition] = useState<ImageAddition[] | null>(null);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
-  const formFields = useFormContext();
-  const imageGalleryValue = formFields.getValues('gallery') as UploadImageFormValues[];
+  const { getValues, setValue, control } = useFormContext();
+  const imageGalleryValue = getValues('gallery') as UploadImageFormValues[];
 
   useEffect(() => {
     if (imageGalleryValue) {
@@ -43,7 +43,7 @@ export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: strin
 
   useEffect(() => {
     if (imageAddition) {
-      formFields.setValue('galleryInput', imageAddition?.map(({ image: { file } }) => file).filter(Boolean));
+      setValue('galleryInput', imageAddition?.map(({ image: { file } }) => file).filter(Boolean));
     }
   }, [imageAddition]);
 
@@ -122,7 +122,7 @@ export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: strin
 
         <Controller
           name='galleryInput'
-          control={formFields.control}
+          control={control}
           rules={{
             required: 'File hoặc URL là bắt buộc',
             validate: files =>
@@ -130,7 +130,7 @@ export default function GalleryUpsert({ onDeleted }: { onDeleted: (imgIds: strin
                 ? true
                 : 'Only PNG, JPEG, or JPG files are allowed'
           }}
-          render={({ field, formState: { errors } }) => (
+          render={({ field }) => (
             <Box w={150} h={150}>
               <FileButton
                 multiple

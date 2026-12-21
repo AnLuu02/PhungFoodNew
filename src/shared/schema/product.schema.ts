@@ -31,7 +31,7 @@ export const baseProductSchema = z.object({
   materials: z.array(z.string()).optional()
 });
 
-export const productInputSchema = baseProductSchema
+export const productFormValueSchema = baseProductSchema
   .extend({
     thumbnail: uploadImageFormValueSchema.optional(),
     gallery: z.array(uploadImageFormValueSchema).optional(),
@@ -46,7 +46,7 @@ export const productInputSchema = baseProductSchema
     path: ['discount']
   });
 
-export const productFromDbSchema = baseProductSchema
+export const productInputSchema = baseProductSchema
   .extend({
     imageForEntities: z.array(uploadImageInputSchema).optional()
   })
@@ -59,5 +59,5 @@ export const productFromDbSchema = baseProductSchema
     path: ['discount']
   });
 
+export type ProductFormValues = z.infer<typeof productFormValueSchema>;
 export type ProductInput = z.infer<typeof productInputSchema>;
-export type ProductFromDb = z.infer<typeof productFromDbSchema>;

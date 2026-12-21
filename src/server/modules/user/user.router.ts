@@ -14,14 +14,13 @@ import {
   profileBasicSchema,
   registerAccountSchema,
   userInputSchema,
-  userProfileUpdateInputSchema,
   userUpdateInputSchema
 } from '~/shared/schema/user.schema';
 import {
-  adminAdjustPointsDto,
-  adminAssignRoleDto,
-  adminLockUserDto,
-  adminToggleActiveDto,
+  adminAdjustPointsSchema,
+  adminAssignRoleSchema,
+  adminLockUserSchema,
+  adminToggleActiveSchema,
   adminUserIdDto,
   changeMyPasswordDto,
   checkEmailDto,
@@ -63,7 +62,6 @@ import {
   updateBasicInfoService,
   updateMyAddressService,
   updateMyAvatarService,
-  updateMyProfileService,
   updateUserCustomService,
   updateUserInfoService,
   verifyEmailByOtpService,
@@ -105,11 +103,6 @@ const userMeRouter = createTRPCRouter({
     .use(activityLogger)
     .input(profileBasicSchema)
     .mutation(({ ctx, input }) => updateBasicInfoService(ctx.db, ctx.session.user.id, input)),
-
-  updateProfile: protectedProcedure
-    .use(activityLogger)
-    .input(userProfileUpdateInputSchema)
-    .mutation(({ ctx, input }) => updateMyProfileService(ctx.db, ctx.session.user.id, input)),
 
   updateAddress: protectedProcedure
     .use(activityLogger)
@@ -191,19 +184,19 @@ const userAdminRouter = createTRPCRouter({
   assignRole: protectedProcedure
     .use(requirePermission('update:user'))
     .use(activityLogger)
-    .input(adminAssignRoleDto)
+    .input(adminAssignRoleSchema)
     .mutation(({ ctx, input }) => adminAssignRoleService(ctx.db, input)),
 
   toggleActive: protectedProcedure
     .use(requirePermission('update:user'))
     .use(activityLogger)
-    .input(adminToggleActiveDto)
+    .input(adminToggleActiveSchema)
     .mutation(({ ctx, input }) => adminToggleActiveService(ctx.db, input)),
 
   lock: protectedProcedure
     .use(requirePermission('update:user'))
     .use(activityLogger)
-    .input(adminLockUserDto)
+    .input(adminLockUserSchema)
     .mutation(({ ctx, input }) => adminLockUserService(ctx.db, input)),
 
   unlock: protectedProcedure
@@ -215,7 +208,7 @@ const userAdminRouter = createTRPCRouter({
   adjustPoints: protectedProcedure
     .use(requirePermission('update:user'))
     .use(activityLogger)
-    .input(adminAdjustPointsDto)
+    .input(adminAdjustPointsSchema)
     .mutation(({ ctx, input }) => adminAdjustPointsService(ctx.db, input)),
 
   softDelete: protectedProcedure

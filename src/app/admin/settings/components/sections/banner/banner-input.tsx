@@ -13,14 +13,14 @@ export default function BannerInputSection({
   mode?: 'view' | 'edit';
   banners?: UploadImageInput[];
 }) {
-  const formFields = useFormContext();
-  const banner_1 = mode === 'edit' ? formFields.watch('banner1') : banners?.[0];
-  const banner_2 = mode === 'edit' ? formFields.watch('banner2') : banners?.[1];
+  const { watch, resetField, control, setValue } = useFormContext();
+  const banner_1 = mode === 'edit' ? watch('banner1') : banners?.[0];
+  const banner_2 = mode === 'edit' ? watch('banner2') : banners?.[1];
   const [previewBanner1, setPreviewBanner1] = useState<string | null>(null);
   const [previewBanner2, setPreviewBanner2] = useState<string | null>(null);
   useEffect(() => {
-    formFields.resetField('banner1');
-    formFields.resetField('banner2');
+    resetField('banner1');
+    resetField('banner2');
   }, []);
   useEffect(() => {
     if (banner_1?.image?.urlFile instanceof File) {
@@ -58,7 +58,7 @@ export default function BannerInputSection({
                   <ActionIcon
                     onClick={() => {
                       setPreviewBanner1(null);
-                      formFields.setValue(
+                      setValue(
                         'banner1',
                         {
                           image: {
@@ -105,7 +105,7 @@ export default function BannerInputSection({
                   <ActionIcon
                     onClick={() => {
                       setPreviewBanner2(null);
-                      formFields.setValue(
+                      setValue(
                         'banner2',
                         {
                           image: {
@@ -146,7 +146,7 @@ export default function BannerInputSection({
       <Box hidden>
         <Controller
           name='banner1.image.urlFile'
-          control={formFields.control}
+          control={control}
           rules={{
             required: 'File hoặc URL là bắt buộc',
             validate: file =>
@@ -154,7 +154,7 @@ export default function BannerInputSection({
                 ? true
                 : 'Only PNG, JPEG, or JPG files are allowed'
           }}
-          render={({ field, formState: { errors } }) => (
+          render={({ field, fieldState: { error } }) => (
             <FileInput
               id='banner1.image.urlFile'
               value={field.value}
@@ -162,7 +162,7 @@ export default function BannerInputSection({
                 field.onChange(value);
               }}
               onBlur={field.onBlur}
-              error={errors.root?.message}
+              error={error?.message}
               accept='image/png,image/jpeg,image/jpg'
             />
           )}
@@ -171,7 +171,7 @@ export default function BannerInputSection({
       <Box hidden>
         <Controller
           name='banner2.image.urlFile'
-          control={formFields.control}
+          control={control}
           rules={{
             required: 'File hoặc URL là bắt buộc',
             validate: file =>
@@ -179,7 +179,7 @@ export default function BannerInputSection({
                 ? true
                 : 'Only PNG, JPEG, or JPG files are allowed'
           }}
-          render={({ field, formState: { errors } }) => (
+          render={({ field, fieldState: { error } }) => (
             <FileInput
               id='banner2.image.urlFile'
               value={field.value}
@@ -187,7 +187,7 @@ export default function BannerInputSection({
                 field.onChange(value);
               }}
               onBlur={field.onBlur}
-              error={errors.root?.message}
+              error={error?.message}
               accept='image/png,image/jpeg,image/jpg'
             />
           )}

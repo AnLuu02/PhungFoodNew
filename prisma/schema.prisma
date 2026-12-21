@@ -352,15 +352,15 @@ model Token {
 model Address {
   id          String      @id @default(cuid())
   type        AddressType
-  provinceId  String?
-  districtId  String?
-  wardId      String?
-  province    String?
-  district    String?
-  ward        String?
-  detail      String?
-  postalCode  String?
-  fullAddress String?
+  provinceId  String
+  districtId  String
+  wardId      String
+  province    String
+  district    String
+  ward        String
+  detail      String
+  postalCode  String
+  fullAddress String
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   userId      String?     @unique
@@ -539,7 +539,7 @@ model Image {
   width            Int?
   height           Int?
   format           String?
-  altText          String?          @db.Text
+  altText          String           @default("Đang cập nhật") @db.Text
   type             ImageType        @default(OTHER)
   createdAt        DateTime?        @default(now())
   updatedAt        DateTime?        @updatedAt
@@ -555,7 +555,7 @@ model Image {
 model ImageForEntity {
   id         String     @id @default(cuid())
   order      Int?       @default(0)
-  altText    String?    @db.Text
+  altText    String     @default("Đang cập nhật") @db.Text
   type       ImageType  @default(OTHER)
   entityType EntityType @default(UNASSIGNED)
   bannerId   String?

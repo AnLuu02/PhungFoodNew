@@ -36,46 +36,43 @@ export default function OrderUpsert({
   setOpened: Dispatch<SetStateAction<boolean>>;
 }) {
   const formFields = useForm<OrderInput>({
-    resolver: zodResolver(baseOrderSchema),
-    defaultValues: {
-      id: undefined,
-      finalAmount: 0,
-      taxAmount: 0,
-      discountAmount: 0,
-      originalAmount: 0,
-      shippingAmount: 0,
-      status: OrderStatus.UNPAID,
-      userId: '',
-      paymentId: '',
-      orderItems: [],
-      delivery: {
-        address: {
-          provinceId: '',
-          districtId: '',
-          wardId: '',
-          detail: '',
-          postalCode: '',
-          fullAddress: '',
-          type: AddressType.DELIVERY,
-          province: '',
-          district: '',
-          ward: ''
-        },
-        name: '',
-        phone: '',
-        email: ''
-      }
-    }
+    resolver: zodResolver(baseOrderSchema)
+    // defaultValues: {
+    //   id: undefined,
+    //   finalAmount: 0,
+    //   taxAmount: 0,
+    //   discountAmount: 0,
+    //   originalAmount: 0,
+    //   shippingAmount: 0,
+    //   status: OrderStatus.UNPAID,
+    //   userId: '',
+    //   paymentId: '',
+    //   orderItems: [],
+    //   delivery: {
+    //     address: undefined,
+    //     name: '',
+    //     phone: '',
+    //     email: ''
+    //   }
+    // }
   });
 
+  const {
+    control,
+    reset,
+    handleSubmit,
+    watch,
+    formState: { errors, isSubmitting, isDirty }
+  } = formFields;
+
   const { fields: orderItemFields, append: appendOrderItem } = useFieldArray({
-    control: formFields.control,
+    control,
     name: 'orderItems'
   });
 
   useEffect(() => {
     if (order?.id) {
-      formFields.reset({
+      reset({
         id: order?.id,
         finalAmount: toNumber(order?.finalAmount),
         taxAmount: toNumber(order?.taxAmount),
@@ -83,18 +80,30 @@ export default function OrderUpsert({
         originalAmount: toNumber(order?.originalAmount),
         shippingAmount: toNumber(order?.shippingAmount),
         status: order?.status,
-        userId: order?.user?.id || '',
-        paymentId: order?.payment?.id || '',
-        delivery: order?.delivery as any,
+        userId: order?.user?.id,
+        paymentId: order?.payment?.id,
+        delivery: {
+          ...order?.delivery,
+          name: order?.delivery?.name ?? undefined,
+          email: order?.delivery?.email ?? undefined,
+          phone: order?.delivery?.phone ?? undefined,
+          note: order?.delivery?.note ?? undefined,
+          address: order?.delivery?.address ?? undefined
+        },
         orderItems: (order.orderItems ?? []).map(item => ({
+          ...item,
           id: item.id,
           productId: item.productId,
           quantity: item.quantity,
-          unitPrice: toNumber(item.unitPrice)
+          unitPrice: toNumber(item.unitPrice),
+          discount: toNumber(item.discount),
+          totalPrice: toNumber(item.totalPrice),
+          note: item?.note ?? undefined,
+          productImage: item?.productImage ?? undefined
         }))
       });
     }
-  }, [order, formFields.reset]);
+  }, [order, reset]);
 
   const { data: dataPayment } = api.Payment.list.useQuery({ isAll: true, view: 'option', sort: [] });
   const payment = (dataPayment?.items ?? []) as PaymentOption[];
@@ -122,7 +131,7 @@ export default function OrderUpsert({
 
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Grid>
           <GridCol span={6}>
             <Card shadow='sm' padding='lg' withBorder>
@@ -132,9 +141,9 @@ export default function OrderUpsert({
                 </Title>
                 <Button
                   variant='outline'
-                  disabled={Boolean(formFields.watch('userId'))}
+                  disabled={Boolean(watch('userId'))}
                   onClick={() => {
-                    formFields.reset({
+                    reset({
                       finalAmount: 0,
                       taxAmount: 0,
                       discountAmount: 0,
@@ -170,7 +179,7 @@ export default function OrderUpsert({
                 <Group grow>
                   <Controller
                     name='delivery.email'
-                    control={formFields.control}
+                    control={control}
                     render={({ field, fieldState }) => (
                       <TextInput
                         label='Email'
@@ -184,7 +193,7 @@ export default function OrderUpsert({
                   />
                   <Controller
                     name='delivery.name'
-                    control={formFields.control}
+                    control={control}
                     render={({ field, fieldState }) => (
                       <TextInput
                         label='Họ và tên'
@@ -199,7 +208,7 @@ export default function OrderUpsert({
                 <Group grow>
                   <Controller
                     name='delivery.phone'
-                    control={formFields.control}
+                    control={control}
                     defaultValue=''
                     render={({ field, fieldState }) => (
                       <TextInput
@@ -219,10 +228,16 @@ export default function OrderUpsert({
 
                 <Controller
                   name='delivery.note'
-                  control={formFields.control}
+                  control={control}
                   defaultValue=''
-                  render={({ field }) => (
-                    <Textarea resize='block' label='Ghi chú' placeholder='Ghi chú (tùy chọn)' {...field} />
+                  render={({ field, fieldState: { error } }) => (
+                    <Textarea
+                      resize='block'
+                      label='Ghi chú'
+                      placeholder='Ghi chú (tùy chọn)'
+                      {...field}
+                      error={error?.message}
+                    />
                   )}
                 />
               </Stack>
@@ -233,15 +248,15 @@ export default function OrderUpsert({
               <GridCol span={6}>
                 <Controller
                   name='userId'
-                  control={formFields.control}
-                  render={({ field }) => (
+                  control={control}
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       label='Khách hàng'
                       searchable
                       placeholder=' Chọn khách hàng'
                       data={users?.map(user => ({ value: user.id, label: user.name }))}
                       {...field}
-                      error={formFields.formState.errors.userId?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -249,24 +264,24 @@ export default function OrderUpsert({
               <GridCol span={6}>
                 <Controller
                   name='paymentId'
-                  control={formFields.control}
-                  render={({ field }) => (
+                  control={control}
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       {...field}
                       label='Phương thức thanh toán'
                       searchable
                       placeholder=' Chọn phương thức thanh toán'
                       data={payment?.map(p => ({ value: p.id, label: p.name }))}
-                      error={formFields.formState.errors.paymentId?.message}
+                      error={error?.message}
                     />
                   )}
                 />
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='finalAmount'
-                  render={({ field: { onChange, onBlur, value, name } }) => (
+                  render={({ field: { onChange, onBlur, value, name }, fieldState: { error } }) => (
                     <NumberInput
                       thousandSeparator=','
                       hideControls
@@ -274,20 +289,20 @@ export default function OrderUpsert({
                       readOnly
                       label='Tổng tiền (chỉ đọc)'
                       placeholder='Sẽ được tính ngay sau khi gọi món.'
-                      error={formFields.formState.errors.finalAmount?.message}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
                       name={name}
+                      error={error?.message}
                     />
                   )}
                 />
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='taxAmount'
-                  render={({ field: { onChange, onBlur, value, name } }) => (
+                  render={({ field: { onChange, onBlur, value, name }, fieldState: { error } }) => (
                     <NumberInput
                       thousandSeparator=','
                       hideControls
@@ -295,7 +310,7 @@ export default function OrderUpsert({
                       readOnly
                       label='Thuế (10%)'
                       placeholder='Sẽ được tính ngay sau khi gọi món.'
-                      error={formFields.formState.errors.taxAmount?.message}
+                      error={error?.message}
                       value={value}
                       onChange={onChange}
                       onBlur={onBlur}
@@ -307,8 +322,8 @@ export default function OrderUpsert({
               <GridCol span={4}>
                 <Controller
                   name='status'
-                  control={formFields.control}
-                  render={({ field }) => (
+                  control={control}
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       label='Trạng thái (chỉ đọc)'
                       placeholder=' Chọn trạng thái'
@@ -317,7 +332,7 @@ export default function OrderUpsert({
                         label: getStatusInfo(status as OrderStatus).label
                       }))}
                       {...field}
-                      error={formFields.formState.errors.status?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -326,9 +341,9 @@ export default function OrderUpsert({
                 Món ăn
               </Title>
               <GridCol span={12}>
-                {formFields.formState.errors.orderItems?.message && (
+                {errors.orderItems?.message && (
                   <Alert w={'100%'} variant='light' color='yellow' title='Cảnh báo' icon={<IconInfoCircle />}>
-                    {formFields.formState.errors.orderItems?.message}
+                    {errors.orderItems?.message}
                   </Alert>
                 )}
               </GridCol>
@@ -356,13 +371,7 @@ export default function OrderUpsert({
             </Grid>
           </GridCol>
         </Grid>
-        <Button
-          type='submit'
-          className='mt-4'
-          loading={formFields.formState.isSubmitting}
-          fullWidth
-          disabled={!formFields.formState.isDirty}
-        >
+        <Button type='submit' className='mt-4' loading={isSubmitting} fullWidth disabled={!isDirty}>
           Cập nhật
         </Button>
       </form>

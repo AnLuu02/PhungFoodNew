@@ -8,7 +8,7 @@ import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient, UploadedImage } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { CategorySafe, StatusImageAction, SubCategorySafe } from '~/shared';
-import { SubCategoryInput, subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
+import { SubCategoryFormValues, subCategoryFormValueSchema } from '~/shared/schema/subCategory.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
@@ -24,8 +24,8 @@ export default function SubCategoryUpsert({
 
   const categories = (categoryData?.items ?? []) as CategorySafe[];
 
-  const formFields = useForm<SubCategoryInput>({
-    resolver: zodResolver(subCategoryInputSchema),
+  const formFields = useForm<SubCategoryFormValues>({
+    resolver: zodResolver(subCategoryFormValueSchema),
     defaultValues: {
       id: undefined,
       name: '',
@@ -33,21 +33,22 @@ export default function SubCategoryUpsert({
       isActive: true,
       description: undefined,
       categoryId: undefined,
-      image: undefined
+      thumbnail: undefined
     }
   });
+  const { reset, handleSubmit, control, getValues, formState } = formFields;
 
   useEffect(() => {
     if (subCategory) {
-      formFields.reset({
+      reset({
         ...subCategory,
         categoryId: subCategory?.category?.id ?? undefined,
-        image: subCategory?.image
+        thumbnail: subCategory?.image
           ? { ...subCategory?.image, altText: subCategory?.image?.altText ?? undefined }
           : undefined
       });
     }
-  }, [subCategory, formFields.reset]);
+  }, [subCategory, reset]);
 
   const utils = api.useUtils();
   const updateMutation = api.SubCategory.upsert.useMutation({
@@ -60,9 +61,9 @@ export default function SubCategoryUpsert({
       NotifyError(e.message);
     }
   });
-  const onSubmit: SubmitHandler<SubCategoryInput> = async formData => {
-    const acceptedFiles = formFields.getValues('image.urlFile');
-    const imagePublicId = formFields.getValues('image.publicId');
+  const onSubmit: SubmitHandler<SubCategoryFormValues> = async formData => {
+    const acceptedFiles = getValues('thumbnail.image.urlFile');
+    const imagePublicId = getValues('thumbnail.image.publicId');
     let imagesToSave: UploadedImage | undefined = acceptedFiles
       ? await handleUploadFromClient(acceptedFiles, utils, {
           folder: EntityType.CATEGORY + '/' + ImageType.THUMBNAIL
@@ -70,20 +71,25 @@ export default function SubCategoryUpsert({
       : undefined;
     await updateMutation.mutateAsync({
       ...formData,
-      image: imagesToSave
+      thumbnail: imagesToSave
         ? {
-            ...imagesToSave,
             status: StatusImageAction.NEW,
             id: undefined,
-            altText: formData?.image?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
-            type: formData?.image?.type || ImageType.THUMBNAIL
+            altText: formData?.thumbnail?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
+            type: formData?.thumbnail?.type || ImageType.THUMBNAIL,
+            entityType: EntityType.CATEGORY,
+            entityId: subCategory?.id ?? '',
+            image: { ...imagesToSave }
           }
         : subCategory?.image?.id && !imagePublicId
           ? {
               id: subCategory?.image?.id,
-              altText: formData?.image?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
-              type: formData?.image?.type || ImageType.THUMBNAIL,
-              status: StatusImageAction.DELETED
+              altText: formData?.thumbnail?.altText || 'Ảnh của danh mục ' + (formData?.name || ''),
+              type: formData?.thumbnail?.type || ImageType.THUMBNAIL,
+              status: StatusImageAction.DELETED,
+              entityType: EntityType.CATEGORY,
+              entityId: subCategory?.id ?? '',
+              image: { url: '', publicId: '' }
             }
           : undefined
     });
@@ -91,7 +97,7 @@ export default function SubCategoryUpsert({
 
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Grid>
           <GridCol span={12}>
             <Grid gutter='md'>
@@ -100,15 +106,15 @@ export default function SubCategoryUpsert({
                   <Grid.Col span={12}>
                     <Controller
                       name='categoryId'
-                      control={formFields.control}
-                      render={({ field, formState: { errors } }) => (
+                      control={control}
+                      render={({ field, fieldState: { error } }) => (
                         <Select
                           disabled={isLoading}
                           label='Danh mục chính'
                           placeholder='Chọn danh mục cha'
                           data={categories.map(c => ({ value: c.id, label: c.name }))}
                           {...field}
-                          error={errors.categoryId?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -117,14 +123,14 @@ export default function SubCategoryUpsert({
                   <Grid.Col span={12}>
                     <Controller
                       name='name'
-                      control={formFields.control}
-                      render={({ field, formState: { errors } }) => (
+                      control={control}
+                      render={({ field, fieldState: { error } }) => (
                         <TextInput
                           {...field}
                           required
                           label='Tên danh mục'
                           placeholder='Ví dụ: Đồ gia dụng'
-                          error={errors.name?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -133,15 +139,15 @@ export default function SubCategoryUpsert({
                   <Grid.Col span={12}>
                     <Controller
                       name='description'
-                      control={formFields.control}
-                      render={({ field, formState: { errors } }) => (
+                      control={control}
+                      render={({ field, fieldState: { error } }) => (
                         <Textarea
                           label='Mô tả'
                           placeholder='Mô tả ngắn về danh mục này...'
                           rows={3}
                           {...field}
                           value={field?.value ?? undefined}
-                          error={errors.description?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -150,7 +156,7 @@ export default function SubCategoryUpsert({
                   <Grid.Col span={12}>
                     <Controller
                       name='isActive'
-                      control={formFields.control}
+                      control={control}
                       render={({ field }) => (
                         <Paper withBorder p='xs'>
                           <Switch
@@ -171,7 +177,7 @@ export default function SubCategoryUpsert({
                   Ảnh đại diện
                 </Text>
                 <Stack>
-                  <ThumbnailUpsert nameField='image' size={'100%'} />
+                  <ThumbnailUpsert nameField='thumbnail.image' size={'100%'} />
                   <Button
                     variant='outline'
                     size='sm'
@@ -197,9 +203,9 @@ export default function SubCategoryUpsert({
             <Button
               type='submit'
               className='mt-4'
-              loading={formFields.formState.isSubmitting}
+              loading={formState.isSubmitting}
               fullWidth
-              disabled={!formFields.formState.isDirty}
+              disabled={!formState.isDirty}
             >
               Tạo mới / Cập nhật
             </Button>

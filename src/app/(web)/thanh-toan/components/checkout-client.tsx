@@ -14,7 +14,6 @@ import {
   Title
 } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
-import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, SubmitHandler, useForm } from 'react-hook-form';
@@ -53,7 +52,6 @@ const handlePayWithVnpay = async (orderId: string) => {
 
 export default function CheckoutClient({ order }: { order: OrderDetail }) {
   const [loading, setLoading] = useState(false);
-  const { data: session } = useSession();
 
   const mutationUpdateOrder = api.Order.upsert.useMutation({
     onSuccess: async () => {
@@ -102,17 +100,20 @@ export default function CheckoutClient({ order }: { order: OrderDetail }) {
     }
   });
 
+  const { reset, handleSubmit } = formFields;
+
   useEffect(() => {
     if (order?.id && order?.delivery) {
-      formFields.reset({
+      reset({
         paymentId: order?.payment?.id,
         delivery: {
           ...order?.delivery,
-          name: order?.delivery?.name || session?.user?.name || '',
-          email: order?.delivery?.email || session?.user?.email || '',
+          name: order?.delivery?.name ?? undefined,
+          email: order?.delivery?.email ?? undefined,
           phone: order?.delivery?.phone ?? undefined,
-          note: order?.delivery?.note ?? undefined
-        } as any
+          note: order?.delivery?.note ?? undefined,
+          address: order?.delivery?.address ?? undefined
+        }
       });
     }
   }, [order]);
@@ -122,15 +123,29 @@ export default function CheckoutClient({ order }: { order: OrderDetail }) {
     if (order) {
       await mutationUpdateOrder.mutateAsync({
         ...order,
+        userId: order?.user?.id,
         paymentId: formData.paymentId,
-        delivery: formData.delivery
-      } as any);
+        delivery: formData.delivery,
+        originalAmount: toNumber(order?.originalAmount),
+        discountAmount: toNumber(order?.discountAmount),
+        shippingAmount: toNumber(order?.shippingAmount),
+        taxAmount: toNumber(order?.taxAmount),
+        finalAmount: toNumber(order?.discountAmount),
+        orderItems: (order?.orderItems ?? []).map(or => ({
+          ...or,
+          note: or?.note ?? undefined,
+          productImage: or?.productImage ?? undefined,
+          discount: toNumber(or.discount),
+          unitPrice: toNumber(or.unitPrice),
+          totalPrice: toNumber(or.totalPrice)
+        }))
+      });
     }
   };
 
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Grid>
           <GridCol span={{ base: 12, sm: 6, md: 8, lg: 4 }} className='h-fit'>
             <DeliveryCard />

@@ -8,7 +8,7 @@ import {
   requirePermission
 } from '~/server/api/trpc';
 import { viewPresetSchema } from '~/shared';
-import { productFromDbSchema } from '~/shared/schema/product.schema';
+import { productInputSchema } from '~/shared/schema/product.schema';
 import { productSearchParamSchema } from './product.schema';
 import { PRODUCT_DETAIL_SELECT } from './product.select';
 import {
@@ -66,7 +66,7 @@ export const productRouter = createTRPCRouter({
     .use(requirePermission('update:product'))
     .use(requirePermission('create:product'))
     .use(activityLogger)
-    .input(productFromDbSchema)
+    .input(productInputSchema)
     .mutation(async ({ ctx, input }) => await upsertProductService(ctx.db, input)),
 
   softDelete: publicProcedure

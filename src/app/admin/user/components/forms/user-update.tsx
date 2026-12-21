@@ -17,7 +17,7 @@ import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { RoleOption } from '~/server/modules/role';
 import { StatusImageAction, TRPCErrorCode, UserDetail } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { UserUpdateInput, userUpdateInputSchema } from '~/shared/schema/user.schema';
+import { UserUpdateFormValues, userUpdateFormValueSchema } from '~/shared/schema/user.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
@@ -36,26 +36,15 @@ export default function UserUpdate({
   const { data: session } = useSession();
 
   const pathname = usePathname();
-  const formFields = useForm<UserUpdateInput>({
-    resolver: zodResolver(userUpdateInputSchema),
-    defaultValues: {
-      id: '',
-      name: '',
-      email: '',
-      avatarImage: undefined,
-      gender: Gender.OTHER,
-      dateOfBirth: new Date('2000-01-01'),
-      isActive: true,
-      phone: '',
-      roleId: '',
-      address: undefined,
-      pointUser: 0
-    }
+  const formFields = useForm<UserUpdateFormValues>({
+    resolver: zodResolver(userUpdateFormValueSchema)
   });
+
+  const { getValues, setValue, reset, watch, formState, handleSubmit, control } = formFields;
 
   useEffect(() => {
     if (user?.id) {
-      formFields.reset({
+      reset({
         ...user,
         dateOfBirth: user?.dateOfBirth ?? undefined,
         gender: user?.gender ?? undefined,
@@ -64,16 +53,19 @@ export default function UserUpdate({
         avatarImage: user?.avatarImage
           ? {
               ...user?.avatarImage,
-              url: user?.avatarImage?.url || '',
-              publicId: user?.avatarImage?.publicId || '',
               altText: user?.avatarAltText || 'Ảnh đại diện của ' + user?.name,
-              type: ImageType.THUMBNAIL
+              type: ImageType.THUMBNAIL,
+              status: StatusImageAction.EXISTING,
+              image: {
+                url: user?.avatarImage?.url || '',
+                publicId: user?.avatarImage?.publicId || ''
+              }
             }
           : undefined,
-        address: user?.address as any
+        address: user?.address ?? undefined
       });
     }
-  }, [user, formFields.reset]);
+  }, [user, reset]);
   const utils = api.useUtils();
   const upsertMutation = api.User.admin.update.useMutation({
     onSuccess: () => {
@@ -91,27 +83,34 @@ export default function UserUpdate({
     }
   });
 
-  const onSubmit: SubmitHandler<UserUpdateInput> = async formData => {
-    const imageFile = formFields.getValues('avatarImage.urlFile');
-    const imagePublicId = formFields.getValues('avatarImage.publicId');
+  const onSubmit: SubmitHandler<UserUpdateFormValues> = async formData => {
+    const imageFile = getValues('avatarImage.image.urlFile');
+    const imagePublicId = getValues('avatarImage.image.publicId');
     const imageToSave = await handleUploadFromClient(imageFile, utils, {
       folder: EntityType.USER + '/' + ImageType.THUMBNAIL
     });
     await upsertMutation.mutateAsync({
       ...formData,
+      id: user?.id ?? '',
       avatarImage: imageToSave
         ? {
-            ...imageToSave,
             status: StatusImageAction.NEW,
             id: undefined,
+            entityId: user?.id,
+            entityType: EntityType.USER,
             altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || formData?.email),
-            type: formData?.avatarImage?.type || ImageType.THUMBNAIL
+            type: formData?.avatarImage?.type || ImageType.THUMBNAIL,
+            image: { ...imageToSave }
           }
         : user?.avatarImage?.id && !imagePublicId
           ? {
               id: user?.avatarImage?.id,
-              altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || formData?.email),
-              status: StatusImageAction.DELETED
+              altText: '',
+              entityId: user?.id,
+              entityType: EntityType.USER,
+              type: formData?.avatarImage?.type || ImageType.THUMBNAIL,
+              status: StatusImageAction.DELETED,
+              image: { url: '', publicId: '' }
             }
           : undefined
     });
@@ -122,19 +121,19 @@ export default function UserUpdate({
     sort: []
   });
   const roles = (fetchRoles?.items ?? []) as RoleOption[];
-  const [pointUserValue] = useDebouncedValue(formFields.watch('pointUser'), 500);
+  const [pointUserValue] = useDebouncedValue(watch('pointUser'), 500);
 
   useEffect(() => {
     const level = Object.values(INFO_LEVEL_USER).find(
       level => level.minPoint <= pointUserValue && level.maxPoint >= pointUserValue
     );
-    formFields.setValue('level', level?.key || UserLevel.BRONZE);
+    setValue('level', level?.key || UserLevel.BRONZE);
   }, [pointUserValue]);
 
   if (rolesLoading) return <ModalUpsertSkeleton />;
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Grid>
           <GridCol span={9}>
             <Grid gutter='md'>
@@ -147,15 +146,15 @@ export default function UserUpdate({
               )}
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='name'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <TextInput
                       {...field}
                       required
                       label='Tên'
                       placeholder='Nhập tên người dùng'
-                      error={errors.name?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -163,9 +162,9 @@ export default function UserUpdate({
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='email'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <TextInput
                       {...field}
                       type='email'
@@ -173,7 +172,7 @@ export default function UserUpdate({
                       leftSection={<IconMail size={18} stroke={1.5} />}
                       label='Email'
                       placeholder='Nhập email người dùng'
-                      error={errors.email?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -181,15 +180,15 @@ export default function UserUpdate({
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='phone'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <TextInput
                       {...field}
                       label='Số điện thoại'
                       leftSection={<IconPhone size={18} stroke={1.5} />}
                       placeholder='Nhập số điện thoại người dùng'
-                      error={errors.phone?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -197,9 +196,9 @@ export default function UserUpdate({
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='roleId'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       label='Vai trò'
                       searchable
@@ -213,7 +212,7 @@ export default function UserUpdate({
                           disabled: role.name === 'ADMIN'
                         })) || []
                       }
-                      error={errors.roleId?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -221,9 +220,9 @@ export default function UserUpdate({
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='dateOfBirth'
-                  render={({ field, formState: { errors } }) => {
+                  render={({ field, fieldState: { error } }) => {
                     const dateValue = field.value ? new Date(field.value) : null;
                     return (
                       <DateTimePicker
@@ -241,9 +240,9 @@ export default function UserUpdate({
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='gender'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       placeholder='Giới tính'
                       searchable
@@ -263,10 +262,10 @@ export default function UserUpdate({
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name={`pointUser`}
                   defaultValue={0}
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <NumberInput
                       {...field}
                       disabled={session?.user.role !== UserRole.ADMIN}
@@ -274,16 +273,16 @@ export default function UserUpdate({
                       min={0}
                       label='Điểm tích lũy'
                       placeholder='Nhập điểm tích lũy'
-                      error={errors?.pointUser?.message}
+                      error={error?.message}
                     />
                   )}
                 />
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name={`level`}
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       {...field}
                       disabled={session?.user.role !== UserRole.ADMIN}
@@ -294,7 +293,7 @@ export default function UserUpdate({
                       }
                       label='Cấp độ'
                       placeholder='Chọn cấp độ'
-                      error={errors?.pointUser?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -303,9 +302,9 @@ export default function UserUpdate({
                 <>
                   <GridCol span={4}>
                     <Controller
-                      control={formFields.control}
+                      control={control}
                       name={`isActive`}
-                      render={({ field, formState: { errors } }) => (
+                      render={({ field, fieldState: { error } }) => (
                         <Switch
                           name={field.name}
                           checked={field.value}
@@ -313,7 +312,7 @@ export default function UserUpdate({
                           onBlur={field.onBlur}
                           disabled={session?.user.role !== UserRole.ADMIN}
                           label='Trạng thái'
-                          error={errors?.isActive?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -325,8 +324,8 @@ export default function UserUpdate({
                 <Button
                   type='submit'
                   className='mt-4'
-                  loading={formFields.formState.isSubmitting}
-                  disabled={!formFields.formState.isDirty}
+                  loading={formState.isSubmitting}
+                  disabled={!formState.isDirty}
                   fullWidth
                 >
                   Tạo mới / Cập nhật
@@ -339,7 +338,7 @@ export default function UserUpdate({
               Ảnh đại diện
             </Text>
             <Stack>
-              <ThumbnailUpsert nameField={'avatarImage'} size={'100%'} />
+              <ThumbnailUpsert nameField={'avatarImage.image'} size={'100%'} />
               <Button
                 variant='outline'
                 size='sm'

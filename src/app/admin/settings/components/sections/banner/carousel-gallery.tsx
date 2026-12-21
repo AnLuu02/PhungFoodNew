@@ -18,11 +18,11 @@ export const CarouselGallery = ({
   galleries?: UploadImageInput[];
   mode?: 'view' | 'edit';
 }) => {
-  const formFields = useFormContext();
+  const { watch, control, setValue } = useFormContext();
   const [galleryAddition, setGalleryAddition] = useState<ImageAddition[] | null>(null);
   const [delPublicIds, serDelPublicIds] = useState<string[]>([]);
-  const galleryFromDb = formFields.watch('gallery') as BannerDetail['imageForEntities'];
-  const galleryFileInput = formFields.watch('galleryInput');
+  const galleryFromDb = watch('gallery') as BannerDetail['imageForEntities'];
+  const galleryFileInput = watch('galleryInput');
 
   useEffect(() => {
     const currentData = mode == 'edit' ? galleryFromDb : galleries;
@@ -57,10 +57,10 @@ export const CarouselGallery = ({
   useEffect(() => {
     if (mode == 'edit') {
       if (galleryAddition) {
-        formFields.setValue('galleryInput', galleryAddition?.map(({ image: { file } }) => file).filter(Boolean));
+        setValue('galleryInput', galleryAddition?.map(({ image: { file } }) => file).filter(Boolean));
       } else {
         setGalleryAddition(null);
-        formFields.setValue('galleryInput', null);
+        setValue('galleryInput', null);
       }
     }
   }, [galleryAddition]);
@@ -137,7 +137,7 @@ export const CarouselGallery = ({
         <Box hidden>
           <Controller
             name='galleryInput'
-            control={formFields.control}
+            control={control}
             rules={{
               required: 'File hoặc URL là bắt buộc',
               validate: files =>
@@ -145,7 +145,7 @@ export const CarouselGallery = ({
                   ? true
                   : 'Only PNG, JPEG, or JPG files are allowed'
             }}
-            render={({ field, formState: { errors } }) => (
+            render={({ field, fieldState: { error } }) => (
               <FileInput
                 id='galleryInput'
                 leftSection={<ActionIcon size='xs' color='gray' variant='transparent' component={IconFile} />}
@@ -161,8 +161,8 @@ export const CarouselGallery = ({
                   ]);
                 }}
                 onBlur={field.onBlur}
-                error={errors.root?.message}
                 accept='image/png,image/jpeg,image/jpg'
+                error={error?.message}
                 multiple
               />
             )}

@@ -99,7 +99,12 @@ export const authOptions: NextAuthOptions = {
               avatarImage: image
                 ? {
                     status: StatusImageAction.NEW,
-                    url: image,
+                    entityId: '',
+                    entityType: EntityType.USER,
+                    image: {
+                      url: image,
+                      publicId: ''
+                    },
                     type: ImageType.THUMBNAIL,
                     altText: `Ảnh ${user?.name}`
                   }

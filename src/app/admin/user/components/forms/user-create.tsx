@@ -16,7 +16,7 @@ import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { RoleOption } from '~/server/modules/role';
 import { StatusImageAction, TRPCErrorCode } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { AdminUserCreateInput, adminUserCreateInputSchema } from '~/shared/schema/user.schema';
+import { AdminUserCreateFormValues, adminUserCreateFormValueSchema } from '~/shared/schema/user.schema';
 import { api } from '~/trpc/react';
 
 export default function UserCreate({ onClose }: { onClose: () => void }) {
@@ -30,22 +30,11 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
   });
 
   const pathname = usePathname();
-  const formFields = useForm<AdminUserCreateInput>({
-    resolver: zodResolver(adminUserCreateInputSchema),
-    defaultValues: {
-      id: undefined,
-      name: undefined,
-      email: undefined,
-      avatarImage: undefined,
-      gender: undefined,
-      dateOfBirth: undefined,
-      isActive: true,
-      phone: undefined,
-      roleId: undefined,
-      address: undefined,
-      pointUser: 0
-    }
+  const formFields = useForm<AdminUserCreateFormValues>({
+    resolver: zodResolver(adminUserCreateFormValueSchema)
   });
+
+  const { control, getValues, setValue, watch, handleSubmit, formState } = formFields;
 
   const utils = api.useUtils();
   const upsertMutation = api.User.admin.create.useMutation({
@@ -64,8 +53,8 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
     }
   });
 
-  const onSubmit: SubmitHandler<AdminUserCreateInput> = async formData => {
-    const imageFile = formFields.getValues('avatarImage.urlFile');
+  const onSubmit: SubmitHandler<AdminUserCreateFormValues> = async formData => {
+    const imageFile = getValues('avatarImage.image.urlFile');
     const imageToSave = await handleUploadFromClient(imageFile, utils, {
       folder: EntityType.USER + '/' + ImageType.THUMBNAIL
     });
@@ -73,11 +62,13 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
       ...formData,
       avatarImage: imageToSave
         ? {
-            ...imageToSave,
             status: StatusImageAction.NEW,
             id: undefined,
-            altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || ''),
-            type: formData?.avatarImage?.type || ImageType.THUMBNAIL
+            entityId: '',
+            entityType: EntityType.USER,
+            altText: formData?.avatarImage?.altText || 'Ảnh đại diện của ' + (formData?.name || formData?.email),
+            type: formData?.avatarImage?.type || ImageType.THUMBNAIL,
+            image: { ...imageToSave }
           }
         : undefined
     });
@@ -88,18 +79,18 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
     sort: []
   });
   const roles = (fetchRoles?.items ?? []) as RoleOption[];
-  const [pointUserValue] = useDebouncedValue(formFields.watch('pointUser'), 500);
+  const [pointUserValue] = useDebouncedValue(watch('pointUser'), 500);
 
   useEffect(() => {
     const level = Object.values(INFO_LEVEL_USER).find(
       level => level.minPoint <= pointUserValue && level.maxPoint >= pointUserValue
     );
-    formFields.setValue('level', level?.key || UserLevel.BRONZE);
+    setValue('level', level?.key || UserLevel.BRONZE);
   }, [pointUserValue]);
 
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Grid>
           <GridCol span={9}>
             <Grid gutter='md'>
@@ -112,15 +103,15 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
               )}
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='name'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <TextInput
                       {...field}
                       required
                       label='Tên'
                       placeholder='Nhập tên người dùng'
-                      error={errors.name?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -128,9 +119,9 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='email'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <TextInput
                       {...field}
                       type='email'
@@ -138,7 +129,7 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                       leftSection={<IconMail size={18} stroke={1.5} />}
                       label='Email'
                       placeholder='Nhập email người dùng'
-                      error={errors.email?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -146,15 +137,15 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='phone'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <TextInput
                       {...field}
                       label='Số điện thoại'
                       leftSection={<IconPhone size={18} stroke={1.5} />}
                       placeholder='Nhập số điện thoại người dùng'
-                      error={errors.phone?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -162,9 +153,9 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='roleId'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       label='Vai trò'
                       searchable
@@ -178,7 +169,7 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                           disabled: role.name === 'ADMIN'
                         })) || []
                       }
-                      error={errors.roleId?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -186,9 +177,9 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
 
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='dateOfBirth'
-                  render={({ field, formState: { errors } }) => {
+                  render={({ field, fieldState: { error } }) => {
                     const dateValue = field.value ? new Date(field.value) : null;
                     return (
                       <DateTimePicker
@@ -206,9 +197,9 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name='gender'
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       placeholder='Giới tính'
                       searchable
@@ -228,10 +219,10 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name={`pointUser`}
                   defaultValue={0}
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <NumberInput
                       {...field}
                       disabled={session?.user.role !== UserRole.ADMIN}
@@ -239,16 +230,16 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                       min={0}
                       label='Điểm tích lũy'
                       placeholder='Nhập điểm tích lũy'
-                      error={errors?.pointUser?.message}
+                      error={error?.message}
                     />
                   )}
                 />
               </GridCol>
               <GridCol span={4}>
                 <Controller
-                  control={formFields.control}
+                  control={control}
                   name={`level`}
-                  render={({ field, formState: { errors } }) => (
+                  render={({ field, fieldState: { error } }) => (
                     <Select
                       {...field}
                       disabled={session?.user.role !== UserRole.ADMIN}
@@ -259,7 +250,7 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                       }
                       label='Cấp độ'
                       placeholder='Chọn cấp độ'
-                      error={errors?.pointUser?.message}
+                      error={error?.message}
                     />
                   )}
                 />
@@ -268,9 +259,9 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                 <>
                   <GridCol span={4}>
                     <Controller
-                      control={formFields.control}
+                      control={control}
                       name={`isActive`}
-                      render={({ field, formState: { errors } }) => (
+                      render={({ field, fieldState: { error } }) => (
                         <Switch
                           name={field.name}
                           checked={field.value}
@@ -278,7 +269,7 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                           onBlur={field.onBlur}
                           disabled={session?.user.role !== UserRole.ADMIN}
                           label='Trạng thái'
-                          error={errors?.isActive?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -290,8 +281,8 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
                 <Button
                   type='submit'
                   className='mt-4'
-                  loading={formFields.formState.isSubmitting}
-                  disabled={!formFields.formState.isDirty}
+                  loading={formState.isSubmitting}
+                  disabled={!formState.isDirty}
                   fullWidth
                 >
                   Tạo mới / Cập nhật
@@ -304,7 +295,7 @@ export default function UserCreate({ onClose }: { onClose: () => void }) {
               Ảnh đại diện
             </Text>
             <Stack>
-              <ThumbnailUpsert nameField={'avatarImage'} size={'100%'} />
+              <ThumbnailUpsert nameField={'avatarImage.image'} size={'100%'} />
               {/* <Button
                 variant='outline'
                 size='sm'

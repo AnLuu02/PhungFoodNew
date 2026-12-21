@@ -1,4 +1,4 @@
-import { ImageType, Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { ManageTagVi } from '~/lib/utils/create-tag-vi';
 import {
@@ -8,7 +8,7 @@ import {
   SubCategoryOption,
   SubCategorySafe
 } from '~/shared';
-import { ImageFormValues } from '~/shared/schema/image.schema';
+import { ImageInput } from '~/shared/schema/image.schema';
 import { SubCategoryInput } from '~/shared/schema/subCategory.schema';
 import { ListSubCategoryInput } from './sub-category.schema';
 import {
@@ -133,11 +133,11 @@ export const getByIdOrTagService = async (db: PrismaClient, key: string): Promis
 };
 
 export const upsertSubCategoryService = async (db: PrismaClient, input: SubCategoryInput) => {
-  const { id, image, categoryId, ...data } = input;
-  let imageDb: ImageFormValues | undefined, statusFromReq;
-  if (image?.status) {
-    const { status, ...rest } = image;
-    imageDb = rest;
+  const { id, thumbnail, categoryId, ...data } = input;
+  let imageDb: ImageInput | undefined, statusFromReq;
+  if (thumbnail?.status) {
+    const { status, ...rest } = thumbnail;
+    imageDb = { ...rest.image, altText: rest.altText, type: rest.type };
     statusFromReq = status;
   }
   const existed = id
@@ -173,12 +173,7 @@ export const upsertSubCategoryService = async (db: PrismaClient, input: SubCateg
                 where: {
                   publicId: imageDb?.publicId ?? undefined
                 },
-                create: {
-                  ...(imageDb ?? {}),
-                  url: imageDb?.url || '',
-                  altText: imageDb?.altText || 'Ảnh của danh mục ' + (data?.name || ''),
-                  type: imageDb?.type || ImageType.THUMBNAIL
-                }
+                create: imageDb
               }
             }
           : undefined
@@ -201,12 +196,7 @@ export const upsertSubCategoryService = async (db: PrismaClient, input: SubCateg
                   where: {
                     publicId: imageDb.publicId ?? undefined
                   },
-                  create: {
-                    ...imageDb,
-                    url: imageDb?.url || '',
-                    altText: imageDb?.altText || 'Ảnh của danh mục ' + (data?.name || ''),
-                    type: imageDb?.type || ImageType.THUMBNAIL
-                  }
+                  create: imageDb
                 }
               }
             : undefined

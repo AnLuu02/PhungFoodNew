@@ -50,6 +50,9 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
       type: undefined
     }
   });
+
+  const { control, handleSubmit, formState } = formFields;
+
   const utils = api.useUtils();
   const connectImageFromLibraryMutation = api.Images.connectedEntity.useMutation({
     onSuccess: () => {
@@ -93,7 +96,7 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
       zIndex={1000}
     >
       <FormProvider {...formFields}>
-        <form onSubmit={formFields.handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           {connectedState.mode === 'connect' ? (
             <>
               <SimpleGrid cols={2}>
@@ -104,7 +107,7 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
                   <GridCol span={12}>
                     <Controller
                       name='altText'
-                      control={formFields.control}
+                      control={control}
                       render={({ field }) => (
                         <Textarea
                           label='Alt Text'
@@ -118,7 +121,7 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
                   <GridCol span={12}>
                     <Controller
                       name='type'
-                      control={formFields.control}
+                      control={control}
                       defaultValue={connectedState.imageType}
                       render={({ field }) => (
                         <Select
@@ -146,7 +149,7 @@ export function ImageConnectedInfoModal({ connectedState, onClose }: UploadModal
             <Button variant='danger' onClick={onClose}>
               Hủy bỏ
             </Button>
-            <Button type='submit' loading={formFields.formState.isSubmitting}>
+            <Button type='submit' loading={formState.isSubmitting}>
               {connectedState.mode === 'connect' ? 'Kết nối' : 'Ngắt kết nối'}
             </Button>
           </Group>

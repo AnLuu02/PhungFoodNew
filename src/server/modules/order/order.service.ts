@@ -147,9 +147,9 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
             ...delivery,
             id: undefined,
             address: {
-              create: delivery
+              create: delivery?.address
                 ? {
-                    ...delivery.address,
+                    ...delivery?.address,
                     id: undefined,
                     type: AddressType.DELIVERY
                   }
@@ -189,9 +189,9 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
               ...delivery,
               id: undefined,
               address: {
-                create: delivery
+                create: delivery?.address
                   ? {
-                      ...delivery.address,
+                      ...delivery?.address,
                       id: undefined,
                       type: AddressType.DELIVERY
                     }
@@ -200,23 +200,25 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
             },
             update: {
               ...delivery,
-              address: {
-                upsert: {
-                  where: {
-                    id: delivery?.address?.id || ''
-                  },
-                  create: {
-                    ...delivery?.address,
-                    type: AddressType.DELIVERY,
-                    id: undefined
-                  },
-                  update: {
-                    ...delivery?.address,
-                    type: AddressType.DELIVERY,
-                    id: delivery?.address?.id || ''
+              address: delivery?.address
+                ? {
+                    upsert: {
+                      where: {
+                        id: delivery?.address?.id || ''
+                      },
+                      create: {
+                        ...delivery?.address,
+                        type: AddressType.DELIVERY,
+                        id: undefined
+                      },
+                      update: {
+                        ...delivery?.address,
+                        type: AddressType.DELIVERY,
+                        id: delivery?.address?.id || ''
+                      }
+                    }
                   }
-                }
-              }
+                : undefined
             }
           }
         }
@@ -297,6 +299,7 @@ export const upsertOrderService = async (db: PrismaClient, input: OrderInput) =>
     }
   };
 };
+
 export const updateOrderService = async (
   db: PrismaClient,
   input: {

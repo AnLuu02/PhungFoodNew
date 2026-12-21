@@ -17,7 +17,7 @@ import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 
-import { ProfileBasicInput, profileBasicSchema } from '~/shared/schema/user.schema';
+import { ProfileBasicFormValues, profileBasicFormValueSchema } from '~/shared/schema/user.schema';
 
 import { StatusImageAction, UploadImageInput, UserDetail } from '~/shared';
 
@@ -32,8 +32,8 @@ type Props = {
 export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
   const utils = api.useUtils();
 
-  const form = useForm<ProfileBasicInput>({
-    resolver: zodResolver(profileBasicSchema),
+  const form = useForm<ProfileBasicFormValues>({
+    resolver: zodResolver(profileBasicFormValueSchema),
     mode: 'onBlur'
   });
 
@@ -57,11 +57,15 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
       dateOfBirth: user?.dateOfBirth ?? undefined,
       avatarImage: user.avatarImage
         ? {
-            ...user.avatarImage,
-            url: user.avatarImage.url || '',
-            publicId: user.avatarImage.publicId || '',
+            entityId: '',
+            entityType: EntityType.USER,
             altText: user?.avatarAltText || `Ảnh đại diện của ${user.name}`,
-            type: ImageType.THUMBNAIL
+            type: ImageType.THUMBNAIL,
+            image: {
+              ...user.avatarImage,
+              url: user.avatarImage.url || '',
+              publicId: user.avatarImage.publicId || ''
+            }
           }
         : undefined
     });
@@ -80,11 +84,11 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
     }
   });
 
-  const onSubmit: SubmitHandler<ProfileBasicInput> = async data => {
+  const onSubmit: SubmitHandler<ProfileBasicFormValues> = async data => {
     try {
-      const imageFile = getValues('avatarImage.urlFile');
+      const imageFile = getValues('avatarImage.image.urlFile');
 
-      const imagePublicId = getValues('avatarImage.publicId');
+      const imagePublicId = getValues('avatarImage.image.publicId');
 
       const imageToSave = await handleUploadFromClient(imageFile, utils, {
         folder: `${EntityType.USER}/${ImageType.THUMBNAIL}`
@@ -98,8 +102,8 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
         altText: user?.avatarAltText || `Ảnh đại diện của ${data.name}`,
         status: StatusImageAction.EXISTING,
         image: {
-          url: data.avatarImage?.url ?? '',
-          publicId: data.avatarImage?.publicId ?? ''
+          url: data.avatarImage?.image?.url ?? '',
+          publicId: data.avatarImage?.image?.publicId ?? ''
         }
       };
 
@@ -108,20 +112,18 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
         avatarImage.image = {
           ...imageToSave
         };
-      } else if (user.avatarImage?.id && !imagePublicId && !data.avatarImage?.url) {
+      } else if (user.avatarImage?.id && !imagePublicId && !data.avatarImage?.image?.url) {
         avatarImage.status = StatusImageAction.DELETED;
       } else {
         avatarImage.status = StatusImageAction.EXISTING;
       }
-
-      const { image, ...rest } = avatarImage;
 
       await updateMutation.mutateAsync({
         name: data.name,
         phone: data.phone,
         dateOfBirth: data.dateOfBirth,
         gender: data.gender,
-        avatarImage: { ...rest, ...image }
+        avatarImage
       });
     } catch (error) {
       NotifyError(error instanceof Error ? error.message : 'Không thể cập nhật thông tin.');
@@ -135,7 +137,7 @@ export default function ProfileBasicForm({ user, onDirtyChange }: Props) {
           <Paper withBorder radius='lg' p='md'>
             <Group align='center' gap='md'>
               <Box className='w-24 shrink-0'>
-                <ThumbnailUpsert nameField='avatarImage' size='100%' />
+                <ThumbnailUpsert nameField='avatarImage.image' size='100%' />
               </Box>
 
               <Stack gap={4}>

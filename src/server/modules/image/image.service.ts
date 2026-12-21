@@ -311,13 +311,14 @@ export const uploadThumbnailImageService = async (db: PrismaClient, input: Uploa
 };
 
 export const checkExistingImageService = async (db: PrismaClient, input: { publicId: string }) => {
+  const { publicId } = input;
   const existingImage = await db.image.findUnique({
-    where: { publicId: input.publicId }
+    where: { publicId }
   });
 
   return {
     exists: !!existingImage,
-    image: existingImage ?? null
+    image: existingImage ? { ...existingImage, publicId } : null
   };
 };
 

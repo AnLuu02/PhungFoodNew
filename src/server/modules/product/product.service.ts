@@ -13,7 +13,7 @@ import {
   ViewPreset
 } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
-import { ProductFromDb } from '~/shared/schema/product.schema';
+import { ProductInput } from '~/shared/schema/product.schema';
 import { ProductSearchParam } from './product.schema';
 import { PRODUCT_DETAIL_SELECT, PRODUCT_OPTION_SELECT, PRODUCT_SAFE_SELECT } from './product.select';
 
@@ -372,7 +372,7 @@ export const listInfiniteProductService = async (
   };
 };
 
-export const upsertProductService = async (db: PrismaClient, input: ProductFromDb) => {
+export const upsertProductService = async (db: PrismaClient, input: ProductInput) => {
   const { id, subCategoryId, imageForEntities, ...data } = input;
   const existed = id
     ? await db.product.findUnique({
@@ -517,7 +517,7 @@ export const upsertProductService = async (db: PrismaClient, input: ProductFromD
   };
 };
 
-export const createProductService = async (db: PrismaClient, input: ProductFromDb) => {
+export const createProductService = async (db: PrismaClient, input: ProductInput) => {
   const { id, subCategoryId, imageForEntities, ...data } = input;
   const existed = id
     ? await db.product.findUnique({

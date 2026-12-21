@@ -26,7 +26,7 @@ import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
 import { MaterialOption, ProductDetail, StatusImageAction, SubCategoryDetail, UploadImageInput } from '~/shared';
-import { ProductInput, productInputSchema } from '~/shared/schema/product.schema';
+import { ProductFormValues, productFormValueSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 
@@ -46,8 +46,8 @@ export default function ProductUpsert({
   const subCategories = (subCategoryData?.items ?? []) as SubCategoryDetail[];
   const materials = (fetchMaterials?.items ?? []) as MaterialOption[];
 
-  const formFields = useForm<ProductInput>({
-    resolver: zodResolver(productInputSchema),
+  const formFields = useForm<ProductFormValues>({
+    resolver: zodResolver(productFormValueSchema),
     defaultValues: {
       id: undefined,
       name: '',
@@ -72,6 +72,8 @@ export default function ProductUpsert({
     mode: 'onChange'
   });
 
+  const { reset, control, handleSubmit, getValues, setValue, formState } = formFields;
+
   const { thumbnail, gallery } = useMemo(() => {
     return (product?.imageForEntities ?? []).reduce(
       (acc: { thumbnail?: UploadImageInput; gallery: UploadImageInput[] }, item) => {
@@ -80,6 +82,7 @@ export default function ProductUpsert({
           status: StatusImageAction.EXISTING,
           entityId: product?.id ?? '',
           entityType: EntityType.PRODUCT,
+          altText: item?.altText ?? '',
           image: {
             ...item.image,
             publicId: item?.image?.publicId ?? ''
@@ -96,7 +99,7 @@ export default function ProductUpsert({
 
   useEffect(() => {
     if (product) {
-      formFields.reset({
+      reset({
         ...product,
         price: toNumber(product?.price, 0),
         discount: toNumber(product?.discount, 0),
@@ -110,7 +113,7 @@ export default function ProductUpsert({
         gallery
       });
     }
-  }, [product, formFields.reset, thumbnail, gallery]);
+  }, [product, reset, thumbnail, gallery]);
 
   const utils = api.useUtils();
   const updateMutation = api.Product.upsert.useMutation({
@@ -124,10 +127,10 @@ export default function ProductUpsert({
     }
   });
 
-  const onSubmit: SubmitHandler<ProductInput> = async formData => {
-    const thumbnailFile = formFields.getValues('thumbnail.image.urlFile');
-    const thumbnailPublicId = formFields.getValues('thumbnail.image.publicId');
-    const galleryInputFile = formFields.getValues('galleryInput');
+  const onSubmit: SubmitHandler<ProductFormValues> = async formData => {
+    const thumbnailFile = getValues('thumbnail.image.urlFile');
+    const thumbnailPublicId = getValues('thumbnail.image.publicId');
+    const galleryInputFile = getValues('galleryInput');
     const thumbnailToSave = thumbnailFile
       ? await handleUploadFromClient(thumbnailFile, utils, {
           folder: EntityType.PRODUCT + '/' + ImageType.THUMBNAIL
@@ -230,7 +233,7 @@ export default function ProductUpsert({
   useEffect(() => {
     const handleSubmitForm = (e: KeyboardEvent) => {
       if (e.key === 'Enter') {
-        formFields.handleSubmit(onSubmit)();
+        handleSubmit(onSubmit)();
       }
     };
     window.addEventListener('keypress', handleSubmitForm);
@@ -240,7 +243,7 @@ export default function ProductUpsert({
   }, []);
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)} className='w-full'>
+      <form onSubmit={handleSubmit(onSubmit)} className='w-full'>
         <Grid w={'100%'}>
           <GridCol span={6}>
             <Stack>
@@ -290,23 +293,18 @@ export default function ProductUpsert({
           </GridCol>
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='name'
-              render={({ field, formState: { errors } }) => (
-                <TextInput
-                  {...field}
-                  label='Tên sản phẩm'
-                  placeholder='Nhập tên sản phẩm'
-                  error={errors.name?.message}
-                />
+              render={({ field, fieldState: { error } }) => (
+                <TextInput {...field} label='Tên sản phẩm' placeholder='Nhập tên sản phẩm' error={error?.message} />
               )}
             />
           </Grid.Col>
           <Grid.Col span={6}>
             <Controller
               name='subCategoryId'
-              control={formFields.control}
-              render={({ field, formState: { errors } }) => (
+              control={control}
+              render={({ field, fieldState: { error } }) => (
                 <Select
                   label='Danh mục'
                   placeholder=' Chọn danh mục'
@@ -318,7 +316,7 @@ export default function ProductUpsert({
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
-                  error={errors.subCategoryId?.message}
+                  error={error?.message}
                 />
               )}
             />
@@ -327,8 +325,8 @@ export default function ProductUpsert({
           <Grid.Col span={6}>
             <Controller
               name='materials'
-              control={formFields.control}
-              render={({ field, formState: { errors } }) => (
+              control={control}
+              render={({ field, fieldState: { error } }) => (
                 <MultiSelect
                   label='Nguyên liệu'
                   placeholder='Chọn nguyên liệu'
@@ -340,7 +338,7 @@ export default function ProductUpsert({
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
-                  error={errors.materials?.message}
+                  error={error?.message}
                 />
               )}
             />
@@ -348,15 +346,15 @@ export default function ProductUpsert({
 
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='price'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <NumberInput
                   thousandSeparator=','
                   hideControls
                   label='Giá tiền'
                   placeholder='Nhập giá tiền'
-                  error={errors.price?.message}
+                  error={error?.message}
                   {...field}
                 />
               )}
@@ -364,15 +362,15 @@ export default function ProductUpsert({
           </Grid.Col>
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='discount'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <NumberInput
                   thousandSeparator=','
                   hideControls
                   label='Giảm giá'
                   placeholder='Nhập giảm giá'
-                  error={errors.discount?.message}
+                  error={error?.message}
                   {...field}
                 />
               )}
@@ -380,9 +378,9 @@ export default function ProductUpsert({
           </Grid.Col>
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='region'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <Select
                   label='Vùng miền'
                   placeholder='Chọn vùng miền'
@@ -394,7 +392,7 @@ export default function ProductUpsert({
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}
-                  error={errors.region?.message}
+                  error={error?.message}
                 />
               )}
             />
@@ -402,15 +400,15 @@ export default function ProductUpsert({
 
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='availableQuantity'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <NumberInput
                   thousandSeparator=','
                   hideControls
                   label='Số lượng khả dụng'
                   placeholder='Nhập Số lượng khả dụng'
-                  error={errors.availableQuantity?.message}
+                  error={error?.message}
                   {...field}
                 />
               )}
@@ -419,10 +417,10 @@ export default function ProductUpsert({
 
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='soldQuantity'
               defaultValue={0}
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <NumberInput
                   {...field}
                   thousandSeparator=','
@@ -432,7 +430,7 @@ export default function ProductUpsert({
                   min={0}
                   label='Số lượng đã bán'
                   placeholder='Số lượng đã bán'
-                  error={errors.soldQuantity?.message}
+                  error={error?.message}
                 />
               )}
             />
@@ -440,12 +438,12 @@ export default function ProductUpsert({
 
           <Grid.Col span={6}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='isActive'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <Switch
                   label='Trạng thái (Ẩn / Hiện)'
-                  error={errors.isActive?.message}
+                  error={error?.message}
                   checked={field.value}
                   onChange={event => {
                     const checked = event.target.checked;
@@ -465,9 +463,9 @@ export default function ProductUpsert({
 
           <Grid.Col span={12}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='tags'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <TagsInput {...field} label='Gắn tag cho sản phẩm' placeholder='Gắn tag cho sản phẩm' clearable />
               )}
             />
@@ -475,9 +473,9 @@ export default function ProductUpsert({
 
           <Grid.Col span={12}>
             <Controller
-              control={formFields.control}
+              control={control}
               name='description'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <Textarea label='Mô tả' placeholder='Nhập mô tả' {...field} value={field?.value ?? undefined} />
               )}
             />
@@ -488,20 +486,20 @@ export default function ProductUpsert({
               Mô tả chi tiết
             </Text>
             <Controller
-              control={formFields.control}
+              control={control}
               name='descriptionDetailJson'
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <TiptapEditor
                   value={field.value}
                   onChange={value => {
                     field.onChange(value.json);
-                    formFields.setValue('descriptionDetailHtml', value.html);
+                    setValue('descriptionDetailHtml', value.html);
                   }}
                 />
               )}
             />
           </Grid.Col>
-          <Button type='submit' className='mt-4' loading={formFields.formState.isSubmitting} fullWidth>
+          <Button type='submit' className='mt-4' loading={formState.isSubmitting} fullWidth>
             Tạo mới / Cập nhật
           </Button>
         </Grid>

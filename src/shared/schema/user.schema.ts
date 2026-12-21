@@ -1,8 +1,8 @@
 import { Gender, UserLevel } from '@prisma/client';
 import z from 'zod';
-import { baseAddressSchema } from './address.schema';
+import { userAddressSchema } from './address.schema';
 import { phoneSchema, strongPasswordSchema } from './common.schema';
-import { imageFormValueSchema, StatusImageAction } from './image.schema';
+import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';
 
 export const baseUserSchema = z.object({
   id: z.string().optional(),
@@ -14,7 +14,7 @@ export const baseUserSchema = z.object({
   roleId: z.string().optional(),
   dateOfBirth: z.coerce.date().optional(),
   password: strongPasswordSchema,
-  address: baseAddressSchema.optional(),
+  address: userAddressSchema.optional(),
   pointUser: z.number().default(0),
   level: z.nativeEnum(UserLevel).default(UserLevel.BRONZE)
 });
@@ -30,24 +30,15 @@ export const registerAccountSchema = baseUserSchema.pick({
 });
 
 export const userInputSchema = baseUserSchema.extend({
-  avatarImage: imageFormValueSchema
-    .extend({
-      status: z.nativeEnum(StatusImageAction).optional()
-    })
-    .optional()
+  avatarImage: uploadImageInputSchema.optional()
+});
+
+export const userUpdateFormValueSchema = baseUserSchema.extend({
+  avatarImage: uploadImageFormValueSchema.optional()
 });
 
 export const userUpdateInputSchema = userInputSchema.omit({ password: true }).extend({
   id: z.string()
-});
-
-export const userProfileUpdateInputSchema = userUpdateInputSchema.pick({
-  name: true,
-  phone: true,
-  dateOfBirth: true,
-  gender: true,
-  address: true,
-  avatarImage: true
 });
 
 export const profileBasicSchema = userUpdateInputSchema.pick({
@@ -56,6 +47,10 @@ export const profileBasicSchema = userUpdateInputSchema.pick({
   dateOfBirth: true,
   gender: true,
   avatarImage: true
+});
+
+export const profileBasicFormValueSchema = profileBasicSchema.omit({ avatarImage: true }).extend({
+  avatarImage: uploadImageFormValueSchema.optional()
 });
 
 export const profileAddressSchema = userUpdateInputSchema.pick({
@@ -83,15 +78,17 @@ export const profilePasswordSchema = z
   });
 
 export const adminUserCreateInputSchema = userInputSchema;
+export const adminUserCreateFormValueSchema = userUpdateFormValueSchema;
 
 export type ProfilePasswordInput = z.infer<typeof profilePasswordSchema>;
 export type UserInput = z.infer<typeof userInputSchema>;
+export type UserUpdateFormValues = z.infer<typeof userUpdateFormValueSchema>;
 export type UserUpdateInput = z.infer<typeof userUpdateInputSchema>;
 export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
-export type UpdateMyProfileInput = z.infer<typeof userProfileUpdateInputSchema>;
-export type UserProfileUpdateInput = z.infer<typeof userProfileUpdateInputSchema>;
 export type ProfileBasicInput = z.infer<typeof profileBasicSchema>;
+export type ProfileBasicFormValues = z.infer<typeof profileBasicFormValueSchema>;
 export type ProfileAddressInput = z.infer<typeof profileAddressSchema>;
 
 //admin
 export type AdminUserCreateInput = z.infer<typeof adminUserCreateInputSchema>;
+export type AdminUserCreateFormValues = z.infer<typeof adminUserCreateFormValueSchema>;

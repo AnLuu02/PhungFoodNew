@@ -1,5 +1,5 @@
-import { api } from '~/trpc/react';
 import { createHashWithMd5 } from '~/lib/utils/hash-file-md5';
+import { api } from '~/trpc/react';
 
 interface CloudinaryUploadResult {
   public_id: string;
@@ -112,8 +112,8 @@ export const handleUploadFromClient = async (
       const { exists, image } = await utils.Images.checkExisting.fetch({ publicId });
       if (exists && image) {
         return {
-          publicId: image.publicId || '',
-          url: image.url || '',
+          publicId: image.publicId,
+          url: image.url,
           width: image.width || 0,
           height: image.height || 0,
           format: image.format || ''

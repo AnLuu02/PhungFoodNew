@@ -56,6 +56,8 @@ export default function RegisterForm() {
     }
   });
 
+  const { handleSubmit, getValues, control, formState } = formFields;
+
   const openRedirectOverplay = useModalStore(s => s.open);
 
   const mutationRequestOtp = api.User.account.requestOtp.useMutation({
@@ -117,7 +119,7 @@ export default function RegisterForm() {
   return (
     <>
       <FormProvider {...formFields}>
-        <form onSubmit={formFields.handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <Center my={'md'}>
             <Card
               className='animate-fadeUp'
@@ -142,7 +144,7 @@ export default function RegisterForm() {
                           {error.code === 'NOT_IMPLEMENTED' && (
                             <Anchor
                               component={Link}
-                              href={`/password/verify-email?email=${formFields.getValues('email')}`}
+                              href={`/password/verify-email?email=${getValues('email')}`}
                               fw={600}
                               ml={'6px'}
                               underline='always'
@@ -158,25 +160,19 @@ export default function RegisterForm() {
 
                   <GridCol span={{ base: 12, sm: 6 }}>
                     <Controller
-                      control={formFields.control}
+                      control={control}
                       name='name'
-                      render={({ field }) => (
-                        <TextInput
-                          withAsterisk
-                          label='Họ tên'
-                          placeholder='Họ tên'
-                          {...field}
-                          error={formFields.formState.errors.name?.message}
-                        />
+                      render={({ field, fieldState: { error } }) => (
+                        <TextInput withAsterisk label='Họ tên' placeholder='Họ tên' {...field} error={error?.message} />
                       )}
                     />
                   </GridCol>
 
                   <GridCol span={{ base: 12, sm: 6 }}>
                     <Controller
-                      control={formFields.control}
+                      control={control}
                       name='email'
-                      render={({ field }) => (
+                      render={({ field, fieldState: { error } }) => (
                         <TextInput
                           withAsterisk
                           leftSection={<IconMail size={18} stroke={1.5} />}
@@ -184,7 +180,7 @@ export default function RegisterForm() {
                           type='email'
                           label='E-mail'
                           {...field}
-                          error={formFields.formState.errors.email?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -192,16 +188,16 @@ export default function RegisterForm() {
 
                   <GridCol span={{ base: 12, sm: 6 }}>
                     <Controller
-                      control={formFields.control}
+                      control={control}
                       name='phone'
-                      render={({ field }) => (
+                      render={({ field, fieldState: { error } }) => (
                         <TextInput
                           {...field}
                           withAsterisk
                           label='Số điện thoại'
                           leftSection={<IconPhone size={18} stroke={1.5} />}
                           placeholder='Số điện thoại'
-                          error={formFields.formState.errors.phone?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -209,16 +205,16 @@ export default function RegisterForm() {
 
                   <GridCol span={{ base: 12, sm: 6 }}>
                     <Controller
-                      control={formFields.control}
+                      control={control}
                       name='password'
-                      render={({ field }) => (
+                      render={({ field, fieldState: { error } }) => (
                         <PasswordInput
                           label='Mật khẩu'
                           withAsterisk
                           leftSection={<IconKey size={18} stroke={1.5} />}
                           placeholder='Nhập mật khẩu'
                           {...field}
-                          error={formFields.formState.errors.password?.message}
+                          error={error?.message}
                         />
                       )}
                     />
@@ -242,9 +238,9 @@ export default function RegisterForm() {
                       <Grid w={'100%'} pt='xs'>
                         <GridCol span={{ base: 12, sm: 6 }}>
                           <Controller
-                            control={formFields.control}
+                            control={control}
                             name='dateOfBirth'
-                            render={({ field }) => {
+                            render={({ field, fieldState: { error } }) => {
                               const dateValue = field.value ? new Date(field.value) : null;
                               return (
                                 <DateTimePicker
@@ -263,9 +259,9 @@ export default function RegisterForm() {
 
                         <GridCol span={{ base: 12, sm: 6 }}>
                           <Controller
-                            control={formFields.control}
+                            control={control}
                             name='gender'
-                            render={({ field }) => (
+                            render={({ field, fieldState: { error } }) => (
                               <Select
                                 label='Giới tính'
                                 searchable
@@ -302,8 +298,8 @@ export default function RegisterForm() {
 
                   <GridCol span={12}>
                     <Button
-                      disabled={!formFields.formState.isDirty}
-                      loading={formFields.formState.isSubmitting || mutationRequestOtp.isPending}
+                      disabled={!formState.isDirty}
+                      loading={formState.isSubmitting || mutationRequestOtp.isPending}
                       type='submit'
                       fullWidth
                       size='md'
@@ -321,7 +317,7 @@ export default function RegisterForm() {
       <OtpModal
         opened={opened}
         onClose={close}
-        email={formFields.getValues('email')}
+        email={getValues('email')}
         timeExpiredMinutes={3}
         type={'EMAIL_VERIFICATION'}
         onHandle={async (email, otp) =>

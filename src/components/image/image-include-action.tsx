@@ -36,6 +36,9 @@ export const ImageIncludeAction = ({ init, onSuccess, ...rest }: ImageIncludeAct
     mode: 'onBlur',
     defaultValues: init
   });
+
+  const { reset, control, handleSubmit, formState } = formFields;
+
   const utils = api.useUtils();
 
   const uploadImageMuation = api.Images.uploadThumbnail.useMutation({
@@ -51,9 +54,9 @@ export const ImageIncludeAction = ({ init, onSuccess, ...rest }: ImageIncludeAct
 
   useEffect(() => {
     if (init?.image?.url && init?.image?.publicId) {
-      formFields.reset(init);
+      reset(init);
     } else {
-      formFields.reset({ ...init, altText: '' });
+      reset({ ...init, altText: '' });
     }
   }, [init?.image?.url, init?.image?.publicId]);
 
@@ -125,14 +128,14 @@ export const ImageIncludeAction = ({ init, onSuccess, ...rest }: ImageIncludeAct
           opened={opened}
           centered
           onClose={() => {
-            formFields.reset({ ...init, altText: '' });
+            reset({ ...init, altText: '' });
             close();
           }}
           size={'lg'}
           withCloseButton={false}
         >
           <form
-            onSubmit={formFields.handleSubmit(onSubmit, err => {
+            onSubmit={handleSubmit(onSubmit, err => {
               console.log(err);
             })}
           >
@@ -141,7 +144,7 @@ export const ImageIncludeAction = ({ init, onSuccess, ...rest }: ImageIncludeAct
               <Stack gap='xs'>
                 <Controller
                   name={`altText`}
-                  control={formFields.control}
+                  control={control}
                   render={({ field }) => (
                     <TextInput
                       {...field}
@@ -149,13 +152,13 @@ export const ImageIncludeAction = ({ init, onSuccess, ...rest }: ImageIncludeAct
                       placeholder='Mô tả ảnh...'
                       value={field?.value ?? undefined}
                       onChange={value => field.onChange(value ?? undefined)}
-                      error={formFields.formState.errors.altText?.message}
+                      error={formState.errors.altText?.message}
                     />
                   )}
                 />
                 <Controller
                   name={`type`}
-                  control={formFields.control}
+                  control={control}
                   render={({ field }) => (
                     <Select
                       {...field}
@@ -170,16 +173,11 @@ export const ImageIncludeAction = ({ init, onSuccess, ...rest }: ImageIncludeAct
                       label='Loại ảnh'
                       value={field?.value ?? undefined}
                       onChange={value => field.onChange(value ?? undefined)}
-                      error={formFields.formState.errors.type?.message}
+                      error={formState.errors.type?.message}
                     />
                   )}
                 />
-                <Button
-                  type='submit'
-                  mt={10}
-                  loading={loading || formFields.formState.isLoading}
-                  disabled={!formFields.formState.isDirty}
-                >
+                <Button type='submit' mt={10} loading={loading || formState.isLoading} disabled={!formState.isDirty}>
                   Lưu thay đổi
                 </Button>
               </Stack>

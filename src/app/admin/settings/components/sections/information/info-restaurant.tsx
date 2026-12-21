@@ -60,6 +60,9 @@ export default function RestaurantInfoSettings() {
       openingHours: undefined
     }
   });
+
+  const { control, reset, getValues, watch, handleSubmit, formState } = formFields;
+
   const timeOpen = useMemo(() => {
     const timeIndex = new Date().getDay();
     const timeOpens = restaurant?.openingHours ?? [];
@@ -73,7 +76,7 @@ export default function RestaurantInfoSettings() {
   }, [restaurant]);
   useEffect(() => {
     if (restaurant) {
-      formFields.reset({
+      reset({
         ...restaurant,
         logoImage: {
           ...restaurant?.logoImage,
@@ -93,8 +96,8 @@ export default function RestaurantInfoSettings() {
     }
   });
   const onSubmit: SubmitHandler<RestaurantInput> = async formData => {
-    const imageFile = formFields.getValues('logoImage.urlFile');
-    const imagePublicId = formFields.getValues('logoImage.publicId');
+    const imageFile = getValues('logoImage.urlFile');
+    const imagePublicId = getValues('logoImage.publicId');
     const imagesToSave = await handleUploadFromClient(imageFile, utils, {
       folder: EntityType.RESTAURANT + '/' + ImageType.THUMBNAIL
     });
@@ -121,7 +124,7 @@ export default function RestaurantInfoSettings() {
   if (isLoading) return <RestaurantInformationSkeleton />;
   return (
     <FormProvider {...formFields}>
-      <form onSubmit={formFields.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(onSubmit)}>
         <Paper withBorder p='md'>
           <Group justify='space-between' align='center' mb='lg'>
             <Box mb={'md'}>
@@ -136,15 +139,13 @@ export default function RestaurantInfoSettings() {
 
             <Group gap='sm'>
               <Controller
-                control={formFields.control}
+                control={control}
                 name={`openingHours.${timeOpen.timeIndex}.isClosed`}
                 render={({ field, fieldState }) => (
                   <Switch
                     label={
                       <Text size='sm' fw={700}>
-                        {formFields.watch(`openingHours.${timeOpen.timeIndex}.isClosed`)
-                          ? 'Đang đóng cửa'
-                          : 'Đang mở cửa'}
+                        {watch(`openingHours.${timeOpen.timeIndex}.isClosed`) ? 'Đang đóng cửa' : 'Đang mở cửa'}
                       </Text>
                     }
                     checked={!field.value}
@@ -159,8 +160,8 @@ export default function RestaurantInfoSettings() {
 
               <Button
                 type='submit'
-                disabled={!formFields.formState.isDirty}
-                loading={formFields.formState.isSubmitting}
+                disabled={!formState.isDirty}
+                loading={formState.isSubmitting}
                 leftSection={<IconSpacingVertical size={16} />}
               >
                 Lưu toàn bộ

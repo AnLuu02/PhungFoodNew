@@ -281,7 +281,7 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
             <Controller
               name='isActive'
               control={control}
-              render={({ field, formState: { errors } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <Switch
                   label={
                     <Group>
@@ -298,7 +298,7 @@ export default function BannerManagement({ restaurantId }: { restaurantId: strin
                   className='text-mainColor duration-100'
                   checked={field.value}
                   onChange={e => field.onChange(e.currentTarget.checked)}
-                  error={errors.isActive?.message}
+                  error={error?.message}
                 />
               )}
             />

@@ -16,6 +16,7 @@ import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 
 import { ProfileAddressInput, profileAddressSchema, UserDetail } from '~/shared';
 
+import { AddressType } from '@prisma/client';
 import { api } from '~/trpc/react';
 
 type Props = {
@@ -27,10 +28,7 @@ export default function ProfileAddressForm({ user, onDirtyChange }: Props) {
 
   const form = useForm<ProfileAddressInput>({
     resolver: zodResolver(profileAddressSchema),
-    mode: 'onBlur',
-    defaultValues: {
-      address: user.address as any
-    }
+    mode: 'onBlur'
   });
 
   const {
@@ -41,9 +39,23 @@ export default function ProfileAddressForm({ user, onDirtyChange }: Props) {
   } = form;
 
   useEffect(() => {
-    reset({
-      address: user.address as any
-    });
+    if (user.address) {
+      reset({
+        address: {
+          id: user.address.id,
+          type: user.address.type ?? AddressType.USER,
+          provinceId: user.address.provinceId,
+          districtId: user.address.districtId,
+          wardId: user.address.wardId,
+          province: user.address.province,
+          district: user.address.district,
+          ward: user.address.ward,
+          detail: user.address.detail,
+          postalCode: user.address.postalCode,
+          fullAddress: user.address.fullAddress
+        }
+      });
+    }
   }, [user.address, reset]);
 
   const updateMutation = api.User.me.updateAddress.useMutation({

@@ -18,13 +18,12 @@ import {
   ViewPreset
 } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
-import { ImageFormValues } from '~/shared/schema/image.schema';
+import { ImageFormValues, ImageInput } from '~/shared/schema/image.schema';
 import {
   AdminUserCreateInput,
   ProfileAddressInput,
   ProfileBasicInput,
   UserInput,
-  UserProfileUpdateInput,
   UserUpdateInput
 } from '~/shared/schema/user.schema';
 import {
@@ -32,7 +31,6 @@ import {
   AdminAssignRoleInput,
   AdminLockUserInput,
   AdminToggleActiveInput,
-  AdminUpdateUserInput,
   ChangeMyPasswordInput,
   DeactivateMyAccountInput,
   ListUserInput,
@@ -346,7 +344,13 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
   if (avatarImage && avatarImage?.status) {
     const { status, ...data } = avatarImage;
     statusFromReq = status;
-    imageDb = data;
+    imageDb = {
+      ...data?.image,
+      url: data?.image?.url,
+      publicId: data?.image?.publicId,
+      type: data?.type,
+      altText: data?.altText ?? ''
+    };
   }
 
   if (existed) {
@@ -393,9 +397,9 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
           }
         : undefined,
       address: input.address
-        ? ({
+        ? {
             create: input.address
-          } as any)
+          }
         : undefined,
       pointUser: input.pointUser,
       level: input.level,
@@ -404,6 +408,7 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
           ? {
               create: {
                 ...imageDb,
+                publicId: !imageDb?.publicId ? null : imageDb?.publicId,
                 url: imageDb?.url || '',
                 altText: imageDb?.altText || 'Ảnh đại diện của ' + (data?.name || ''),
                 type: imageDb?.type || ImageType.THUMBNAIL
@@ -924,48 +929,12 @@ export const updateBasicInfoService = async (db: PrismaClient, userId: string, i
     });
   }
 
-  const after = await db.user.update({
-    where: { id: userId },
-    data: {
-      ...(name !== undefined ? { name: name } : {}),
-      ...(phone !== undefined ? { phone: phone } : {}),
-      ...(gender !== undefined ? { gender: gender } : {}),
-      ...(dateOfBirth !== undefined ? { dateOfBirth: dateOfBirth } : {}),
-      ...(avatarImage !== undefined
-        ? {
-            avatarImage: {
-              connectOrCreate: {
-                where: {
-                  publicId: String(avatarImage.publicId)
-                },
-                create: { ...avatarImage, url: avatarImage?.url ?? '' }
-              }
-            }
-          }
-        : {})
-    },
-    select: USER_SAFE_SELECT
-  });
-
-  return {
-    user: after,
-    metaData: { before, after }
-  };
-};
-
-export const updateMyProfileService = async (db: PrismaClient, userId: string, input: UserProfileUpdateInput) => {
-  const { gender, name, phone, address, avatarImage, dateOfBirth } = input;
-  const before = await db.user.findFirst({
-    where: { id: userId, deletedAt: null },
-    select: USER_SAFE_SELECT
-  });
-
-  if (!before) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'Không tìm thấy tài khoản.'
-    });
-  }
+  const avatarCreateInput = avatarImage
+    ? (() => {
+        const { status, image, ...rest } = avatarImage;
+        return { ...image, ...rest, url: image?.url ?? '' };
+      })()
+    : undefined;
 
   const after = await db.user.update({
     where: { id: userId },
@@ -974,25 +943,12 @@ export const updateMyProfileService = async (db: PrismaClient, userId: string, i
       ...(phone !== undefined ? { phone: phone } : {}),
       ...(gender !== undefined ? { gender: gender } : {}),
       ...(dateOfBirth !== undefined ? { dateOfBirth: dateOfBirth } : {}),
-      ...(avatarImage !== undefined
+      ...(avatarImage && avatarCreateInput
         ? {
             avatarImage: {
               connectOrCreate: {
-                where: {
-                  publicId: String(avatarImage.publicId)
-                },
-                create: { ...avatarImage, url: avatarImage?.url ?? '' }
-              }
-            }
-          }
-        : {}),
-
-      ...(address !== undefined
-        ? {
-            address: {
-              upsert: {
-                create: address,
-                update: address
+                where: { publicId: String(avatarImage.image.publicId) },
+                create: avatarCreateInput
               }
             }
           }
@@ -1008,6 +964,12 @@ export const updateMyProfileService = async (db: PrismaClient, userId: string, i
 };
 
 export const updateMyAddressService = async (db: PrismaClient, userId: string, input: ProfileAddressInput) => {
+  if (!input.address)
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Dữ liệu đầu vào còn thiếu.'
+    });
+
   const user = await db.user.findFirst({
     where: { id: userId, deletedAt: null },
     select: { id: true, address: true }
@@ -1023,7 +985,7 @@ export const updateMyAddressService = async (db: PrismaClient, userId: string, i
   const address = await db.address.upsert({
     where: { userId },
     create: {
-      ...input,
+      ...input?.address,
       type: AddressType.USER,
       userId
     },
@@ -1226,6 +1188,20 @@ export const adminCreateUserService = async (db: PrismaClient, input: AdminUserC
   const hashedPassword = await hashPassword(input.password);
   const resolvedLevel = input.level ?? resolveUserLevelByPoints(input.pointUser);
 
+  let imageInput: ImageInput | undefined = undefined;
+  if (input.avatarImage && input?.avatarImage?.status) {
+    const { status, ...rest } = input.avatarImage;
+    if (rest?.image?.url && rest?.image?.publicId) {
+      imageInput = { ...rest?.image, altText: rest?.altText ?? '', type: rest?.type };
+    }
+  }
+
+  if (!resolvedRoleId)
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Không tìm thấy vai trò được cấp cho tài khoản trong hệ thống.'
+    });
+
   const created = await db.user.create({
     data: {
       name: input.name,
@@ -1234,17 +1210,33 @@ export const adminCreateUserService = async (db: PrismaClient, input: AdminUserC
       phone: input.phone ?? null,
       gender: input.gender,
       dateOfBirth: input.dateOfBirth ?? null,
-      roleId: resolvedRoleId,
       isActive: input.isActive,
       isVerified: true,
       pointUser: input.pointUser,
       level: resolvedLevel,
+      role: {
+        connect: {
+          id: resolvedRoleId
+        }
+      },
+
       ...(input.address
         ? {
             address: {
               create: {
                 ...input.address,
                 type: AddressType.USER
+              }
+            }
+          }
+        : {}),
+
+      ...(imageInput
+        ? {
+            avatarImage: {
+              connectOrCreate: {
+                where: { publicId: String(imageInput?.publicId) },
+                create: { ...imageInput }
               }
             }
           }
@@ -1259,53 +1251,6 @@ export const adminCreateUserService = async (db: PrismaClient, input: AdminUserC
       before: {},
       after: created
     }
-  };
-};
-
-export const adminUpdateUserService = async (db: PrismaClient, input: AdminUpdateUserInput) => {
-  const { id, address, roleId, ...fields } = input;
-
-  const before = await db.user.findUnique({
-    where: { id },
-    select: USER_SAFE_SELECT
-  });
-
-  if (!before) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'Không tìm thấy người dùng.'
-    });
-  }
-
-  if (roleId) {
-    const role = await db.role.findUnique({ where: { id: roleId }, select: { id: true } });
-    if (!role) {
-      throw new TRPCError({ code: 'NOT_FOUND', message: 'Vai trò không tồn tại.' });
-    }
-  }
-
-  const after = await db.user.update({
-    where: { id },
-    data: {
-      ...fields,
-      ...(roleId !== undefined ? { roleId } : {}),
-      ...(address
-        ? {
-            address: {
-              upsert: {
-                create: { ...address, type: AddressType.USER },
-                update: { ...address, type: AddressType.USER }
-              }
-            }
-          }
-        : {})
-    },
-    select: USER_SAFE_SELECT
-  });
-
-  return {
-    user: after,
-    metaData: { before, after }
   };
 };
 
