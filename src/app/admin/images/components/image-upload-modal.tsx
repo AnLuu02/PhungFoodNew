@@ -2,14 +2,14 @@
 
 import { Button, Grid, GridCol, Group, Modal, Select, Textarea } from '@mantine/core';
 
-import { ImageType } from '@prisma/client';
 import { useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
+import { ImageType } from '~/shared';
 
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError } from '~/lib/helpers/ui/toast';
-import { ImageFormValues } from '~/shared/schema/image.schema';
+import { ImageFormValues, StatusImageAction } from '~/shared/schema/image.schema';
 import { api } from '~/trpc/react';
 
 interface UploadModalProps {
@@ -72,7 +72,8 @@ export function UploadModal({ opened, onClose, onSuccess }: UploadModalProps) {
           ...imageToSave,
           altText: formData?.altText || 'Ảnh chưa có mô tả.',
           url: imageToSave?.url || '',
-          type: formData.type
+          type: formData.type,
+          status: StatusImageAction.NEW
         });
       }
     } finally {

@@ -370,21 +370,21 @@ model Address {
 }
 
 model Restaurant {
-  id           String        @id @default(cuid())
-  isActive     Boolean       @default(false)
+  id           String          @id @default(cuid())
+  isActive     Boolean         @default(false)
   name         String
   description  String?
   logoAltText  String?
   logoImageId  String?
-  logoImage    Image?        @relation(fields: [logoImageId], references: [id], onDelete: SetNull)
-  email        String        @unique
+  logoImage    Image?          @relation(fields: [logoImageId], references: [id], onDelete: SetNull)
+  email        String          @unique
   phone        String
   website      String?
   socials      Social[]
-  banners      Banner[]
+  banners      BannerSection[]
   address      String
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   theme        Theme?
   openingHours OpeningHour[]
 }
@@ -432,16 +432,54 @@ model Social {
   updatedAt    DateTime?   @updatedAt
 }
 
-model Banner {
-  id               String           @id @default(cuid())
-  imageForEntities ImageForEntity[]
-  isActive         Boolean
-  startDate        DateTime?
-  endDate          DateTime?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime?        @updatedAt
-  restaurant       Restaurant?      @relation(fields: [restaurantId], references: [id])
-  restaurantId     String?
+enum SectionType {
+  HERO_SPLIT
+  GRID
+  SINGLE_BANNER
+  CAROUSEL
+  MIX
+}
+
+enum BannerRole {
+  SLIDE
+  SIDE_FIXED_RIGHT_TOP
+  SIDE_FIXED_RIGHT_BOTTOM
+  SIDE_FIXED_LEFT_TOP
+  SIDE_FIXED_LEFT_BOTTOM
+  DEFAULT
+}
+
+model BannerSection {
+  id           String       @id @default(cuid())
+  code         String       @unique
+  type         SectionType  @default(SINGLE_BANNER)
+  title        String?
+  isActive     Boolean      @default(true)
+  items        BannerItem[]
+  restaurant   Restaurant?  @relation(fields: [restaurantId], references: [id])
+  restaurantId String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model BannerItem {
+  id               String         @id @default(cuid())
+  role             BannerRole     @default(DEFAULT)
+  altText          String
+  sortOrder        Int            @default(0)
+  isActive         Boolean        @default(true)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  thumbnailUrl     String?
+  thumbnailAltText String?
+  bannerSection    BannerSection? @relation(fields: [bannerSectionId], references: [id], onDelete: Cascade)
+  bannerSectionId  String?
+  thumbnail        Image?         @relation(fields: [thumbnailId], references: [id])
+  thumbnailId      String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([thumbnailId, bannerSectionId, isActive, sortOrder])
 }
 
 model Contact {
@@ -547,6 +585,7 @@ model Image {
   subCategories    SubCategory[]
   users            User[]
   restaurants      Restaurant[]
+  banners          BannerItem[]
 
   @@index([publicId])
   @@index([url])
@@ -558,8 +597,6 @@ model ImageForEntity {
   altText    String     @default("Đang cập nhật") @db.Text
   type       ImageType  @default(OTHER)
   entityType EntityType @default(UNASSIGNED)
-  bannerId   String?
-  banner     Banner?    @relation(fields: [bannerId], references: [id], onDelete: Cascade)
   productId  String?
   product    Product?   @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt  DateTime?  @default(now())
@@ -571,7 +608,6 @@ model ImageForEntity {
   @@index([type])
   @@index([entityType])
   @@index([productId])
-  @@index([bannerId])
 }
 
 enum ImageType {

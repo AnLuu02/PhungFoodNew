@@ -1,7 +1,7 @@
-import { Prisma, PrismaClient, VoucherType } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { toNumber } from '~/lib/utils/number';
-import { ListPaginationResult, ViewPreset, VoucherDetail, VoucherOption, VoucherSafe } from '~/shared';
+import { ListPaginationResult, ViewPreset, VoucherDetail, VoucherOption, VoucherSafe, VoucherType } from '~/shared';
 import { VoucherInput } from '~/shared/schema/voucher.schema';
 import { ListVoucherInput } from './voucher.schema';
 import { VOUCHER_DETAIL_SELECT, VOUCHER_OPTION_SELECT, VOUCHER_SAFE_SELECT } from './voucher.select';

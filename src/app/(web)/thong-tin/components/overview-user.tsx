@@ -1,6 +1,5 @@
 'use client';
 import { Avatar, Badge, Box, Flex, Group, Paper, Progress, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { OrderStatus } from '@prisma/client';
 import { IconStar } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useMemo } from 'react';
@@ -9,6 +8,7 @@ import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
+import { OrderStatus } from '~/shared';
 import { api } from '~/trpc/react';
 
 export const OverviewUser = () => {

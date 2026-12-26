@@ -1,6 +1,5 @@
-import { EntityType, ImageType } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, viewPresetSchema } from '~/shared';
+import { EntityType, ImageType, listInputSchema, viewPresetSchema } from '~/shared';
 
 export const imageListInputSchema = listInputSchema
   .extend({

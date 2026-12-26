@@ -23,11 +23,11 @@ import {
   Title
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { EntityType, ImageType } from '@prisma/client';
 import { IconCopy, IconDownload, IconEdit, IconTrash, IconUnlink } from '@tabler/icons-react';
 import { useCallback, useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { EntityType, ImageType } from '~/shared';
 import { api } from '~/trpc/react';
 
 interface ImageDetailPanelProps {

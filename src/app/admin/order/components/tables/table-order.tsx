@@ -16,7 +16,6 @@ import { getStatusInfo, ORDER_STATUS_UI } from '~/lib/helpers/order/status-order
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 
 import { ActionIcon, Card, Flex, Select, SimpleGrid, Title } from '@mantine/core';
-import { OrderStatus } from '@prisma/client';
 import dayjs from 'dayjs';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
@@ -24,7 +23,7 @@ import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
 import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
 import { toNumber } from '~/lib/utils/number';
-import { DirectOrderSortField } from '~/server/modules/order';
+import { DirectOrderSortField, OrderStatus } from '~/shared';
 import { OrderDetail } from '~/shared/types/trpc/order.types';
 import { api } from '~/trpc/react';
 

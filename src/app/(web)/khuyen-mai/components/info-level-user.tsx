@@ -18,12 +18,12 @@ import {
   Title,
   Tooltip
 } from '@mantine/core';
-import { UserLevel } from '@prisma/client';
 import { IconLogin2 } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { benefitLevel } from '~/lib/data/promotion-level';
 import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
+import { UserLevel } from '~/shared';
 import { api } from '~/trpc/react';
 
 const rewardRules = [

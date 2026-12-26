@@ -1,5 +1,5 @@
-import { NotificationType, Prisma } from '@prisma/client';
-
+import { Prisma } from '@prisma/client';
+import { NotificationType } from '~/shared';
 export const seedTemplates = [
   {
     name: 'system_announcement',

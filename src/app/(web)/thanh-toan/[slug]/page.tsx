@@ -1,9 +1,8 @@
-import { OrderStatus } from '@prisma/client';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import CheckoutClient from '~/app/(web)/thanh-toan/components/checkout-client';
 import { formatTransDate } from '~/lib/utils/format';
-import { OrderDetail } from '~/shared';
+import { OrderDetail, OrderStatus } from '~/shared';
 import { api } from '~/trpc/server';
 
 export const metadata: Metadata = {

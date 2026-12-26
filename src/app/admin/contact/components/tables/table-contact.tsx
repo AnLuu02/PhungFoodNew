@@ -14,7 +14,6 @@ import {
   Text,
   Title
 } from '@mantine/core';
-import { TypeContact } from '@prisma/client';
 import { IconBrandAsana, IconHelpOctagon, IconMessageReply, IconPhysotherapist } from '@tabler/icons-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
@@ -24,6 +23,7 @@ import PageSizeSelector from '~/components/common/per-page';
 import { SearchInput } from '~/components/search/search-input';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
+import { TypeContact } from '~/shared';
 import { ContactTypeOptions } from '~/shared/constants/contact.constants';
 import { api } from '~/trpc/react';
 

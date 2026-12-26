@@ -1,4 +1,4 @@
-import { VoucherType } from '@prisma/client';
+import { VoucherType } from '../enums';
 
 export type ProductCart = {
   id: string;

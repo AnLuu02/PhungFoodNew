@@ -18,7 +18,6 @@ import {
   UnstyledButton
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { ImageType } from '@prisma/client';
 import { useCallback, useState } from 'react';
 import BulkActionsBar from '~/app/admin/images/components/bulk-actions-bar';
 import HeroSectionImages from '~/app/admin/images/components/hero-section';
@@ -34,6 +33,7 @@ import {
   ConnectedStateWithEntity,
   ImageDetailWithAssociation,
   ImageFilterOptions,
+  ImageType,
   ListPaginationResult
 } from '~/shared';
 import { useModalStore } from '~/stores/modal.store';

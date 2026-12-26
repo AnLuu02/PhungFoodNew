@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Button, Grid, GridCol, NumberInput, Select, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { useDebouncedValue } from '@mantine/hooks';
-import { EntityType, Gender, ImageType, UserLevel } from '@prisma/client';
 import { IconCalendar, IconInfoCircle, IconMail, IconPhone } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
@@ -14,8 +13,16 @@ import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { RoleOption } from '~/server/modules/role';
-import { StatusImageAction, TRPCErrorCode, UserDetail } from '~/shared';
+import {
+  EntityType,
+  Gender,
+  ImageType,
+  RoleOption,
+  StatusImageAction,
+  TRPCErrorCode,
+  UserDetail,
+  UserLevel
+} from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { UserUpdateFormValues, userUpdateFormValueSchema } from '~/shared/schema/user.schema';
 import { useModalStore } from '~/stores/modal.store';

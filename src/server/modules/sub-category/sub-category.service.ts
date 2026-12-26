@@ -134,7 +134,7 @@ export const getByIdOrTagService = async (db: PrismaClient, key: string): Promis
 
 export const upsertSubCategoryService = async (db: PrismaClient, input: SubCategoryInput) => {
   const { id, thumbnail, categoryId, ...data } = input;
-  let imageDb: ImageInput | undefined, statusFromReq;
+  let imageDb: Omit<ImageInput, 'status'> | undefined, statusFromReq;
   if (thumbnail?.status) {
     const { status, ...rest } = thumbnail;
     imageDb = { ...rest.image, altText: rest.altText, type: rest.type };

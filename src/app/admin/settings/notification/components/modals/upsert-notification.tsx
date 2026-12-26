@@ -14,15 +14,14 @@ import {
   Textarea
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { notificationTypeOptions } from '~/app/admin/settings/notification/helpers';
 import LoadingSpiner from '~/components/loading/loading-spinner';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { generateNotifyHtml } from '~/lib/integrations/mail/generate-notify-html';
 import { NotificationTemplateOption } from '~/server/modules/notification/template';
-import { UserOption } from '~/shared';
-import { Notification, baseNotificationSchema } from '~/shared/schema/notification.schema';
-import type { NotificationDetail } from '~/shared/types/trpc/notification.types';
+import type { NotificationDetail } from '~/shared';
+import { Notification, UserOption, baseNotificationSchema } from '~/shared';
 import { api } from '~/trpc/react';
 
 type NotificationModalProps = {
@@ -69,10 +68,14 @@ export const UpsertNotificationModal = ({
     resolver: zodResolver(baseNotificationSchema),
     defaultValues
   });
+
+  const recipientValue = useWatch({ control, name: 'recipient' });
+  const templateIdValue = useWatch({ control, name: 'templateId' });
+
   const { data, isLoading: isLoadingUsers } = api.User.admin.list.useQuery(
     { isAll: true, view: 'option', excludeGuests: true },
     {
-      enabled: !!watch('recipient')
+      enabled: !!recipientValue
     }
   );
   const { data: templates, isLoading: isLoadingTemplate } = api.NotificationTemplate.list.useQuery(
@@ -142,13 +145,13 @@ export const UpsertNotificationModal = ({
         reset(template);
       }
     }
-  }, [watch('templateId'), defaultValues?.templateId]);
+  }, [templateIdValue, defaultValues?.templateId]);
 
   const onSubmit: SubmitHandler<Notification> = async formData => {
     try {
       if (mode === 'create') {
         try {
-          let userPushers = watch('recipient') === 'all' ? [] : selectedUsers.map(user => JSON.parse(user).id);
+          let userPushers = recipientValue === 'all' ? [] : selectedUsers.map(user => JSON.parse(user).id);
           const createNotify = await mutationCreate.mutateAsync({
             ...formData,
             userIds: userPushers
@@ -163,7 +166,7 @@ export const UpsertNotificationModal = ({
               if (channel === 'email') {
                 const html = generateNotifyHtml(formData);
                 const emails =
-                  watch('recipient') === 'all'
+                  recipientValue === 'all'
                     ? allUsers.map(user => user.email)
                     : selectedUsers.map(user => JSON.parse(user).email);
                 fetch('/api/send-mail', {
@@ -349,7 +352,7 @@ export const UpsertNotificationModal = ({
               )}
             />
           </GridCol>
-          {watch('recipient') === 'individual' && (
+          {recipientValue === 'individual' && (
             <GridCol span={12}>
               <MultiSelect
                 label='Chọn người dùng'

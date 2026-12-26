@@ -24,9 +24,7 @@ import { FilterPermission, SelectedPermissions, StateActionModal } from '~/app/a
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { syncPermissions } from '~/lib/helpers/auth/sync-permissions';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { PermissionOption } from '~/server/modules/permission';
-import { RoleDetail } from '~/server/modules/role';
-import { baseRoleSchema, RoleInput } from '~/shared/schema/role.schema';
+import { baseRoleSchema, PermissionOption, RoleDetail, RoleInput } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function RoleUpsert({

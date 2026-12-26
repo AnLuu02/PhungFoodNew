@@ -18,13 +18,12 @@ import {
   TextInput
 } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
-import { VoucherType } from '@prisma/client';
 import { IconCalendar, IconCheck, IconX } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
-import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { VoucherSafe } from '~/shared';
+import { VoucherSafe, VoucherType } from '~/shared';
 import { baseVoucherSchema, VoucherInput } from '~/shared/schema/voucher.schema';
 import { api } from '~/trpc/react';
 
@@ -113,6 +112,9 @@ export default function UpdateVoucher({
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     setValue('code', code);
   };
+
+  const voucherType = useWatch({ control, name: 'type' });
+
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Grid>
@@ -214,24 +216,33 @@ export default function UpdateVoucher({
               <Controller
                 control={control}
                 name='discountValue'
-                render={({ field }) => (
-                  <NumberInput
-                    {...field}
-                    leftSection={watch('type') === VoucherType.PERCENTAGE ? '%' : '$'}
-                    thousandSeparator=','
-                    label='Giá trị giảm giá'
-                    clampBehavior='strict'
-                    placeholder='Nhập số tiền hoặc %'
-                    max={watch('type') === VoucherType.FIXED ? 100000000 : 100}
-                    onChange={value => {
-                      if (watch('type') === VoucherType.FIXED) {
-                        setValue('maxDiscount', +value);
-                      }
-                      field.onChange(value);
-                    }}
-                    error={errors.discountValue?.message}
-                  />
-                )}
+                render={({ field }) => {
+                  const isFixed = voucherType === VoucherType.FIXED;
+                  const isPercentage = voucherType === VoucherType.PERCENTAGE;
+
+                  return (
+                    <NumberInput
+                      {...field}
+                      leftSection={isPercentage ? '%' : '$'}
+                      thousandSeparator=','
+                      label='Giá trị giảm giá'
+                      clampBehavior='strict'
+                      placeholder='Nhập số tiền hoặc %'
+                      max={isFixed ? 100000000 : 100}
+                      onChange={value => {
+                        field.onChange(value);
+
+                        if (isFixed) {
+                          setValue('maxDiscount', toNumber(value), {
+                            shouldDirty: true,
+                            shouldValidate: true
+                          });
+                        }
+                      }}
+                      error={errors.discountValue?.message}
+                    />
+                  );
+                }}
               />
             </Grid.Col>
 

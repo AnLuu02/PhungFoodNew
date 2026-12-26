@@ -16,8 +16,8 @@ import {
   Title
 } from '@mantine/core';
 
-import { EntityType, ImageType } from '@prisma/client';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
+import { EntityType, ImageType } from '~/shared';
 
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { ConnectedStateWithEntity, UploadImageFormValues } from '~/shared';

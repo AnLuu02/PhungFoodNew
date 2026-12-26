@@ -20,13 +20,12 @@ import {
   Tooltip
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { OrderStatus, VoucherType } from '@prisma/client';
 import { IconCreditCard, IconPackage, IconTag, IconTruck } from '@tabler/icons-react';
 import InvoiceToPrint from '~/components/domain/invoice-to-print';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
-import { OrderDetail } from '~/shared';
+import { OrderDetail, OrderStatus, VoucherType } from '~/shared';
 import { ModalProps } from '~/shared/types/modal.types';
 
 function ModalOrderDetails({ type, data, opened, onClose }: ModalProps<OrderDetail>) {

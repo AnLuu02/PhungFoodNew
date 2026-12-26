@@ -1,4 +1,5 @@
-import { EntityType, ImageType, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { EntityType, ImageType } from '~/shared';
 import { IMAGE_DETAIL_SELECT, IMAGE_OPTION_SELECT, IMAGE_SAFE_SELECT } from './image.select';
 
 export type Association = {

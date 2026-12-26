@@ -20,7 +20,6 @@ import {
   Title,
   Tooltip
 } from '@mantine/core';
-import { OrderStatus } from '@prisma/client';
 import { IconCheck, IconChevronDown, IconMoodEmpty, IconTrash } from '@tabler/icons-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
@@ -32,6 +31,7 @@ import { getStatusInfo, getTotalOrderStatus, ORDER_STATUS_UI } from '~/lib/helpe
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
+import { OrderStatus } from '~/shared';
 import { OrderSafe } from '~/shared/types/trpc/order.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';

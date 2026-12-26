@@ -1,10 +1,4 @@
-export const UserLevel = {
-  BRONZE: 'BRONZE',
-  SILVER: 'SILVER',
-  GOLD: 'GOLD',
-  PLATINUM: 'PLATINUM',
-  DIAMOND: 'DIAMOND'
-} as const;
+import { UserLevel } from '../enums';
 
 export const UserRole = {
   ADMIN: 'ADMIN',

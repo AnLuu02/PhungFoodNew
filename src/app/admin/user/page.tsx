@@ -4,8 +4,7 @@ import { Metadata } from 'next';
 import { CreateUserButton } from '~/app/admin/user/components/button';
 import TableUser from '~/app/admin/user/components/tables/table-user';
 import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
-import { DirectUserSortField } from '~/server/modules/user';
-import { UserRole } from '~/shared';
+import { DirectUserSortField, UserRole } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
 
 export const metadata: Metadata = {

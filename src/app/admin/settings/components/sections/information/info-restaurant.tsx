@@ -15,7 +15,6 @@ import {
   Text,
   Title
 } from '@mantine/core';
-import { EntityType, ImageType } from '@prisma/client';
 import { IconHome, IconSpacingVertical } from '@tabler/icons-react';
 import { useEffect, useMemo } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
@@ -27,7 +26,7 @@ import RestaurantInformationSkeleton from '~/app/admin/settings/components/secti
 import { useHashTabs } from '~/components/hooks/use-hash-tabs';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { StatusImageAction } from '~/shared';
+import { EntityType, ImageType, StatusImageAction } from '~/shared';
 import { RestaurantInput, restaurantInputSchema } from '~/shared/schema/restaurant.schema';
 import { RestaurantDetail } from '~/shared/types/trpc/restaurant.types';
 import { api } from '~/trpc/react';

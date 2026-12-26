@@ -1,7 +1,6 @@
 'use client';
 
 import { ActionIcon, Button, Group, Modal, Text, Title, Tooltip } from '@mantine/core';
-import { OrderStatus } from '@prisma/client';
 import { IconCopy, IconEdit, IconPlus, IconPrinter, IconTrash } from '@tabler/icons-react';
 import { useState } from 'react';
 import OrderUpsert from '~/app/admin/order/components/forms/order-upsert';
@@ -12,7 +11,7 @@ import { regexCheckGuest } from '~/lib/helpers/auth/generate-guest-credentials';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatTransDate } from '~/lib/utils/format';
-import { NotificationDetail, OrderDetail } from '~/shared';
+import { NotificationDetail, OrderDetail, OrderStatus } from '~/shared';
 import { SendMailOrderPayload } from '~/shared/types/mail.types';
 import { api } from '~/trpc/react';
 export function CreateOrderButton() {

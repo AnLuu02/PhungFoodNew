@@ -1,4 +1,4 @@
-import { TypeContact } from '@prisma/client';
+import { TypeContact } from '../enums';
 
 export const ContactTypeOptions = {
   [TypeContact.COLLABORATION]: { viName: 'Hợp tác', color: 'violet' },

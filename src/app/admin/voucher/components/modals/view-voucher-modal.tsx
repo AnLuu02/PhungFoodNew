@@ -1,12 +1,11 @@
 'use client';
 
 import { Badge, Box, Modal, Text } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { Dispatch, SetStateAction } from 'react';
 import { getPromotionStatus } from '~/lib/helpers/order/vouchers-calculate';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
-import { VoucherSafe } from '~/shared';
+import { VoucherSafe, VoucherType } from '~/shared';
 
 export const ViewVoucherModal = ({
   selectedPromotion,

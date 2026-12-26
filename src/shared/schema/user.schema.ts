@@ -1,5 +1,5 @@
-import { Gender, UserLevel } from '@prisma/client';
 import z from 'zod';
+import { Gender, UserLevel } from '../enums';
 import { userAddressSchema } from './address.schema';
 import { phoneSchema, strongPasswordSchema } from './common.schema';
 import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';

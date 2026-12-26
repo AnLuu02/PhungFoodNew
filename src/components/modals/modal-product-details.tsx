@@ -20,7 +20,6 @@ import {
   Stack,
   Text
 } from '@mantine/core';
-import { ImageType } from '@prisma/client';
 import { IconX } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -30,7 +29,7 @@ import { ShareSocials } from '~/components/common/share-social';
 import { ImageZoomModal } from '~/components/modals/modal-zoom-image';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
-import { ProductSafe } from '~/shared';
+import { ImageType, ProductSafe } from '~/shared';
 import { ModalProps } from '~/shared/types/modal.types';
 import { api } from '~/trpc/react';
 

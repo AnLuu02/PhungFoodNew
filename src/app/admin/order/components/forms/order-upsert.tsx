@@ -15,7 +15,6 @@ import {
   TextInput,
   Title
 } from '@mantine/core';
-import { AddressType, OrderStatus } from '@prisma/client';
 import { IconInfoCircle, IconMail, IconPhone } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, FormProvider, SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
@@ -24,7 +23,7 @@ import AddressSection from '~/components/forms/address-section';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { OrderDetail, PaymentOption, UserOption } from '~/shared';
+import { AddressType, OrderDetail, OrderStatus, PaymentOption, UserOption } from '~/shared';
 import { baseOrderSchema, OrderInput } from '~/shared/schema/order.schema';
 import { api } from '~/trpc/react';
 

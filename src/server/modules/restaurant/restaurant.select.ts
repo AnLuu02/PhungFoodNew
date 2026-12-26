@@ -41,17 +41,27 @@ export const RESTAURANT_DETAIL_SELECT = {
     select: {
       id: true,
       isActive: true,
-      startDate: true,
-      endDate: true,
-      imageForEntities: {
+      code: true,
+      title: true,
+      type: true,
+      updatedAt: true,
+      _count: {
+        select: {
+          items: true
+        }
+      },
+      items: {
         select: {
           altText: true,
           createdAt: true,
-          entityType: true,
           id: true,
-          type: true,
-          bannerId: true,
-          image: {
+          startsAt: true,
+          endsAt: true,
+          role: true,
+          isActive: true,
+          sortOrder: true,
+          updatedAt: true,
+          thumbnail: {
             select: {
               id: true,
               url: true,

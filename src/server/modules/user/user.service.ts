@@ -1,4 +1,4 @@
-import { AddressType, EntityType, ImageType, Prisma, PrismaClient, TokenType, UserLevel } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import { compare, hash } from 'bcryptjs';
 import crypto, { randomInt } from 'crypto';
@@ -8,11 +8,16 @@ import { getOtpEmail, sendEmail } from '~/lib/integrations/mail/send-email';
 import { toNumber } from '~/lib/utils/number';
 import { db } from '~/server/db';
 import {
+  AddressType,
+  EntityType,
+  ImageType,
   ListPaginationResult,
   RegisterAccountInput,
   StatusImageAction,
+  TokenType,
   UserAuth,
   UserDetail,
+  UserLevel,
   UserOption,
   UserSafe,
   ViewPreset
@@ -340,7 +345,7 @@ export const createUserService = async (db: PrismaClient, input: UserInput, isCr
     }),
     db.role.findFirst({ where: isAdmin ? { name: UserRole.ADMIN } : { default: true } })
   ]);
-  let imageDb: ImageFormValues | undefined, statusFromReq;
+  let imageDb: Omit<ImageFormValues, 'status'> | undefined, statusFromReq;
   if (avatarImage && avatarImage?.status) {
     const { status, ...data } = avatarImage;
     statusFromReq = status;
@@ -441,7 +446,7 @@ export const updateUserInfoService = async (db: PrismaClient, input: UserUpdateI
       message: 'Oops! Có vẻ như tài khoản không tồn tại trong hệ thông. Liên hệ Admin để hỗ trợ.'
     });
   }
-  let imageDb: ImageFormValues | undefined, statusFromReq;
+  let imageDb: Omit<ImageFormValues, 'status'> | undefined, statusFromReq;
   if (avatarImage && avatarImage?.status) {
     const { status, ...data } = avatarImage;
     statusFromReq = status;
@@ -1188,7 +1193,7 @@ export const adminCreateUserService = async (db: PrismaClient, input: AdminUserC
   const hashedPassword = await hashPassword(input.password);
   const resolvedLevel = input.level ?? resolveUserLevelByPoints(input.pointUser);
 
-  let imageInput: ImageInput | undefined = undefined;
+  let imageInput: Omit<ImageInput, 'status'> | undefined = undefined;
   if (input.avatarImage && input?.avatarImage?.status) {
     const { status, ...rest } = input.avatarImage;
     if (rest?.image?.url && rest?.image?.publicId) {

@@ -17,7 +17,6 @@ import {
   Text,
   Title
 } from '@mantine/core';
-import { UserLevel } from '@prisma/client';
 import { IconAlertTriangle, IconCircleCheck, IconForbid2, IconUserPlus } from '@tabler/icons-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
@@ -28,7 +27,7 @@ import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
 import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
 import { formatDateViVN } from '~/lib/utils/format';
-import { DirectUserSortField } from '~/server/modules/user';
+import { DirectUserSortField, UserLevel } from '~/shared';
 import { INFO_LEVEL_USER, UserRole } from '~/shared/constants/user.constants';
 import { UserDetail } from '~/shared/types/trpc/user.types';
 import { api } from '~/trpc/react';

@@ -3,7 +3,6 @@
 import { Center, Paper, Stack, Tabs, Text } from '@mantine/core';
 import {
   IconActivity,
-  IconBuildingStore,
   IconCreditCard,
   IconHome,
   IconLock,
@@ -12,7 +11,6 @@ import {
   IconProps
 } from '@tabler/icons-react';
 import { ForwardRefExoticComponent, RefAttributes, useCallback } from 'react';
-import BannerManagement from '~/app/admin/settings/components/sections/banner/banner-restaurant';
 import EmailSettingsManagement from '~/app/admin/settings/components/sections/email-restaurant';
 import RestaurantInfoSettings from '~/app/admin/settings/components/sections/information/info-restaurant';
 import PaymentSettingsManagement from '~/app/admin/settings/components/sections/payment-restaurant';
@@ -28,7 +26,7 @@ const TABS: Record<
   { value: string; label: string; icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>> }
 > = {
   general: { value: 'general', label: 'Cài đặt hệ thống', icon: IconHome },
-  banner: { value: 'banner', label: 'Banner', icon: IconBuildingStore },
+  // banner: { value: 'banner', label: 'Banner', icon: IconBuildingStore },
   email: { value: 'email', label: 'Email', icon: IconMail },
   payment: { value: 'payment', label: 'Thanh toán', icon: IconCreditCard },
   security: { value: 'security', label: 'Bảo mật', icon: IconLock },
@@ -49,7 +47,8 @@ export default function SettingPageClient() {
         case 'general':
           return <RestaurantInfoSettings />;
         case 'banner':
-          return restaurant?.id ? <BannerManagement restaurantId={restaurant?.id} /> : null;
+          return;
+        // return restaurant?.id ? <BannerManagement restaurantId={restaurant?.id} /> : null;
         case 'theme':
           return restaurant?.id ? (
             <ThemeSettingsManagement

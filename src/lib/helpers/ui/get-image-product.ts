@@ -1,5 +1,5 @@
-import { ImageType } from '@prisma/client';
 import { getOptimizedUrl, OptimizeOptions } from '~/lib/config/cloudinary/client';
+import { ImageType } from '~/shared';
 import { ImageInput } from '~/shared/schema/image.schema';
 
 export const getImageUrl = (data: { type: ImageType; url: string }[], key: ImageType) => {

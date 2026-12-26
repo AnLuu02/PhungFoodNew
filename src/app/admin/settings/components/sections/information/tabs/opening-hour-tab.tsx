@@ -5,7 +5,7 @@ import { IconClock } from '@tabler/icons-react';
 import { useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { OpeningTabItems } from '~/app/admin/settings/components/sections/information/items/opening-tab-items';
-import { OpeningHourSafe } from '~/server/modules/restaurant/opening-hours';
+import { OpeningHourSafe } from '~/shared';
 export function OpeningHourTab() {
   const { control } = useFormContext();
   const openingHours = useWatch({ control, name: 'openingHours' }) as OpeningHourSafe[];

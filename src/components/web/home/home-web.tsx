@@ -3,12 +3,12 @@ import Reveal from '~/components/common/reveal';
 import { formatDateViVN } from '~/lib/utils/format';
 
 import { Suspense } from 'react';
+import { RenderBannerSection } from '~/components/banner/render-banner-section';
 import { ComingSoonPage } from '~/components/common/coming-soon';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { PartnerCard } from '~/components/web/cards/card-partner';
 import { CarouselListBase } from '~/components/web/home/components/carousel-list-base';
 import { ReusablePromoBanner } from '~/components/web/home/components/reusable-promo-banner';
-import { BannerSection } from '~/components/web/home/sections/banner-section';
 import { CategoryCarouselSection } from '~/components/web/home/sections/category-carousel-section';
 import { MultiCategoryListSection } from '~/components/web/home/sections/multi-category-list-section';
 import { ProductCarouselWithSidebarBannerSection } from '~/components/web/home/sections/product-carousel-with-sidebar-banner-section';
@@ -18,10 +18,9 @@ import { ProductNewSection } from '~/components/web/home/sections/product-new-se
 import { PromotionSection } from '~/components/web/home/sections/promotion-section';
 import { RecipeInstructionsSection } from '~/components/web/home/sections/recipe-instructions-section';
 import { ThreeBannerSection } from '~/components/web/home/sections/three-banner-section';
-import { BannerDetail } from '~/server/modules/restaurant/banners';
-import { CategoryDetail } from '~/shared';
+import { BannerSectionDetail, CategoryDetail } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
-const HomeWeb = async ({ banners, categories }: { banners: BannerDetail; categories: CategoryDetail[] }) => {
+const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]; categories: CategoryDetail[] }) => {
   const priorityCategories = categories.slice(0, 3);
   const initCategory = priorityCategories?.[0];
 
@@ -46,11 +45,13 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerDetail; categor
     api.Product.list.prefetch({ page: 1, limit: 6, loai: 'san-pham-giam-gia', view: 'safe', sort: [] })
   ]);
 
+  const heroBanner = (banners ?? []).find(banner => banner.type === 'HERO_SPLIT');
+
   return (
     <HydrateClient>
-      {banners && (
+      {heroBanner && (
         <>
-          <BannerSection banner={banners} />
+          <RenderBannerSection banner={heroBanner} type={heroBanner.type} />
           <Space h='xl' />
         </>
       )}

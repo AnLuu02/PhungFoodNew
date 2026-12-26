@@ -1,23 +1,24 @@
-import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import cloudinary from '~/lib/config/cloudinary/server';
 import { getServerAuthSession } from '~/server/auth';
 import { getRestaurantInfoService } from '~/server/modules/restaurant/restaurant.service';
 import { getUserByIdOrEmail } from '~/server/modules/user/user.service';
 import {
+  EntityType,
   ImageAssociation,
   ImageDetail,
   ImageDetailWithAssociation,
   ImageInput,
   ImageOption,
   ImageSafe,
+  ImageType,
   ListPaginationResult,
   RestaurantOption,
   StatusImageAction,
   UploadImageInput,
   UserOption
 } from '~/shared';
-import { BannerOption, getDefaultBannerService } from '../restaurant/banners';
 import { ImageListInput } from './image.schema';
 import { IMAGE_DETAIL_SELECT, IMAGE_OPTION_SELECT, IMAGE_SAFE_SELECT } from './image.select';
 
@@ -103,50 +104,51 @@ export const uploadThumbnailImageService = async (db: PrismaClient, input: Uploa
         return { success: true };
       }
       case 'BANNER': {
-        if (status === StatusImageAction.NEW) {
-          await db.imageForEntity.upsert({
-            where: {
-              id: String(rest?.id)
-            },
-            create: {
-              type: ImageType.THUMBNAIL,
-              altText: rest.altText,
-              entityType,
-              banner: {
-                connect: {
-                  id: entityId
-                }
-              },
-              image: {
-                connectOrCreate: {
-                  where: { publicId: rest.image.publicId },
-                  create: { ...rest.image, altText: rest?.altText, type: rest.type }
-                }
-              }
-            },
-            update: {
-              type: ImageType.THUMBNAIL,
-              altText: rest.altText,
-              image: {
-                connectOrCreate: {
-                  where: { publicId: rest.image.publicId },
-                  create: { ...rest.image, altText: rest?.altText, type: rest.type }
-                }
-              }
-            }
-          });
+        // if (status === StatusImageAction.NEW) {
+        //   await db.bannerItem.upsert({
+        //     where: {
+        //       id: String(rest?.id)
+        //     },
+        //     create: {
+        //       type: ImageType.THUMBNAIL,
+        //       altText: rest.altText,
+        //       thumbnailAltText: rest.altText,
+        //       thumbnailUrl: rest?.image?.url,
+        //       bannerSection: {
+        //         connect: {
+        //           id: entityId
+        //         }
+        //       },
+        //       thumbnail: {
+        //         connectOrCreate: {
+        //           where: { publicId: rest.image.publicId },
+        //           create: { ...rest.image, altText: rest?.altText, type: rest.type }
+        //         }
+        //       }
+        //     },
+        //     update: {
+        //       type: ImageType.THUMBNAIL,
+        //       altText: rest.altText,
+        //       thumbnail: {
+        //         connectOrCreate: {
+        //           where: { publicId: rest.image.publicId },
+        //           create: { ...rest.image, altText: rest?.altText, type: rest.type }
+        //         }
+        //       }
+        //     }
+        //   });
 
-          return { success: true };
-        } else if (status === StatusImageAction.DELETED) {
-          await db.imageForEntity.delete({
-            where: {
-              id: String(rest?.id),
-              type: ImageType.THUMBNAIL
-            }
-          });
+        //   return { success: true };
+        // } else if (status === StatusImageAction.DELETED) {
+        //   await db.bannerItem.delete({
+        //     where: {
+        //       id: String(rest?.id)
+        //     }
+        //   });
 
-          return { success: true };
-        }
+        //   return { success: true };
+        // }
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Hiện tại chưa hỗ trợ cho thực thể này.' });
       }
       case 'CATEGORY': {
         if (status === StatusImageAction.NEW) {
@@ -344,7 +346,7 @@ export const deleteImageService = async (db: PrismaClient, input: { publicId: st
 };
 
 export const upsertImageService = async (db: PrismaClient, input: ImageInput) => {
-  const { id, ...data } = input;
+  const { id, status, ...data } = input;
   const result = await db.$transaction(async tx => {
     const oldData = id ? await tx.image.findUnique({ where: { id } }) : null;
     const newData = await tx.image.upsert({
@@ -835,60 +837,60 @@ export const connectedEntityService = async (
         ]);
       }
       return;
-    case EntityType.BANNER:
-      const banner = (await getDefaultBannerService(db, session, { view: 'option' })) as BannerOption;
-      if (banner) {
-        return await db.$transaction(
-          images
-            .map(img => {
-              if (img.mode === 'connect') {
-                return db.imageForEntity.upsert({
-                  where: {
-                    id: String(img?.imageForEntityId)
-                  },
-                  create: {
-                    altText: img.altText || 'Ảnh ' + img.type + ' của nhà hàng ',
-                    type: img.type,
-                    entityType,
-                    banner: {
-                      connect: {
-                        id: banner?.id
-                      }
-                    },
-                    image: {
-                      connect: {
-                        id: img.id
-                      }
-                    }
-                  },
-                  update: {
-                    altText: img.altText || 'Ảnh ' + img.type + ' của nhà hàng',
-                    type: img.type,
-                    entityType,
-                    banner: {
-                      connect: {
-                        id: banner?.id
-                      }
-                    },
-                    image: {
-                      connect: {
-                        id: img.id
-                      }
-                    }
-                  }
-                });
-              } else {
-                return db.imageForEntity.delete({
-                  where: {
-                    id: String(img?.imageForEntityId)
-                  }
-                });
-              }
-            })
-            .filter(Boolean)
-        );
-      }
-      return;
+    // case EntityType.BANNER:
+    //   const banner = (await getActiveBannerService(db, session, { view: 'option' })) as BannerSectionOption;
+    //   if (banner) {
+    //     return await db.$transaction(
+    //       images
+    //         .map(img => {
+    //           if (img.mode === 'connect') {
+    //             return db.imageForEntity.upsert({
+    //               where: {
+    //                 id: String(img?.imageForEntityId)
+    //               },
+    //               create: {
+    //                 altText: img.altText || 'Ảnh ' + img.type + ' của nhà hàng ',
+    //                 type: img.type,
+    //                 entityType,
+    //                 banner: {
+    //                   connect: {
+    //                     id: banner?.id
+    //                   }
+    //                 },
+    //                 image: {
+    //                   connect: {
+    //                     id: img.id
+    //                   }
+    //                 }
+    //               },
+    //               update: {
+    //                 altText: img.altText || 'Ảnh ' + img.type + ' của nhà hàng',
+    //                 type: img.type,
+    //                 entityType,
+    //                 banner: {
+    //                   connect: {
+    //                     id: banner?.id
+    //                   }
+    //                 },
+    //                 image: {
+    //                   connect: {
+    //                     id: img.id
+    //                   }
+    //                 }
+    //               }
+    //             });
+    //           } else {
+    //             return db.imageForEntity.delete({
+    //               where: {
+    //                 id: String(img?.imageForEntityId)
+    //               }
+    //             });
+    //           }
+    //         })
+    //         .filter(Boolean)
+    //     );
+    //   }
+    //   return;
 
     case EntityType.CATEGORY:
       const subCategory = await db.subCategory.findUnique({ where: { id: entityId } });
@@ -994,15 +996,15 @@ export function enrichImageWithAssociations(image: ImageDetail): ImageDetailWith
       });
     }
 
-    if (imgForEntity?.banner) {
-      associations.push({
-        id: imgForEntity.banner.id,
-        imageForEntityId: imgForEntity.id,
-        type: EntityType.BANNER,
-        name: imgForEntity.altText || 'Untitled Banner',
-        label: `Banner: ${imgForEntity.altText || 'Untitled'}`
-      });
-    }
+    // if (imgForEntity?.banner) {
+    //   associations.push({
+    //     id: imgForEntity.banner.id,
+    //     imageForEntityId: imgForEntity.id,
+    //     type: EntityType.BANNER,
+    //     name: imgForEntity.altText || 'Untitled Banner',
+    //     label: `Banner: ${imgForEntity.altText || 'Untitled'}`
+    //   });
+    // }
   });
 
   if (image?.users && Array.isArray(image?.users)) {

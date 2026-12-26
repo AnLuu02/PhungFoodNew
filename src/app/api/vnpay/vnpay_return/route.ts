@@ -1,7 +1,7 @@
-import { OrderStatus } from '@prisma/client';
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import qs from 'qs';
+import { OrderStatus } from '~/shared';
 import { api } from '~/trpc/server';
 
 export async function GET(req: NextRequest) {

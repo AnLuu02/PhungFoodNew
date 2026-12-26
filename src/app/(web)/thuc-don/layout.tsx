@@ -2,7 +2,7 @@ import { Box, Grid, GridCol } from '@mantine/core';
 import { Metadata } from 'next';
 import { CartFloating } from '~/app/(web)/thuc-don/components/cart-floating';
 import { SidebarMenu } from '~/app/(web)/thuc-don/components/sidebar-menu';
-import { getProductQueryInput } from '~/server/modules/product/helpers';
+import { getProductQueryInput } from '~/server/modules/product';
 import { api, HydrateClient } from '~/trpc/server';
 
 export const dynamic = 'force-static';

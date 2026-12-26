@@ -1,23 +1,45 @@
 import z from 'zod';
-import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';
+import { BannerRole, SectionType } from '../enums';
+import { imageFormValueSchema, imageInputSchema } from './image.schema';
 
-export const baseBannerSchema = z.object({
+export const itemschema = z.object({
   id: z.string().optional(),
-  startDate: z.date().optional(),
+  role: z.nativeEnum(BannerRole),
+  altText: z.string(),
+  sortOrder: z.number().int().default(0),
+  isActive: z.boolean().default(true),
+  startsAt: z.coerce.date().optional(),
+  endsAt: z.coerce.date().optional(),
+  bannerSectionId: z.string().optional()
+});
+
+export const bannerSectionSchema = z.object({
+  id: z.string().optional(),
+  code: z.string(),
+  type: z.nativeEnum(SectionType),
+  title: z.string().optional(),
   isActive: z.boolean().default(false),
-  restaurantId: z.string().optional().nullable(),
-  endDate: z.date().optional()
+  restaurantId: z.string()
 });
 
-export const bannerReqSchemaCloudinary = baseBannerSchema.extend({
-  imageForEntities: z.array(uploadImageInputSchema).optional()
-});
-export const bannerInputSchema = baseBannerSchema.extend({
-  banner1: uploadImageFormValueSchema.optional(),
-  banner2: uploadImageFormValueSchema.optional(),
-  galleryInput: z.array(z.instanceof(File)).optional().nullable(),
-  gallery: z.array(uploadImageFormValueSchema).optional()
+export const bannerSectionItemInputSchema = itemschema.extend({
+  thumbnail: imageInputSchema
 });
 
-export type BannerInput = z.infer<typeof bannerInputSchema>;
-export type BannerReqCloudinary = z.infer<typeof bannerReqSchemaCloudinary>;
+export const bannerSectionItemFormValueSchema = itemschema.extend({
+  thumbnailFormValue: imageFormValueSchema,
+  originIndex: z.number().int().default(0)
+});
+
+export const bannerSectionInputSchema = bannerSectionSchema.extend({
+  items: z.array(bannerSectionItemInputSchema)
+});
+
+export const bannerSectionFormValueSchema = bannerSectionSchema.extend({
+  items: z.array(bannerSectionItemFormValueSchema)
+});
+export type BannerSectionInput = z.infer<typeof bannerSectionInputSchema>;
+export type BannerSectionItemInput = z.infer<typeof bannerSectionItemInputSchema>;
+
+export type BannerSectionFormValues = z.infer<typeof bannerSectionFormValueSchema>;
+export type BannerSectionItemFormValues = z.infer<typeof bannerSectionItemFormValueSchema>;

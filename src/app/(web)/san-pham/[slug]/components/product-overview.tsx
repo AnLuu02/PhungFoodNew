@@ -2,11 +2,11 @@ import { Badge, Divider, Flex, Grid, GridCol, Group, Rating, Stack, Text, Title 
 import { IconRefresh, IconShieldCheck, IconTruck } from '@tabler/icons-react';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 
-import { ImageType } from '@prisma/client';
 import ProductImage from '~/app/(web)/san-pham/[slug]/components/client/product-image';
 import PurchaseAction from '~/app/(web)/san-pham/[slug]/components/client/purchase-actions';
 import { ShareSocials } from '~/components/common/share-social';
 import { toNumber } from '~/lib/utils/number';
+import { ImageType } from '~/shared';
 import type { ProductDetail } from '~/shared/types/trpc/product.types';
 
 export const ProductOverview = ({ product }: { product: ProductDetail }) => {

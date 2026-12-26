@@ -6,7 +6,7 @@ import { DeletePermissionButton, UpdatePermissionButton } from '~/app/admin/role
 import CustomPagination from '~/components/common/pagination';
 import PageSizeSelector from '~/components/common/per-page';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
-import { PermissionDetail } from '~/server/modules/permission';
+import { PermissionDetail } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function TablePermission() {

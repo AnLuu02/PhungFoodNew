@@ -1,8 +1,8 @@
 'use client';
 
 import { ActionIcon, Button, Group, Select, Text } from '@mantine/core';
-import { ImageType } from '@prisma/client';
 import { IconTrash, IconX } from '@tabler/icons-react';
+import { ImageType } from '~/shared';
 
 interface BulkActionsBarProps {
   selectedCount: number;

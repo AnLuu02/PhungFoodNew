@@ -103,7 +103,7 @@ export default function ProfileUpdateModal({ opened, onClose, user }: Props) {
       }}
     >
       <Box>
-        <Box p='lg' className='dark:border-dark-4 border-b border-gray-200'>
+        <Box p='lg' className='border-b border-gray-200 dark:border-dark-border'>
           <Group justify='space-between' align='flex-start'>
             <Box>
               <Title order={3} size='h3'>
@@ -161,7 +161,7 @@ export default function ProfileUpdateModal({ opened, onClose, user }: Props) {
         </Tabs>
 
         {closeWarning && (
-          <Box p='md' className='dark:border-dark-4 border-t border-gray-200'>
+          <Box p='md' className='border-t border-gray-200 dark:border-dark-border'>
             <Alert
               color='orange'
               variant='light'

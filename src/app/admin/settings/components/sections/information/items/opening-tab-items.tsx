@@ -1,7 +1,7 @@
 import { Badge, Box, Flex, NumberInput, Paper, Switch, Text, Tooltip } from '@mantine/core';
 import { Controller, useFormContext } from 'react-hook-form';
 import { formatMinutesToTimeDisplay } from '~/lib/helpers/ui/minutes-to-timeOfDay';
-import { OpeningHourSafe } from '~/server/modules/restaurant/opening-hours';
+import { OpeningHourSafe } from '~/shared';
 
 export const OpeningTabItems = ({ item, index }: { item: OpeningHourSafe; index: number }) => {
   const { control, watch } = useFormContext();

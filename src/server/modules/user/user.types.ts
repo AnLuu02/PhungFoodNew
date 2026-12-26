@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
+import z from 'zod';
 import type { RouterInputs, RouterOutputs } from '~/server/types/trpc.types';
+import { directUserSortFieldtSchema } from './user.schema';
 import type { USER_AUTH_SELECT, USER_DETAIL_SELECT, USER_OPTION_SELECT, USER_SAFE_SELECT } from './user.select';
 
 export type GetOverviewUser = RouterOutputs['User']['me']['getOverviewUser'];
@@ -21,3 +23,5 @@ export type UserOption = Prisma.UserGetPayload<{ select: typeof USER_OPTION_SELE
 export type UserSafe = Prisma.UserGetPayload<{ select: typeof USER_SAFE_SELECT }>;
 export type UserDetail = Prisma.UserGetPayload<{ select: typeof USER_DETAIL_SELECT }>;
 export type UserAuth = Prisma.UserGetPayload<{ select: typeof USER_AUTH_SELECT }>;
+
+export type DirectUserSortField = z.infer<typeof directUserSortFieldtSchema>;

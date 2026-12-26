@@ -7,7 +7,6 @@ import PageSizeSelector from '~/components/common/per-page';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 
 import { ActionIcon, Card, Divider, Flex, Paper, Select, SimpleGrid, Stack, Title } from '@mantine/core';
-import { EntityType, ImageType } from '@prisma/client';
 import { IconCheese, IconCircleCheck, IconGardenCartOff, IconTruckDelivery } from '@tabler/icons-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
@@ -16,11 +15,11 @@ import { SearchInput } from '~/components/search/search-input';
 import { CardSkeleton } from '~/components/web/cards/card-skeleton';
 import { toNumber } from '~/lib/utils/number';
 import { randomColorHex } from '~/lib/utils/random-color-hex';
-import { CategorySafe, StatusImageAction, UploadImageInput } from '~/shared';
+import { CategorySafe, EntityType, ImageType, StatusImageAction, UploadImageFormValues } from '~/shared';
 import { ProductDetail } from '~/shared/types/trpc/product.types';
 import { api } from '~/trpc/react';
 
-const thumbnailFromList = (product: ProductDetail): UploadImageInput => {
+const thumbnailFromList = (product: ProductDetail): UploadImageFormValues => {
   const thumbnail = (product?.imageForEntities ?? []).find(i => i.type === ImageType.THUMBNAIL);
   return {
     id: thumbnail?.id,
@@ -31,7 +30,8 @@ const thumbnailFromList = (product: ProductDetail): UploadImageInput => {
     altText: product?.thumbnailAltText ?? thumbnail?.image?.altText ?? 'Ảnh mô tả sản phẩm ' + product.name,
     image: {
       url: thumbnail?.image?.url ?? '',
-      publicId: thumbnail?.image?.publicId ?? ''
+      publicId: thumbnail?.image?.publicId ?? '',
+      status: StatusImageAction.EXISTING
     }
   };
 };

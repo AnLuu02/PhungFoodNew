@@ -1,7 +1,6 @@
 'use client';
 
 import { Divider, Flex, Grid, GridCol, Group, Stack, Tabs, Text, ThemeIcon, Title } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { IconGift } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useMemo, useState } from 'react';
@@ -9,6 +8,7 @@ import Empty from '~/components/common/empty';
 import PaginationLocal from '~/components/common/pagination-local';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import VoucherTemplate from '~/components/templates/voucher-template';
+import { VoucherType } from '~/shared';
 import { VoucherSafe } from '~/shared/types/trpc/voucher.types';
 import { api } from '~/trpc/react';
 

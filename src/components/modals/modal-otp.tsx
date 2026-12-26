@@ -1,11 +1,11 @@
 'use client';
 
 import { Alert, Box, Button, Center, Group, Modal, PinInput, Stack, Text, Title } from '@mantine/core';
-import { TokenType } from '@prisma/client';
 import { IconInfoCircle, IconMail } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import PeriodControl from '~/app/(web)/(auth)/components/period-control';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
+import { TokenType } from '~/shared';
 import { api } from '~/trpc/react';
 const formatTime = (seconds: number) => {
   const minutes = Math.floor(seconds / 60);

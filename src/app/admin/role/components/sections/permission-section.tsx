@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import { useMemo } from 'react';
 import { FilterPermission, SelectedPermissions } from '~/app/admin/role/components/types';
 import LoadingSpiner from '~/components/loading/loading-spinner';
-import { PermissionOption } from '~/server/modules/permission';
+import { PermissionOption } from '~/shared';
 import { UserRole } from '~/shared/constants/user.constants';
 import { api } from '~/trpc/react';
 

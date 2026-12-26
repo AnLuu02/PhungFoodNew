@@ -3,7 +3,6 @@ import { ActionIcon, Box, Button, Collapse, Divider, Group, Stack } from '@manti
 
 import { Badge, Flex, Paper, Text, ThemeIcon } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { OrderStatus } from '@prisma/client';
 import {
   IconAlertCircle,
   IconArrowRight,
@@ -16,6 +15,7 @@ import dayjs from 'dayjs';
 import Link from 'next/link';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
+import { OrderStatus } from '~/shared';
 import { GetOverviewUser } from '~/shared/types/trpc/user.types';
 
 export const AlertUnpaidOrder = ({ orders }: { orders: NonNullable<GetOverviewUser>['orders'] }) => {

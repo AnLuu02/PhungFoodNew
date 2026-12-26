@@ -2,9 +2,9 @@
 
 import { Group, Modal, ScrollAreaAutosize, ThemeIcon, Title } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { EntityType, ImageType } from '@prisma/client';
 import { IconPictureInPicture } from '@tabler/icons-react';
 import ImageManagement from '~/app/admin/images/components/image-manager';
+import { EntityType, ImageType } from '~/shared';
 import { ModalProps } from '~/shared/types/modal.types';
 export interface ConnectedModalPayload {
   entityId?: string;

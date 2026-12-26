@@ -14,7 +14,6 @@ import {
   Textarea,
   TextInput
 } from '@mantine/core';
-import { EntityType, ImageType } from '@prisma/client';
 import { IconCheck, IconX } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
@@ -25,7 +24,15 @@ import { handleUploadFromClient, uploadMultipleToCloudinaryFromClient } from '~/
 import { seedRegions } from '~/lib/data/seed';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { toNumber } from '~/lib/utils/number';
-import { MaterialOption, ProductDetail, StatusImageAction, SubCategoryDetail, UploadImageInput } from '~/shared';
+import {
+  EntityType,
+  ImageType,
+  MaterialOption,
+  ProductDetail,
+  StatusImageAction,
+  SubCategoryDetail,
+  UploadImageInput
+} from '~/shared';
 import { ProductFormValues, productFormValueSchema } from '~/shared/schema/product.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';

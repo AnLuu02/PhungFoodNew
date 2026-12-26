@@ -1,4 +1,3 @@
-import { EntityType, ImageType } from '@prisma/client';
 import { z } from 'zod';
 import {
   activityLogger,
@@ -7,7 +6,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
-import { imageInputSchema, uploadImageInputSchema } from '~/shared';
+import { EntityType, imageInputSchema, ImageType, uploadImageInputSchema } from '~/shared';
 import { imageListInputSchema } from './image.schema';
 import {
   bulkDeleteImagesService,

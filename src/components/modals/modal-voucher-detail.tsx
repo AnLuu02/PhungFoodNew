@@ -1,5 +1,5 @@
 import { Box, Button, Center, Flex, Group, Modal, Paper, Progress, ScrollArea, Text, Tooltip } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
+import { VoucherType } from '~/shared';
 
 import Image from 'next/image';
 import Link from 'next/link';

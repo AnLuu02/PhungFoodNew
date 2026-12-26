@@ -1,5 +1,5 @@
-import { EntityType, ImageType } from '@prisma/client';
 import z from 'zod';
+import { EntityType, ImageType } from '../enums';
 
 export enum StatusImageAction {
   NEW = 'NEW',
@@ -18,14 +18,16 @@ export const baseImageSchema = z.object({
 });
 export const imageInputSchema = baseImageSchema.extend({
   id: z.string().optional(),
-  url: z.string()
+  url: z.string(),
+  status: z.nativeEnum(StatusImageAction)
 });
 
 export const imageFormValueSchema = baseImageSchema.extend({
   id: z.string().optional(),
   publicId: z.string().nullish(),
   url: z.string().optional(),
-  urlFile: z.instanceof(File).nullish()
+  urlFile: z.instanceof(File).nullish(),
+  status: z.nativeEnum(StatusImageAction)
 });
 
 export const baseImageUploadSchema = z.object({
@@ -40,7 +42,7 @@ export const baseImageUploadSchema = z.object({
 export const uploadImageInputSchema = baseImageUploadSchema
   .extend({
     id: z.string().optional(),
-    image: imageInputSchema.omit({ altText: true, type: true })
+    image: imageInputSchema.omit({ altText: true, type: true, status: true })
   })
   .superRefine((data, ctx) => {
     const image = data?.image;

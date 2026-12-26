@@ -1,6 +1,6 @@
-import { UserLevel, VoucherType } from '@prisma/client';
-import { INFO_LEVEL_USER } from '~/shared/constants/user.constants';
 import { benefitLevel } from '~/lib/data/promotion-level';
+import { UserLevel, VoucherType } from '~/shared';
+import { INFO_LEVEL_USER } from '~/shared/constants/user.constants';
 
 export const caculateLevelUser = ({ level, pointUser }: { level?: UserLevel; pointUser?: number }) => {
   const currentLevelKey = level ?? UserLevel.BRONZE;

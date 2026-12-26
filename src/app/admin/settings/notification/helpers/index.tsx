@@ -1,4 +1,3 @@
-import { NotificationType } from '@prisma/client';
 import {
   IconAlertTriangle,
   IconBrandZapier,
@@ -8,6 +7,7 @@ import {
   IconEye,
   IconInfoCircle
 } from '@tabler/icons-react';
+import { NotificationType } from '~/shared';
 
 export const getTypeIcon = (type: string) => {
   switch (type) {

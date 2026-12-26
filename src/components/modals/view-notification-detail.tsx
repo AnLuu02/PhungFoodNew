@@ -16,7 +16,6 @@ import {
   Title,
   Tooltip
 } from '@mantine/core';
-import { NotificationType } from '@prisma/client';
 import { IconArrowUpRight, IconCheck, IconMail, IconSend, IconTag, IconUsers } from '@tabler/icons-react';
 import { useState } from 'react';
 import {
@@ -24,6 +23,7 @@ import {
   notificationStatusInfo,
   notificationTypeOptions
 } from '~/app/admin/settings/notification/helpers';
+import { NotificationType } from '~/shared';
 import { NotificationForUser } from '~/shared/types/trpc/notification.types';
 
 interface ViewNotificationDetailProps {

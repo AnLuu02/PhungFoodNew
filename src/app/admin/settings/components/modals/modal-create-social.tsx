@@ -6,8 +6,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { TEMPLATE_OPTIONS } from '~/lib/helpers/ui/generate-social';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { SocialSafe } from '~/server/modules/restaurant/socials';
-import { StateWithPayload } from '~/shared';
+import { SocialSafe, StateWithPayload } from '~/shared';
 import { api } from '~/trpc/react';
 
 export function SocialLinkModal({

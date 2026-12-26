@@ -11,7 +11,7 @@ import PageSizeSelector from '~/components/common/per-page';
 import { ModalUpsertSkeleton } from '~/components/forms/modal-upsert-skeleton';
 import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { RoleDetail } from '~/server/modules/role';
+import { RoleDetail } from '~/shared';
 import { api } from '~/trpc/react';
 import { StateActionModal } from '../types';
 

@@ -1,14 +1,15 @@
 import { Prisma } from '@prisma/client';
-export const BANNER_OPTION_SELECT = {
+export const BANNER_SECTION_OPTION_SELECT = {
   id: true,
   isActive: true,
-  startDate: true,
-  endDate: true,
+  code: true,
+  title: true,
+  type: true,
   restaurantId: true
-} satisfies Prisma.BannerSelect;
+} satisfies Prisma.BannerSectionSelect;
 
-export const BANNER_SAFE_SELECT = {
-  ...BANNER_OPTION_SELECT,
+export const BANNER_SECTION_SAFE_SELECT = {
+  ...BANNER_SECTION_OPTION_SELECT,
   createdAt: true,
   updatedAt: true,
   restaurant: {
@@ -19,29 +20,44 @@ export const BANNER_SAFE_SELECT = {
   },
   _count: {
     select: {
-      imageForEntities: true
+      items: true
     }
   },
-  imageForEntities: {
+  items: {
     take: 1,
     select: {
       altText: true,
-      image: { select: { id: true, altText: true, url: true, publicId: true } }
+      endsAt: true,
+      startsAt: true,
+      isActive: true,
+      thumbnailAltText: true,
+      thumbnailUrl: true,
+      role: true,
+      sortOrder: true,
+      createdAt: true,
+      updatedAt: true,
+
+      thumbnail: { select: { id: true, altText: true, url: true, publicId: true } }
     }
   }
-} satisfies Prisma.BannerSelect;
+} satisfies Prisma.BannerSectionSelect;
 
-export const BANNER_DETAIL_SELECT = {
-  ...BANNER_SAFE_SELECT,
-  imageForEntities: {
+export const BANNER_SECTION_DETAIL_SELECT = {
+  ...BANNER_SECTION_SAFE_SELECT,
+  items: {
     select: {
       id: true,
       altText: true,
+      endsAt: true,
+      startsAt: true,
+      isActive: true,
+      role: true,
+      sortOrder: true,
+      thumbnailAltText: true,
+      thumbnailUrl: true,
       createdAt: true,
-      type: true,
-      entityType: true,
       updatedAt: true,
-      image: {
+      thumbnail: {
         select: {
           id: true,
           url: true,
@@ -51,4 +67,4 @@ export const BANNER_DETAIL_SELECT = {
       }
     }
   }
-} satisfies Prisma.BannerSelect;
+} satisfies Prisma.BannerSectionSelect;

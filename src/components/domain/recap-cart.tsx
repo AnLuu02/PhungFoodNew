@@ -1,6 +1,5 @@
 'use client';
 import { Box, Button, Card, Divider, Flex, Group, ScrollAreaAutosize, Stack, Text, Title } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { IconPercentage30 } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -13,6 +12,7 @@ import { useCartItems, useVoucherItems } from '~/components/hooks/use-cart';
 import { ModalRecentOrder } from '~/components/modals/modal-recent-order';
 import { caculateAmount } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
+import { VoucherType } from '~/shared';
 
 export const RecapCart = ({ quickOrder, limit }: { quickOrder?: boolean; limit?: number }) => {
   const [showRecentOrdersModal, setShowRecentOrdersModal] = useState(false);

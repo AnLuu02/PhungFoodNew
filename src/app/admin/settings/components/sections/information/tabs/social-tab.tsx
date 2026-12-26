@@ -6,8 +6,7 @@ import { useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { SocialLinkModal } from '~/app/admin/settings/components/modals/modal-create-social';
 import { SocialTabItem } from '~/app/admin/settings/components/sections/information/items/social-tab-items';
-import { SocialSafe } from '~/server/modules/restaurant/socials';
-import { StateWithPayload } from '~/shared';
+import { SocialSafe, StateWithPayload } from '~/shared';
 
 export const SocialTab = () => {
   const { control } = useFormContext();

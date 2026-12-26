@@ -1,5 +1,4 @@
 import { Badge, Box, Button, Divider, Paper, Text, TextInput } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { IconGift, IconPlus, IconTag, IconX } from '@tabler/icons-react';
 import { TRPCClientError } from '@trpc/client';
 import { useSession } from 'next-auth/react';
@@ -9,6 +8,7 @@ import ModalListVoucher from '~/components/modals/modal-list-voucher';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
+import { VoucherType } from '~/shared';
 import { useCartStore } from '~/stores/cart.store';
 import { api } from '~/trpc/react';
 

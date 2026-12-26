@@ -1,5 +1,5 @@
-import { UserLevel } from '@prisma/client';
 import { IconAward, IconCrown, IconSparkles, IconStar, IconTrophy } from '@tabler/icons-react';
+import { UserLevel } from '~/shared';
 export const benefitLevel = {
   [UserLevel.BRONZE]: {
     name: 'Đồng',

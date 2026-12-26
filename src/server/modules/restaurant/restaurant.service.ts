@@ -103,7 +103,7 @@ export const upsertRestaurantService = async (db: PrismaClient, input: Restauran
   const { id, theme, socials, logoImage, openingHours, ...data } = input;
 
   const result = await db.$transaction(async tx => {
-    let imageDb: ImageFormValues | undefined, statusFromReq;
+    let imageDb: Omit<ImageFormValues, 'status'> | undefined, statusFromReq;
     if (logoImage?.status) {
       const { status, ...rest } = logoImage;
       imageDb = rest;

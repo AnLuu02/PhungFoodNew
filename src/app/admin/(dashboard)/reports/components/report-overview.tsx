@@ -2,7 +2,6 @@
 
 import { BarChart, LineChart } from '@mantine/charts';
 import { ActionIcon, Badge, Box, Card, Flex, Group, SimpleGrid, Table, Text, Title, Tooltip } from '@mantine/core';
-import { OrderStatus } from '@prisma/client';
 import { IconArrowsHorizontal, IconRotateClockwise } from '@tabler/icons-react';
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -12,6 +11,7 @@ import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { getDatesObjBetween } from '~/lib/helpers/statistics';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNullableNumber } from '~/lib/utils/number';
+import { OrderStatus } from '~/shared';
 import { GetOverview, Period } from '~/shared/types';
 import { api } from '~/trpc/react';
 

@@ -1,13 +1,12 @@
 'use client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Grid, GridCol, Paper, Select, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
-import { EntityType, ImageType } from '@prisma/client';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import ThumbnailUpsert from '~/components/forms/image-form-upsert';
 import { handleUploadFromClient, UploadedImage } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { CategorySafe, StatusImageAction, SubCategorySafe } from '~/shared';
+import { CategorySafe, EntityType, ImageType, StatusImageAction, SubCategorySafe } from '~/shared';
 import { SubCategoryFormValues, subCategoryFormValueSchema } from '~/shared/schema/subCategory.schema';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';

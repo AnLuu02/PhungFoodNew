@@ -1,6 +1,13 @@
-import { ImageType, TokenType } from '@prisma/client';
 import z from 'zod';
-import { listInputSchema, strongPasswordSchema, UserLevel, UserRole, viewPresetSchema } from '~/shared';
+import {
+  ImageType,
+  listInputSchema,
+  strongPasswordSchema,
+  TokenType,
+  UserLevel,
+  UserRole,
+  viewPresetSchema
+} from '~/shared';
 
 export const directUserSortFieldtSchema = z.enum([
   'createdAt',
@@ -174,7 +181,6 @@ export const userPublicIdsDto = z.object({
 });
 
 export type ListUserInput = z.infer<typeof listUserInputSchema>;
-export type DirectUserSortField = z.infer<typeof directUserSortFieldtSchema>;
 export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
 export type VerifyEmailOtpInput = z.infer<typeof verifyEmailOtpSchema>;
 export type resetPasswordInput = z.infer<typeof resetPasswordSchema>;

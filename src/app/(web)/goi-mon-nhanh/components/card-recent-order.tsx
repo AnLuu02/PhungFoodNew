@@ -2,13 +2,13 @@
 
 import { Badge, Box, Button, Card, Divider, Group, Image, Modal, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { OrderStatus } from '@prisma/client';
 import { IconEye, IconRefresh, IconSettings } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { getStatusInfo } from '~/lib/helpers/order/status-order';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
 import { renderShortId } from '~/lib/utils/render-short-id';
+import { OrderStatus } from '~/shared';
 import { OrderSafe } from '~/shared/types/trpc/order.types';
 import { useCartStore } from '~/stores/cart.store';
 

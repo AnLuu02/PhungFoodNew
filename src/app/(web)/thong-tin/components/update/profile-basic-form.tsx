@@ -6,7 +6,7 @@ import { Box, Button, Group, Paper, Select, SimpleGrid, Stack, Text, TextInput, 
 
 import { IconCalendar, IconCamera, IconCheck, IconMail, IconPhone, IconUser } from '@tabler/icons-react';
 
-import { EntityType, Gender, ImageType } from '@prisma/client';
+import { EntityType, Gender, ImageType } from '~/shared';
 
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 

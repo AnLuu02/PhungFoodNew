@@ -1,5 +1,5 @@
-import { VoucherType } from '@prisma/client';
 import z from 'zod';
+import { VoucherType } from '../enums';
 
 export const baseVoucherSchema = z
   .object({

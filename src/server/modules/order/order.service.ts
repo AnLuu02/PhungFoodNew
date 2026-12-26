@@ -1,4 +1,4 @@
-import { AddressType, OrderStatus, Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
 import dayjs from '~/lib/config/dayjs';
 import { generateInvoiceNumber } from '~/lib/helpers/order/generate-invoice-number';
@@ -6,7 +6,15 @@ import { updatepointUser, updateRevenue, updateSales } from '~/lib/helpers/prism
 import { toNumber } from '~/lib/utils/number';
 import { upsertInvoiceService } from '~/server/modules/invoice/invoice.service';
 import { reserveVoucherService } from '~/server/modules/voucher-usage/voucher-usage.service';
-import { ListPaginationResult, OrderDetail, OrderOption, OrderSafe, ViewPreset } from '~/shared';
+import {
+  AddressType,
+  ListPaginationResult,
+  OrderDetail,
+  OrderOption,
+  OrderSafe,
+  OrderStatus,
+  ViewPreset
+} from '~/shared';
 import { OrderInput } from '~/shared/schema/order.schema';
 import { ListOrderInput } from './order.schema';
 import { ORDER_DETAIL_SELECT, ORDER_OPTION_SELECT, ORDER_SAFE_SELECT } from './order.select';

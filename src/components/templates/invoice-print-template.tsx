@@ -1,12 +1,11 @@
 'use client';
 import { Box, Table, Text } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { useMemo } from 'react';
 import Logo from '~/components/common/logo';
 import { caculateAmount } from '~/lib/helpers/user/calculate-level';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
-import { OrderDetail } from '~/shared';
+import { OrderDetail, VoucherType } from '~/shared';
 
 type invoicePrintProps = {
   data: OrderDetail;

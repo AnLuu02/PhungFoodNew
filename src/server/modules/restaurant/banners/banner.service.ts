@@ -1,27 +1,32 @@
-import { EntityType, ImageType, Prisma, PrismaClient } from '@prisma/client';
+import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { Session } from 'next-auth';
-import { ListPaginationResult, StatusImageAction, UploadImageInput, ViewPreset } from '~/shared';
-import { UserRole } from '~/shared/constants/user.constants';
-import { BannerReqCloudinary } from '~/shared/schema/restaurant.banner.schema';
+import { ListPaginationResult, StatusImageAction, ViewPreset } from '~/shared';
+import { BannerSectionInput, BannerSectionItemInput } from '~/shared/schema/restaurant.banner.schema';
 import { ListBannerInput } from './banner.schema';
-import { BANNER_DETAIL_SELECT, BANNER_OPTION_SELECT, BANNER_SAFE_SELECT } from './banner.select';
-import { BannerDetail, BannerOption, BannerSafe } from './banner.types';
+import {
+  BANNER_SECTION_DETAIL_SELECT,
+  BANNER_SECTION_OPTION_SELECT,
+  BANNER_SECTION_SAFE_SELECT
+} from './banner.select';
+import { BannerSectionDetail, BannerSectionOption, BannerSectionSafe } from './banner.types';
 
-export const upsertBannerService = async (db: PrismaClient, input: BannerReqCloudinary) => {
-  const { id, imageForEntities, restaurantId, ...data } = input;
-  const imagesInput = imageForEntities || [];
+export const upsertBannerService = async (db: PrismaClient, input: BannerSectionInput) => {
+  const { id, items, restaurantId, ...data } = input;
+  const imagesInput = items || [];
   const { newImages, deleteImages } = imagesInput.reduce(
-    (acc: { newImages: UploadImageInput[]; deleteImages: UploadImageInput[] }, item: UploadImageInput) => {
-      item?.status === StatusImageAction.NEW && acc.newImages?.push(item);
-      item?.status === StatusImageAction.DELETED && acc.deleteImages?.push(item);
+    (
+      acc: { newImages: BannerSectionItemInput[]; deleteImages: BannerSectionItemInput[] },
+      item: BannerSectionItemInput
+    ) => {
+      item?.thumbnail.status === StatusImageAction.NEW && acc.newImages?.push(item);
+      item?.thumbnail.status === StatusImageAction.DELETED && acc.deleteImages?.push(item);
       return acc;
     },
     { newImages: [], deleteImages: [] }
   );
-  const banner = await db.banner.upsert({
+  const banner = await db.bannerSection.upsert({
     where: {
-      id: id || 'Banner_Default_Upsert_Id'
+      id: String(id)
     },
     create: {
       ...data,
@@ -32,23 +37,19 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerReqClou
             }
           }
         : undefined,
-      imageForEntities: newImages?.length
+      items: newImages?.length
         ? {
-            create: newImages.map(({ status, ...item }: any, index: number) => ({
-              id: undefined,
-              entityType: EntityType.BANNER,
-              altText: item?.altText || 'Ảnh banner nhà hàng',
-              type: item?.type || ImageType.THUMBNAIL,
+            create: newImages.map(({ thumbnail: { status, ...restImage }, ...item }, index: number) => ({
+              ...restImage,
               image: {
                 connectOrCreate: {
                   where: {
-                    publicId: item?.image?.publicId
+                    publicId: restImage?.publicId
                   },
                   create: {
-                    ...(item?.image ?? {}),
-                    url: item?.image?.url || '',
-                    altText: item?.image?.altText || 'Ảnh banner ' + index,
-                    type: item?.image?.type || ImageType.THUMBNAIL
+                    ...restImage,
+                    altText: item?.altText || 'Ảnh banner ' + index,
+                    type: restImage?.type || ImageType.THUMBNAIL
                   }
                 }
               }
@@ -65,45 +66,39 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerReqClou
             }
           }
         : undefined,
-      imageForEntities: {
+      items: {
         ...(newImages?.length
           ? {
-              upsert: newImages.map(({ status, ...item }: any) => ({
+              upsert: newImages.map(({ thumbnail: { status, ...restImage }, ...item }, index) => ({
                 where: {
-                  id: item?.id || 'default_id'
+                  id: String(item?.id)
                 },
                 create: {
-                  entityType: EntityType.BANNER,
-                  altText: item?.altText || 'Ảnh banner nhà hàng',
-                  type: item?.type || ImageType.THUMBNAIL,
+                  ...restImage,
                   image: {
                     connectOrCreate: {
                       where: {
-                        publicId: item?.image?.publicId
+                        publicId: restImage?.publicId
                       },
                       create: {
-                        ...(item?.image ?? {}),
-                        url: item?.image?.url || '',
-                        altText: item?.image?.altText || 'Ảnh banner nhà hàng',
-                        type: item?.image?.type || ImageType.THUMBNAIL
+                        ...restImage,
+                        altText: item?.altText || 'Ảnh banner ' + index,
+                        type: restImage?.type || ImageType.THUMBNAIL
                       }
                     }
                   }
                 },
                 update: {
-                  entityType: EntityType.BANNER,
-                  altText: item?.altText || 'Ảnh banner nhà hàng',
-                  type: item?.type || ImageType.THUMBNAIL,
+                  ...restImage,
                   image: {
                     connectOrCreate: {
                       where: {
-                        publicId: item?.image?.publicId
+                        publicId: restImage?.publicId
                       },
                       create: {
-                        ...(item?.image ?? {}),
-                        url: item?.image?.url || '',
-                        altText: item?.image?.altText || 'Ảnh banner nhà hàng',
-                        type: item?.image?.type || ImageType.THUMBNAIL
+                        ...restImage,
+                        altText: item?.altText || 'Ảnh banner ' + index,
+                        type: restImage?.type || ImageType.THUMBNAIL
                       }
                     }
                   }
@@ -115,14 +110,14 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerReqClou
       }
     },
     include: {
-      imageForEntities: { include: { image: true } }
+      items: { include: { thumbnail: true } }
     }
   });
 
-  if (banner?.id && !banner?.imageForEntities?.length) {
-    await db.banner.delete({
+  if (banner?.id && !banner?.items?.length) {
+    await db.bannerSection.delete({
       where: {
-        id: banner?.id || ''
+        id: banner?.id
       }
     });
   }
@@ -135,34 +130,15 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerReqClou
   };
 };
 
-export const getDefaultBannerService = async (
-  db: PrismaClient,
-  session: Session | null,
-  input: { view: ViewPreset }
-) => {
-  const { view } = input;
-  const isManagers =
-    session &&
-    (session?.user.role !== UserRole.CUSTOMER ||
-      ['update:banner', 'create:banner'].includes(session?.user.permissions));
-
-  return await db.banner.findFirst({
-    where: {
-      ...(!isManagers ? { isActive: true } : {})
-    },
-    select: view === 'detail' ? BANNER_DETAIL_SELECT : view === 'option' ? BANNER_OPTION_SELECT : BANNER_SAFE_SELECT
-  });
-};
-
-export const setDefaultBannerService = async (db: PrismaClient, input: { id: string }) => {
+export const setActiveBannerService = async (db: PrismaClient, input: { id: string }) => {
   try {
     return await db.$transaction(async tx => {
-      await tx.banner.updateMany({
+      await tx.bannerSection.updateMany({
         where: { isActive: true },
         data: { isActive: false }
       });
-      return await tx.banner.update({
-        where: { id: input.id, isActive: false },
+      return await tx.bannerSection.update({
+        where: { id: input.id, isActive: false, items: { some: {} } },
         data: { isActive: true }
       });
     });
@@ -175,7 +151,7 @@ export const setDefaultBannerService = async (db: PrismaClient, input: { id: str
 };
 export const deleteBannerService = async (db: PrismaClient, id: string) => {
   try {
-    let deleted = await db.banner.delete({
+    let deleted = await db.bannerSection.delete({
       where: { id }
     });
     return {
@@ -195,20 +171,25 @@ export const deleteBannerService = async (db: PrismaClient, id: string) => {
 export const listBannerService = async (
   db: PrismaClient,
   input: ListBannerInput
-): Promise<ListPaginationResult<BannerOption | BannerSafe | BannerDetail>> => {
+): Promise<ListPaginationResult<BannerSectionOption | BannerSectionSafe | BannerSectionDetail>> => {
   const { limit, page, sort, view, isAll, search } = input;
 
-  const where: Prisma.BannerWhereInput = { ...(search ? {} : {}) };
+  const where: Prisma.BannerSectionWhereInput = { ...(search ? {} : {}) };
 
   const [totalBanners, totalBannerQuery, banners] = await db.$transaction([
-    db.banner.count(),
-    db.banner.count({
+    db.bannerSection.count(),
+    db.bannerSection.count({
       where
     }),
-    db.banner.findMany({
+    db.bannerSection.findMany({
       ...(isAll ? {} : { skip: (page - 1) * limit, take: limit }),
       where,
-      select: view === 'detail' ? BANNER_DETAIL_SELECT : view === 'option' ? BANNER_OPTION_SELECT : BANNER_SAFE_SELECT,
+      select:
+        view === 'detail'
+          ? BANNER_SECTION_DETAIL_SELECT
+          : view === 'option'
+            ? BANNER_SECTION_OPTION_SELECT
+            : BANNER_SECTION_SAFE_SELECT,
       orderBy: sort.map(s => ({ [s.by]: s.order }))
     })
   ]);
@@ -225,4 +206,21 @@ export const listBannerService = async (
       hasNext: Boolean(totalPages > page)
     }
   };
+};
+
+export const getBannerByIdService = async (
+  db: PrismaClient,
+  input: { id: string; view: ViewPreset }
+): Promise<BannerSectionOption | BannerSectionSafe | BannerSectionDetail> => {
+  const { id, view } = input;
+
+  return await db.bannerSection.findFirstOrThrow({
+    where: { id },
+    select:
+      view === 'detail'
+        ? BANNER_SECTION_DETAIL_SELECT
+        : view === 'option'
+          ? BANNER_SECTION_OPTION_SELECT
+          : BANNER_SECTION_SAFE_SELECT
+  });
 };

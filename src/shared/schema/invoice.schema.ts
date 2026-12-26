@@ -1,5 +1,5 @@
-import { InvoiceStatus } from '@prisma/client';
 import z from 'zod';
+import { InvoiceStatus } from '../enums';
 
 export const baseInvoiceSchema = z.object({
   id: z.string().nullable().optional(),

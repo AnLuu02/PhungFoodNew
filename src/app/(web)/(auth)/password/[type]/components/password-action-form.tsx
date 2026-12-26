@@ -2,7 +2,6 @@
 
 import { Button, Card, Center, Divider, Grid, GridCol, Text, TextInput, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { TokenType } from '@prisma/client';
 import { IconMail } from '@tabler/icons-react';
 import { useSession } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
@@ -10,8 +9,7 @@ import { useEffect, useState } from 'react';
 import PeriodControl from '~/app/(web)/(auth)/components/period-control';
 import OtpModal from '~/components/modals/modal-otp';
 import { NotifyError } from '~/lib/helpers/ui/toast';
-import { RedirectOverlayProps } from '~/shared';
-import { CHANGE_PASSWORD_ROUTE } from '~/shared/constants/auth.constants';
+import { CHANGE_PASSWORD_ROUTE, RedirectOverlayProps, TokenType } from '~/shared';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';
 

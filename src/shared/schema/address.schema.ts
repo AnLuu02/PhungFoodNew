@@ -1,5 +1,5 @@
-import { AddressType } from '@prisma/client';
 import z from 'zod';
+import { AddressType } from '../enums';
 
 export const baseAddressSchema = z.object({
   id: z.string().trim().min(1, 'ID địa chỉ không được để trống').optional(),

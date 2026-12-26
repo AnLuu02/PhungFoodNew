@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   NotificationChannel,
   NotificationPriority,
@@ -5,8 +6,7 @@ import {
   NotificationStatus,
   NotificationType,
   RecipientType
-} from '@prisma/client';
-import { z } from 'zod';
+} from '~/shared';
 
 export const baseNotificationTemplateSchema = z.object({
   id: z.string().optional(),

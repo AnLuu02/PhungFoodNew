@@ -1,12 +1,11 @@
 import { Box, Button, Divider, Flex, Group, Stack, Text, Title } from '@mantine/core';
-import { OrderStatus } from '@prisma/client';
 import { IconDownload } from '@tabler/icons-react';
 import { Metadata } from 'next';
 import { CreateOrderButton, SendMessageAllUserAdvanced } from '~/app/admin/order/components/button';
 import TableOrder from '~/app/admin/order/components/tables/table-order';
 import { SearchInput } from '~/components/search/search-input';
 import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
-import { DirectOrderSortField } from '~/server/modules/order';
+import { DirectOrderSortField, OrderStatus } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
 export const metadata: Metadata = {
   title: 'Quản lý đơn hàng '

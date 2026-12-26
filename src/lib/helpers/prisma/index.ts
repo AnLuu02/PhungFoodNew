@@ -1,7 +1,8 @@
-import { OrderStatus, Prisma, PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import dayjs from '~/lib/config/dayjs';
 import { calcChangeRate } from '~/lib/helpers/statistics';
 import { caculateLevelUser } from '~/lib/helpers/user/calculate-level';
+import { OrderStatus } from '~/shared';
 import { defaultValueCompareReturn } from '~/shared/constants/statistics.constants';
 import { CompareOptions, CompareReturn } from '~/shared/types';
 export const buildSortFilter = (sort: string[], sortValue: string[]) => {
@@ -69,7 +70,7 @@ export async function updatepointUser(db: PrismaClient, userId: string, orderTot
       level: user?.level,
       pointUser: user?.pointUser
     });
-    if (currentPoint > currentLevel.maxPoint) {
+    if (currentLevel && currentPoint > currentLevel.maxPoint) {
       await db.user.update({
         where: { id: userId },
         data: {

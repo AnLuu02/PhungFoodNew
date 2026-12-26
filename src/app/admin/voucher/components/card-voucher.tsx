@@ -1,7 +1,6 @@
 'use client';
 
 import { ActionIcon, Box, Button, Card, Flex, Group, Highlight, Stack, Text } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { IconCopy, IconEdit, IconEye, IconTrash } from '@tabler/icons-react';
 import { Dispatch, SetStateAction, useState } from 'react';
 import { getPromotionStatus, getStatusColor } from '~/lib/helpers/order/vouchers-calculate';
@@ -9,7 +8,7 @@ import { onHandleModalAction } from '~/lib/helpers/ui/button-action';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import { formatDateViVN, formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
-import { VoucherSafe } from '~/shared';
+import { VoucherSafe, VoucherType } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function CardVoucher({

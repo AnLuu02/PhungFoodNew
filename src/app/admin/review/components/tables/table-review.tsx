@@ -13,7 +13,7 @@ import { useEffect, useMemo } from 'react';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
 import { buildSortStandard } from '~/lib/helpers/builders/build-sort-standard';
-import { DirectReviewSortField } from '~/server/modules/review';
+import { DirectReviewSortField } from '~/shared';
 import { ReviewOption, ReviewSafe } from '~/shared/types/trpc/review.types';
 import { api } from '~/trpc/react';
 

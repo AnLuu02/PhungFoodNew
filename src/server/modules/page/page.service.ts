@@ -5,11 +5,11 @@ import { listProductService } from '~/server/modules/product/product.service';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
 import { listCategoryService } from '../category';
 import { getRestaurantInfoService, RestaurantDetail } from '../restaurant';
-import { BannerDetail, getDefaultBannerService } from '../restaurant/banners';
+import { BannerSectionDetail, listBannerService } from '../restaurant/banners';
 
 export const getInitPageService = async (db: PrismaClient, session: Session | null) => {
   const [banners, categories] = await Promise.all([
-    getDefaultBannerService(db, session, { view: 'detail' }),
+    listBannerService(db, { page: 0, limit: 0, view: 'detail', sort: [], isAll: true }),
     listCategoryService(db, {
       isAll: true,
       sort: [],
@@ -20,7 +20,7 @@ export const getInitPageService = async (db: PrismaClient, session: Session | nu
   ]);
 
   return {
-    banners: banners as BannerDetail,
+    banners: (banners?.items ?? []) as BannerSectionDetail[],
     categories: categories.items ?? []
   };
 };

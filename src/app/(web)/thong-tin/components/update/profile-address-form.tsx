@@ -16,7 +16,7 @@ import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 
 import { ProfileAddressInput, profileAddressSchema, UserDetail } from '~/shared';
 
-import { AddressType } from '@prisma/client';
+import { AddressType } from '~/shared';
 import { api } from '~/trpc/react';
 
 type Props = {

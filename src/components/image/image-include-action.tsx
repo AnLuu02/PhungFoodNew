@@ -13,13 +13,19 @@ import {
   TextInput
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { EntityType, ImageType } from '@prisma/client';
 import { IconUpload } from '@tabler/icons-react';
 import { useEffect } from 'react';
 import { Controller, FormProvider, SubmitHandler, useForm } from 'react-hook-form';
 import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { StatusImageAction, UploadImageFormValues, uploadImageFormValueSchema, UploadImageInput } from '~/shared';
+import {
+  EntityType,
+  ImageType,
+  StatusImageAction,
+  UploadImageFormValues,
+  uploadImageFormValueSchema,
+  UploadImageInput
+} from '~/shared';
 import { api } from '~/trpc/react';
 import ThumbnailUpsert from '../forms/image-form-upsert';
 

@@ -1,5 +1,5 @@
-import { OrderStatus } from '@prisma/client';
 import z from 'zod';
+import { OrderStatus } from '../enums';
 import { moneySchema } from './base.schema';
 import { baseDeliverySchema } from './delivery.schema';
 

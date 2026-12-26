@@ -1,14 +1,13 @@
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
 import { viewPresetSchema } from '~/shared';
-import { bannerReqSchemaCloudinary } from '~/shared/schema/restaurant.banner.schema';
+import { bannerSectionInputSchema } from '~/shared/schema/restaurant.banner.schema';
 import { listBannerInputSchema } from './banner.schema';
 import {
   deleteBannerService,
-  getDefaultBannerService,
+  getBannerByIdService,
   listBannerService,
-  setDefaultBannerService,
+  setActiveBannerService,
   upsertBannerService
 } from './banner.service';
 
@@ -17,28 +16,23 @@ export const bannerRouter = createTRPCRouter({
     .input(listBannerInputSchema)
     .query(async ({ ctx, input }) => await listBannerService(ctx.db, input)),
 
+  getById: publicProcedure
+    .input(z.object({ id: z.string(), view: viewPresetSchema }))
+    .query(async ({ ctx, input }) => await getBannerByIdService(ctx.db, input)),
+
   upsertBanner: publicProcedure
     .use(activityLogger)
-    .input(bannerReqSchemaCloudinary)
+    .input(bannerSectionInputSchema)
     .mutation(async ({ ctx, input }) => await upsertBannerService(ctx.db, input)),
 
-  getDefault: publicProcedure
-    .input(
-      z.object({
-        view: viewPresetSchema
-      })
-    )
-    .query(async ({ ctx, input }) => await getDefaultBannerService(ctx.db, ctx.session, input)),
-
-  setDefaultBanner: publicProcedure
+  setActiveBanner: publicProcedure
     .use(activityLogger)
     .input(
       z.object({
-        id: z.string(),
-        include: z.custom<Prisma.BannerInclude>().optional()
+        id: z.string()
       })
     )
-    .mutation(async ({ ctx, input }) => await setDefaultBannerService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) => await setActiveBannerService(ctx.db, input)),
   deleteBanner: publicProcedure
     .use(activityLogger)
     .input(z.string())

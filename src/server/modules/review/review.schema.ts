@@ -2,14 +2,14 @@ import { Prisma } from '@prisma/client';
 import z from 'zod';
 import { listInputSchema, viewPresetSchema } from '~/shared';
 
-const DirectReviewSortField = z.enum(['createdAt', 'updatedAt', 'rating']);
+export const DirectReviewSortFieldSchema = z.enum(['createdAt', 'updatedAt', 'rating']);
 
 export const listReviewInputSchema = listInputSchema.extend({
   view: viewPresetSchema,
   sort: z
     .array(
       z.object({
-        by: DirectReviewSortField.default('createdAt'),
+        by: DirectReviewSortFieldSchema.default('createdAt'),
         order: z.enum(['asc', 'desc'])
       })
     )
@@ -23,5 +23,3 @@ export const listReviewInputSchema = listInputSchema.extend({
 });
 
 export type ListReviewInput = z.infer<typeof listReviewInputSchema>;
-
-export type DirectReviewSortField = z.infer<typeof DirectReviewSortField>;

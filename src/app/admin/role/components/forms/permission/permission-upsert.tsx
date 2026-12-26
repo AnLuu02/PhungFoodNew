@@ -4,8 +4,7 @@ import { Button, Grid, Textarea, TextInput } from '@mantine/core';
 import { Dispatch, SetStateAction, useEffect } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
-import { PermissionDetail } from '~/server/modules/permission';
-import { basePermissionSchema, PermissionInput } from '~/shared/schema/permission.schema';
+import { basePermissionSchema, PermissionDetail, PermissionInput } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function PermissionUpsert({

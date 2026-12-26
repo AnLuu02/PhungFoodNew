@@ -1,4 +1,3 @@
-import { EntityType, Gender, ImageType, UserLevel } from '@prisma/client';
 import { compare } from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import type { NextAuthOptions } from 'next-auth';
@@ -12,7 +11,7 @@ import {
   updateUserCustomService,
   uploadImageUserService
 } from '~/server/modules/user/user.service';
-import { StatusImageAction, UserAuth } from '~/shared';
+import { EntityType, Gender, ImageType, StatusImageAction, UserAuth, UserLevel } from '~/shared';
 import { db } from '../db';
 
 export const authOptions: NextAuthOptions = {

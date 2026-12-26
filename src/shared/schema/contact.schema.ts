@@ -1,5 +1,5 @@
-import { TypeContact } from '@prisma/client';
 import z from 'zod';
+import { TypeContact } from '../enums';
 
 export const baseContactSchema = z.object({
   id: z.string().optional(),

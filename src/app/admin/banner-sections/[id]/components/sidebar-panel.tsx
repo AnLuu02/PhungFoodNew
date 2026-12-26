@@ -1,0 +1,282 @@
+'use client';
+
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Divider,
+  Group,
+  Image,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Switch,
+  Text
+} from '@mantine/core';
+import { IconDeviceFloppy, IconInfoCircle, IconLayoutGrid } from '@tabler/icons-react';
+import { Controller, FieldArrayWithId, useFormContext, useWatch } from 'react-hook-form';
+import { BannerSectionFormValues, BannerSectionItemFormValues, SectionType } from '~/shared';
+import { SECTION_TYPES } from '../constants';
+
+interface SidebarPanelProps {
+  fields: FieldArrayWithId<BannerSectionFormValues, 'items', 'id'>[];
+  watchedItems: BannerSectionItemFormValues[];
+  sectionType: SectionType;
+  isActive: boolean;
+  activeCount: number;
+  mixGroups: {
+    carousel: number[];
+    rightTop: number[];
+    rightBottom: number[];
+  };
+  onSave: () => void;
+}
+
+export function SidebarPanel({
+  fields,
+  watchedItems,
+  sectionType,
+  isActive,
+  activeCount,
+  mixGroups,
+  onSave
+}: SidebarPanelProps) {
+  const form = useFormContext<BannerSectionFormValues>();
+  const code = useWatch({ control: form.control, name: 'code' });
+  const sectionTypeLabel = SECTION_TYPES.find(t => t.value === sectionType)?.label || sectionType;
+
+  return (
+    <Stack gap='md' className='xl:sticky xl:top-20'>
+      <Paper
+        withBorder
+        p='md'
+        className='border-slate-200 bg-white text-slate-900 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF]'
+      >
+        <Stack gap='md'>
+          <Text fw={700} size='sm' className='text-inherit'>
+            Trạng thái xuất bản
+          </Text>
+
+          <Divider className='border-slate-100 dark:border-[#424242]' />
+
+          <Controller
+            name='isActive'
+            control={form.control}
+            render={({ field }) => (
+              <Switch
+                color='teal'
+                label='Hiển thị toàn bộ khu vực'
+                description='Bật hoặc tạm dừng cả nhóm banner.'
+                checked={field.value}
+                onChange={event => field.onChange(event.currentTarget.checked)}
+              />
+            )}
+          />
+
+          <SimpleGrid cols={3} spacing='xs'>
+            <Box className='rounded-sm border border-slate-100 bg-slate-50 p-2 text-center dark:border-[#444444] dark:bg-[#333333]'>
+              <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
+                Phát sóng
+              </Text>
+              <Badge
+                color={isActive ? 'teal' : 'gray'}
+                size='xs'
+                radius='sm'
+                mt={4}
+                className={
+                  isActive ? 'dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]' : 'dark:bg-[#424242]/60 dark:text-[#9ca3af]'
+                }
+              >
+                {isActive ? 'Bật' : 'Tắt'}
+              </Badge>
+            </Box>
+
+            <Box className='rounded-sm border border-slate-100 bg-slate-50 p-2 text-center dark:border-[#444444] dark:bg-[#333333]'>
+              <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
+                Tổng số
+              </Text>
+              <Text size='sm' fw={700} mt={2} className='text-slate-900 dark:text-[#C9C9BF]'>
+                {fields.length}
+              </Text>
+            </Box>
+
+            <Box className='rounded-sm border border-slate-100 bg-slate-50 p-2 text-center dark:border-[#444444] dark:bg-[#333333]'>
+              <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
+                Đang chạy
+              </Text>
+              <Text size='sm' fw={700} mt={2} className='text-teal-600 dark:text-[#00BFA6]'>
+                {activeCount}
+              </Text>
+            </Box>
+          </SimpleGrid>
+        </Stack>
+      </Paper>
+
+      <Paper
+        withBorder
+        p='md'
+        className='border-slate-200 bg-white text-slate-900 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF]'
+      >
+        <Stack gap='md'>
+          <Group gap='xs'>
+            <IconLayoutGrid size={18} className='text-[#00BFA6]' />
+
+            <Text fw={700} size='sm' className='text-inherit'>
+              Bản xem trước bố cục
+            </Text>
+          </Group>
+
+          <Divider className='border-slate-100 dark:border-[#424242]' />
+
+          <Group justify='space-between' align='flex-start'>
+            <Box style={{ minWidth: 0 }}>
+              <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
+                Mã định danh
+              </Text>
+
+              <Text size='xs' fw={650} mt={3} className='break-all font-mono text-slate-900 dark:text-[#C9C9BF]'>
+                {code || '—'}
+              </Text>
+            </Box>
+
+            <Badge
+              variant='light'
+              size='sm'
+              className='bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+            >
+              {sectionTypeLabel}
+            </Badge>
+          </Group>
+
+          <Divider className='border-slate-100 dark:border-[#424242]' />
+
+          <Box>
+            <Text size='xs' fw={600} mb={8} className='text-slate-500 dark:text-[#9ca3af]'>
+              Xem trước nhanh
+            </Text>
+
+            {watchedItems.length === 0 ? (
+              <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
+                Chưa có ấn phẩm nào để xem trước.
+              </Text>
+            ) : sectionType === SectionType.MIX ? (
+              <div className='grid grid-cols-[1.4fr_1fr] gap-1.5 rounded-sm border border-slate-200 bg-slate-100 p-1.5 dark:border-[#444444] dark:bg-[#242424]'>
+                <Stack gap={6}>
+                  {mixGroups.carousel.length > 0 ? (
+                    mixGroups.carousel.map(index => (
+                      <Image
+                        key={fields[index]?.id}
+                        src={watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/300x180?text=Slide'}
+                        h={92}
+                        radius='xs'
+                        fit='cover'
+                        className='dark:ring-1 dark:ring-[#444444]'
+                      />
+                    ))
+                  ) : (
+                    <Image
+                      src='https://placehold.co/300x180?text=Trong'
+                      h={92}
+                      radius='xs'
+                      fit='cover'
+                      className='dark:ring-1 dark:ring-[#444444]'
+                    />
+                  )}
+                </Stack>
+
+                <Stack gap={6}>
+                  {[mixGroups.rightTop[0], mixGroups.rightBottom[0]].map((index, position) => (
+                    <Image
+                      key={position}
+                      src={
+                        index !== undefined
+                          ? watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/150x90?text=Banner'
+                          : 'https://placehold.co/150x90?text=Trong'
+                      }
+                      h={43}
+                      radius='xs'
+                      fit='cover'
+                      className='dark:ring-1 dark:ring-[#444444]'
+                    />
+                  ))}
+                </Stack>
+              </div>
+            ) : (
+              <Stack gap={6}>
+                {watchedItems.map((item, index) => (
+                  <Group
+                    key={item.id || index}
+                    gap='xs'
+                    wrap='nowrap'
+                    p={6}
+                    className='rounded-sm border border-slate-100 bg-slate-50/80 dark:border-[#444444] dark:bg-[#333333]'
+                  >
+                    <Image
+                      src={item.thumbnailFormValue?.url || 'https://placehold.co/80x60?text=No+Image'}
+                      alt=''
+                      w={56}
+                      h={38}
+                      radius='xs'
+                      fit='cover'
+                      className='shrink-0 dark:ring-1 dark:ring-[#424242]'
+                    />
+
+                    <Box style={{ flex: 1, minWidth: 0 }}>
+                      <Text size='xs' fw={600} lineClamp={1} className='text-slate-900 dark:text-[#C9C9BF]'>
+                        {item.altText || `Ấn phẩm ${index + 1}`}
+                      </Text>
+
+                      <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
+                        Thứ tự: {index}
+                      </Text>
+                    </Box>
+
+                    <Badge
+                      size='xs'
+                      variant='dot'
+                      color={item.isActive ? 'teal' : 'gray'}
+                      className={
+                        item.isActive
+                          ? 'dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#00BFA6]'
+                          : 'dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#9ca3af]'
+                      }
+                    >
+                      {item.isActive ? 'Bật' : 'Tắt'}
+                    </Badge>
+                  </Group>
+                ))}
+              </Stack>
+            )}
+          </Box>
+        </Stack>
+      </Paper>
+
+      <Alert
+        variant='light'
+        icon={<IconInfoCircle size={17} className='text-[#00BFA6]' />}
+        className='border border-teal-200/70 bg-teal-50/70 text-slate-800 dark:border-[#00BFA6]/35 dark:bg-[#242424] dark:text-[#C9C9BF]'
+      >
+        <Text size='xs' fw={650} mb={4} className='text-[#00BFA6]'>
+          Lưu ý vận hành
+        </Text>
+
+        <Text size='xs' lh={1.45} className='text-slate-700 dark:text-[#9ca3af]'>
+          Cả trạng thái khu vực và từng ấn phẩm đều cần được bật để banner hiển thị. Lịch phát sóng được kiểm tra riêng
+          cho từng ấn phẩm.
+        </Text>
+      </Alert>
+
+      <Button
+        hiddenFrom='xl'
+        fullWidth
+        leftSection={<IconDeviceFloppy size={17} />}
+        onClick={onSave}
+        disabled={!form.formState.isDirty}
+        className='bg-[#00BFA6] text-[#1e1e1e] hover:bg-[#00BFA6]/90'
+      >
+        Lưu thay đổi
+      </Button>
+    </Stack>
+  );
+}

@@ -1,7 +1,6 @@
 'use client';
 
 import { Badge, Box, Group, Highlight, Table, Text } from '@mantine/core';
-import { EntityType, ImageType } from '@prisma/client';
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { DeleteSubCategoryButton, UpdateSubCategoryButton } from '~/app/admin/category/components/button';
@@ -10,7 +9,7 @@ import PageSizeSelector from '~/components/common/per-page';
 import { ImageIncludeAction } from '~/components/image/image-include-action';
 import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { formatDateViVN } from '~/lib/utils/format';
-import { StatusImageAction, SubCategorySafe } from '~/shared';
+import { EntityType, ImageType, StatusImageAction, SubCategorySafe } from '~/shared';
 import { api } from '~/trpc/react';
 
 export default function TableSubCategory() {
@@ -90,7 +89,8 @@ export default function TableSubCategory() {
                         altText: item?.imageAltText || item?.image?.altText || 'Ảnh mô tả danh mục ' + item?.name,
                         image: {
                           url: item?.image?.url ?? '',
-                          publicId: item?.image?.publicId ?? ''
+                          publicId: item?.image?.publicId ?? '',
+                          status: StatusImageAction.EXISTING
                         }
                       }}
                     />

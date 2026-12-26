@@ -1,6 +1,5 @@
 'use client';
 import { Box, Button, Card, Checkbox, Divider, Flex, Group, Progress, Stack, Text, Tooltip } from '@mantine/core';
-import { VoucherType } from '@prisma/client';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -9,6 +8,7 @@ import { allowedVoucher, hoursRemainingVoucher } from '~/lib/helpers/order/vouch
 import { NotifyError, NotifySuccess, NotifyWarning } from '~/lib/helpers/ui/toast';
 import { formatPriceLocaleVi } from '~/lib/utils/format';
 import { toNumber } from '~/lib/utils/number';
+import { VoucherType } from '~/shared';
 import { VoucherModalDataProps } from '~/shared/types/modal.types';
 import { useModalStore } from '~/stores/modal.store';
 import { api } from '~/trpc/react';

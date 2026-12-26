@@ -1,4 +1,3 @@
-import { OrderStatus } from '@prisma/client';
 import {
   IconAlertTriangle,
   IconCheck,
@@ -13,6 +12,7 @@ import {
   IconX
 } from '@tabler/icons-react';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
+import { OrderStatus } from '~/shared';
 
 export const ORDER_STATUS_MAP: Record<
   OrderStatus,

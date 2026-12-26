@@ -23,7 +23,6 @@ export const IMAGE_SAFE_SELECT = {
     select: {
       id: true,
       altText: true,
-      bannerId: true,
       productId: true
     }
   },
@@ -42,15 +41,25 @@ export const IMAGE_SAFE_SELECT = {
 } satisfies Prisma.ImageSelect;
 export const IMAGE_DETAIL_SELECT = {
   ...IMAGE_SAFE_SELECT,
+  banners: {
+    select: {
+      id: true,
+      altText: true,
+      role: true,
+      thumbnail: {
+        select: {
+          id: true,
+          url: true,
+          publicId: true,
+          type: true
+        }
+      }
+    }
+  },
   imageForEntities: {
     select: {
       id: true,
       altText: true,
-      banner: {
-        select: {
-          id: true
-        }
-      },
       product: {
         select: {
           id: true,
