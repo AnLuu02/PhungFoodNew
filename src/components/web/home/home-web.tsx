@@ -1,10 +1,8 @@
 import { Space } from '@mantine/core';
-import Reveal from '~/components/common/reveal';
-import { formatDateViVN } from '~/lib/utils/format';
-
-import { Suspense } from 'react';
-import { RenderBannerSection } from '~/components/banner/render-banner-section';
+import { Fragment, ReactNode, Suspense } from 'react';
+import { BannerSectionRenderer } from '~/components/banner/banner-section-renderer';
 import { ComingSoonPage } from '~/components/common/coming-soon';
+import Reveal from '~/components/common/reveal';
 import { AppSkeleton } from '~/components/loading/app-skeleton';
 import { PartnerCard } from '~/components/web/cards/card-partner';
 import { CarouselListBase } from '~/components/web/home/components/carousel-list-base';
@@ -18,44 +16,103 @@ import { ProductNewSection } from '~/components/web/home/sections/product-new-se
 import { PromotionSection } from '~/components/web/home/sections/promotion-section';
 import { RecipeInstructionsSection } from '~/components/web/home/sections/recipe-instructions-section';
 import { ThreeBannerSection } from '~/components/web/home/sections/three-banner-section';
-import { BannerSectionDetail, CategoryDetail } from '~/shared';
+import { formatDateViVN } from '~/lib/utils/format';
+import { BannerSectionDetail, BannerSectionViewModel, CategoryDetail } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
-const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]; categories: CategoryDetail[] }) => {
-  const priorityCategories = categories.slice(0, 3);
-  const initCategory = priorityCategories?.[0];
+import { HomeSectionKey, POSITION_SECTION_HOME } from './home.config';
 
-  if (!priorityCategories || priorityCategories.length === 0 || !initCategory) return <ComingSoonPage />;
+const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]; categories: CategoryDetail[] }) => {
+  const safeCategories = Array.isArray(categories) ? categories : [];
+  const priorityCategories = safeCategories.slice(0, 3);
+  const initCategory = priorityCategories[0];
+
+  if (!initCategory) return <ComingSoonPage />;
 
   const categoryProps = {
     init: initCategory,
     priorityCategories
   };
 
-  const initLoai = ['san-pham-moi', 'san-pham-hot', 'san-pham-ban-chay'] as const;
+  const activeKeys = new Set<HomeSectionKey>(POSITION_SECTION_HOME.filter(item => item.visible).map(item => item.key));
 
-  const initMaterials = ['rau-cu', 'hai-san'];
+  const prefetchTasks: Promise<unknown>[] = [];
 
-  await Promise.all([
-    ...initLoai.map(loai =>
-      api.Product.list.prefetch({ page: 1, limit: 6, loai, 'danh-muc': initCategory.tag, view: 'safe', sort: [] })
-    ),
-    ...initMaterials.map(material =>
-      api.Product.list.prefetch({ page: 1, limit: 6, 'nguyen-lieu': [material], view: 'safe', sort: [] })
-    ),
-    api.Product.list.prefetch({ page: 1, limit: 6, loai: 'san-pham-giam-gia', view: 'safe', sort: [] })
-  ]);
+  if (activeKeys.has('best_seller_products')) {
+    prefetchTasks.push(
+      api.Product.list.prefetch({
+        page: 1,
+        limit: 6,
+        loai: 'san-pham-ban-chay',
+        'danh-muc': initCategory.tag,
+        view: 'safe',
+        sort: []
+      })
+    );
+  }
 
-  const heroBanner = (banners ?? []).find(banner => banner.type === 'HERO_SPLIT');
+  if (activeKeys.has('featured_products_sidebar')) {
+    prefetchTasks.push(
+      api.Product.list.prefetch({
+        page: 1,
+        limit: 6,
+        loai: 'san-pham-hot',
+        'danh-muc': initCategory.tag,
+        view: 'safe',
+        sort: []
+      })
+    );
+  }
 
-  return (
-    <HydrateClient>
-      {heroBanner && (
-        <>
-          <RenderBannerSection banner={heroBanner} type={heroBanner.type} />
-          <Space h='xl' />
-        </>
-      )}
+  if (activeKeys.has('promotions')) {
+    prefetchTasks.push(
+      api.Product.list.prefetch({
+        page: 1,
+        limit: 6,
+        loai: 'san-pham-giam-gia',
+        view: 'safe',
+        sort: []
+      })
+    );
+  }
 
+  if (activeKeys.has('thanh_dam_products')) {
+    prefetchTasks.push(
+      api.Product.list.prefetch({
+        page: 1,
+        limit: 6,
+        'nguyen-lieu': ['rau-cu'],
+        view: 'safe',
+        sort: []
+      })
+    );
+  }
+
+  if (activeKeys.has('tuoi_ngon_products')) {
+    prefetchTasks.push(
+      api.Product.list.prefetch({
+        page: 1,
+        limit: 6,
+        'nguyen-lieu': ['hai-san'],
+        view: 'safe',
+        sort: []
+      })
+    );
+  }
+
+  await Promise.allSettled(prefetchTasks);
+
+  const listBanners = Array.isArray(banners) ? banners : [];
+  const heroBanner = listBanners.find(banner => banner.type === 'MIX') as BannerSectionViewModel | undefined;
+  const promotionBanner = listBanners.find(banner => banner.type === 'SINGLE_BANNER') as
+    | BannerSectionViewModel
+    | undefined;
+
+  const sectionRenderers: Record<HomeSectionKey, () => ReactNode> = {
+    hero_banner: () => (heroBanner ? <BannerSectionRenderer section={heroBanner} /> : null),
+
+    promotion_banner: () => (promotionBanner ? <BannerSectionRenderer section={promotionBanner} /> : null),
+
+    promo_banner_special: () => (
       <Reveal z={50}>
         <ReusablePromoBanner
           title='🎉 Ưu đãi đặc biệt 🎉'
@@ -76,31 +133,37 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
           overlayColor='rgba(0,0,0,0.4)'
         />
       </Reveal>
-      <Space h='xl' />
+    ),
+
+    category_carousel: () => (
       <Reveal z={50}>
         <CategoryCarouselSection categories={categoryProps} />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    best_seller_products: () => (
       <Reveal z={50}>
         <ProductCarouselWithSidebarBannerSection
           imageUrl='/images/jpg/best-saller.jpg'
           categories={categoryProps}
           loai='san-pham-ban-chay'
         />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    three_banners: () => (
       <Reveal z={50}>
         <ThreeBannerSection />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    promotions: () => (
       <Reveal z={50}>
         <PromotionSection />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    featured_products_sidebar: () => (
       <Reveal z={50}>
         <ProductCarouselWithSidebarBannerSection
           imageUrl='/images/jpg/hot.jpg'
@@ -110,23 +173,26 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
           content='Ưu đãi độc quyền - Giảm giá cho hóa đơn trên 100.000 VNĐ'
           loai='san-pham-hot'
         />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    hot_products: () => (
       <Reveal z={50}>
         <Suspense fallback={<AppSkeleton />}>
           <ProductHotSection />
         </Suspense>
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    new_products: () => (
       <Reveal z={50}>
         <Suspense fallback={<AppSkeleton />}>
           <ProductNewSection />
         </Suspense>
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    thanh_dam_products: () => (
       <Reveal z={50}>
         <ProductCarouselWithTopTitleSection
           title='Thanh đạm'
@@ -135,9 +201,10 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
             { name: 'Các loại nấm', tag: 'cac-loai-nam' }
           ]}
         />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    tuoi_ngon_products: () => (
       <Reveal z={50}>
         <ProductCarouselWithTopTitleSection
           categories={[
@@ -145,25 +212,29 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
             { name: 'Thịt tươi', tag: 'thit-tuoi' }
           ]}
           title='Tươi ngon'
-          imgaePositon={'right'}
+          imgaePositon='right'
         />
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    recipe_instructions: () => (
       <Reveal z={50}>
         <Suspense fallback={<AppSkeleton />}>
           <RecipeInstructionsSection />
         </Suspense>
-        <Space h='xl' />
       </Reveal>
+    ),
 
+    multi_category_list: () => (
       <Suspense fallback={<AppSkeleton />}>
         <Reveal z={50}>
           <MultiCategoryListSection categories={categoryProps} />
         </Reveal>
       </Suspense>
+    ),
+
+    partners: () => (
       <Reveal z={50}>
-        <Space h='xl' />
         <CarouselListBase
           title='Đối tác của chúng tôi'
           data={Array.from({ length: 7 }, (_, i) => `/images/webp/img_brand_${i + 1}.webp`)}
@@ -175,6 +246,26 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
           CardElement={PartnerCard}
         />
       </Reveal>
+    )
+  };
+
+  const renderedSections = [...POSITION_SECTION_HOME]
+    .filter(item => item.visible)
+    .sort((a, b) => a.position - b.position)
+    .map(item => ({
+      key: item.key,
+      node: sectionRenderers[item.key]()
+    }))
+    .filter(item => item.node !== null && item.node !== undefined);
+
+  return (
+    <HydrateClient>
+      {renderedSections.map((section, index) => (
+        <Fragment key={section.key}>
+          {section.node}
+          {index < renderedSections.length - 1 && <Space h='xl' />}
+        </Fragment>
+      ))}
     </HydrateClient>
   );
 };

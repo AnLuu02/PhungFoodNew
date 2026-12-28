@@ -59,7 +59,10 @@ export const ROLE_OPTIONS_BY_TYPE: Record<SectionType, { value: BannerRole; labe
   ]
 };
 
-export const createEmptyItem = (sortOrder: number): BannerSectionItemFormValues => ({
+export const createEmptyItem = (
+  sortOrder: number,
+  init?: Partial<BannerSectionItemFormValues>
+): BannerSectionItemFormValues => ({
   role: 'DEFAULT',
   altText: '',
   sortOrder,
@@ -74,5 +77,6 @@ export const createEmptyItem = (sortOrder: number): BannerSectionItemFormValues 
     publicId: '',
     status: StatusImageAction.NEW,
     type: ImageType.THUMBNAIL
-  }
+  },
+  ...init
 });

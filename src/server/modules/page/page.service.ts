@@ -3,9 +3,9 @@ import { Session } from 'next-auth';
 import { withRedisCache } from '~/lib/config/cache/with-redis-cache';
 import { listProductService } from '~/server/modules/product/product.service';
 import { RESTAURANT_KEY } from '~/shared/constants/redis-keys';
+import { BannerSectionDetail, listBannerService } from '../banner';
 import { listCategoryService } from '../category';
 import { getRestaurantInfoService, RestaurantDetail } from '../restaurant';
-import { BannerSectionDetail, listBannerService } from '../restaurant/banners';
 
 export const getInitPageService = async (db: PrismaClient, session: Session | null) => {
   const [banners, categories] = await Promise.all([

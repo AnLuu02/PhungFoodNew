@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
-import { viewPresetSchema } from '~/shared';
-import { bannerSectionInputSchema } from '~/shared/schema/restaurant.banner.schema';
+import { bannerSectionInputSchema, SectionType, viewPresetSchema } from '~/shared';
 import { listBannerInputSchema } from './banner.schema';
 import {
   deleteBannerService,
@@ -17,7 +16,7 @@ export const bannerRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => await listBannerService(ctx.db, input)),
 
   getById: publicProcedure
-    .input(z.object({ id: z.string(), view: viewPresetSchema }))
+    .input(z.object({ id: z.string(), type: z.nativeEnum(SectionType).optional(), view: viewPresetSchema }))
     .query(async ({ ctx, input }) => await getBannerByIdService(ctx.db, input)),
 
   upsertBanner: publicProcedure

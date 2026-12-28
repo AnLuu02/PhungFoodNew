@@ -1,5 +1,6 @@
 export type * from '~/server/types/trpc.types';
 export type * from './activity.types';
+export type * from './banner.types';
 export type * from './category.types';
 export type * from './contact.types';
 export type * from './favourite-food.types';

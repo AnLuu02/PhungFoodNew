@@ -47,8 +47,7 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   classNames={{
                     label: 'text-slate-700 dark:text-[#C9C9BF]',
                     input:
-                      'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]',
-                    error: 'dark:text-rose-400'
+                      'dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                   }}
                   {...field}
                   error={fieldState.error?.message}
@@ -76,8 +75,7 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   classNames={{
                     label: 'text-slate-700 dark:text-[#C9C9BF]',
                     input:
-                      'font-mono font-semibold tracking-[0.02em] dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]',
-                    error: 'dark:text-rose-400'
+                      'font-mono font-semibold tracking-[0.02em] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                   }}
                   {...field}
                   onChange={event => {
@@ -107,10 +105,7 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   allowDeselect={false}
                   classNames={{
                     label: 'text-slate-700 dark:text-[#C9C9BF]',
-                    input: 'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-[#00BFA6]',
-                    dropdown: 'dark:border-[#444444] dark:bg-[#2E2E2E]',
-                    option:
-                      'dark:text-[#C9C9BF] dark:hover:bg-[#333333] dark:data-[checked]:bg-[#00BFA6]/15 dark:data-[checked]:text-[#00BFA6]'
+                    input: 'dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-mainColor'
                   }}
                   value={field.value}
                   onChange={value => {
@@ -158,11 +153,7 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   classNames={{
                     label: 'text-slate-700 dark:text-[#C9C9BF]',
                     input:
-                      'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]',
-                    dropdown: 'dark:border-[#444444] dark:bg-[#2E2E2E]',
-                    option:
-                      'dark:text-[#C9C9BF] dark:hover:bg-[#333333] dark:data-[checked]:bg-[#00BFA6]/15 dark:data-[checked]:text-[#00BFA6]',
-                    error: 'dark:text-rose-400'
+                      'dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                   }}
                   value={field.value || ''}
                   onChange={value => field.onChange(value || null)}

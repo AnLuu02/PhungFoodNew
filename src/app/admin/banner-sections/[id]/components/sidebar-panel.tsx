@@ -17,6 +17,7 @@ import {
 import { IconDeviceFloppy, IconInfoCircle, IconLayoutGrid } from '@tabler/icons-react';
 import { Controller, FieldArrayWithId, useFormContext, useWatch } from 'react-hook-form';
 import { BannerSectionFormValues, BannerSectionItemFormValues, SectionType } from '~/shared';
+import { MixGroups } from '../../banner-section.types';
 import { SECTION_TYPES } from '../constants';
 
 interface SidebarPanelProps {
@@ -25,11 +26,7 @@ interface SidebarPanelProps {
   sectionType: SectionType;
   isActive: boolean;
   activeCount: number;
-  mixGroups: {
-    carousel: number[];
-    rightTop: number[];
-    rightBottom: number[];
-  };
+  mixGroups: MixGroups;
   onSave: () => void;
 }
 
@@ -45,6 +42,9 @@ export function SidebarPanel({
   const form = useFormContext<BannerSectionFormValues>();
   const code = useWatch({ control: form.control, name: 'code' });
   const sectionTypeLabel = SECTION_TYPES.find(t => t.value === sectionType)?.label || sectionType;
+
+  const left = [...mixGroups.leftTop, ...mixGroups.leftBottom];
+  const right = [...mixGroups.rightTop, ...mixGroups.rightBottom];
 
   return (
     <Stack gap='md' className='xl:sticky xl:top-20'>
@@ -85,7 +85,7 @@ export function SidebarPanel({
                 radius='sm'
                 mt={4}
                 className={
-                  isActive ? 'dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]' : 'dark:bg-[#424242]/60 dark:text-[#9ca3af]'
+                  isActive ? 'dark:bg-mainColor/15 dark:text-mainColor' : 'dark:bg-[#424242]/60 dark:text-[#9ca3af]'
                 }
               >
                 {isActive ? 'Bật' : 'Tắt'}
@@ -103,9 +103,9 @@ export function SidebarPanel({
 
             <Box className='rounded-sm border border-slate-100 bg-slate-50 p-2 text-center dark:border-[#444444] dark:bg-[#333333]'>
               <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
-                Đang chạy
+                Hoạt động
               </Text>
-              <Text size='sm' fw={700} mt={2} className='text-teal-600 dark:text-[#00BFA6]'>
+              <Text size='sm' fw={700} mt={2} className='text-teal-600 dark:text-mainColor'>
                 {activeCount}
               </Text>
             </Box>
@@ -120,7 +120,7 @@ export function SidebarPanel({
       >
         <Stack gap='md'>
           <Group gap='xs'>
-            <IconLayoutGrid size={18} className='text-[#00BFA6]' />
+            <IconLayoutGrid size={18} className='text-mainColor' />
 
             <Text fw={700} size='sm' className='text-inherit'>
               Bản xem trước bố cục
@@ -143,7 +143,7 @@ export function SidebarPanel({
             <Badge
               variant='light'
               size='sm'
-              className='bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+              className='bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'
             >
               {sectionTypeLabel}
             </Badge>
@@ -161,8 +161,35 @@ export function SidebarPanel({
                 Chưa có ấn phẩm nào để xem trước.
               </Text>
             ) : sectionType === SectionType.MIX ? (
-              <div className='grid grid-cols-[1.4fr_1fr] gap-1.5 rounded-sm border border-slate-200 bg-slate-100 p-1.5 dark:border-[#444444] dark:bg-[#242424]'>
-                <Stack gap={6}>
+              <div
+                className={`grid gap-1.5 rounded-sm border border-slate-200 bg-slate-100 p-1.5 dark:border-[#444444] dark:bg-[#242424] ${
+                  left.length > 0 && right.length > 0
+                    ? 'grid-cols-[0.7fr_1.4fr_0.7fr]'
+                    : left.length > 0
+                      ? 'grid-cols-[0.7fr_1.4fr]'
+                      : right.length > 0
+                        ? 'grid-cols-[1.4fr_0.7fr]'
+                        : 'grid-cols-1'
+                } `}
+              >
+                {/* Left */}
+                {left.length > 0 && (
+                  <Stack gap={6} className='min-w-0'>
+                    {left.map(index => (
+                      <Image
+                        key={fields[index]?.id}
+                        src={watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/150x90?text=Banner'}
+                        h={43}
+                        radius='xs'
+                        fit='cover'
+                        className='dark:ring-1 dark:ring-[#444444]'
+                      />
+                    ))}
+                  </Stack>
+                )}
+
+                {/* Carousel */}
+                <Stack gap={6} className='min-w-0'>
                   {mixGroups.carousel.length > 0 ? (
                     mixGroups.carousel.map(index => (
                       <Image
@@ -185,22 +212,21 @@ export function SidebarPanel({
                   )}
                 </Stack>
 
-                <Stack gap={6}>
-                  {[mixGroups.rightTop[0], mixGroups.rightBottom[0]].map((index, position) => (
-                    <Image
-                      key={position}
-                      src={
-                        index !== undefined
-                          ? watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/150x90?text=Banner'
-                          : 'https://placehold.co/150x90?text=Trong'
-                      }
-                      h={43}
-                      radius='xs'
-                      fit='cover'
-                      className='dark:ring-1 dark:ring-[#444444]'
-                    />
-                  ))}
-                </Stack>
+                {/* Right */}
+                {right.length > 0 && (
+                  <Stack gap={6} className='min-w-0'>
+                    {right.map(index => (
+                      <Image
+                        key={fields[index]?.id}
+                        src={watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/150x90?text=Banner'}
+                        h={43}
+                        radius='xs'
+                        fit='cover'
+                        className='dark:ring-1 dark:ring-[#444444]'
+                      />
+                    ))}
+                  </Stack>
+                )}
               </div>
             ) : (
               <Stack gap={6}>
@@ -233,12 +259,12 @@ export function SidebarPanel({
                     </Box>
 
                     <Badge
-                      size='xs'
+                      size='sm'
                       variant='dot'
                       color={item.isActive ? 'teal' : 'gray'}
                       className={
                         item.isActive
-                          ? 'dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#00BFA6]'
+                          ? 'dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-mainColor'
                           : 'dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#9ca3af]'
                       }
                     >
@@ -254,10 +280,10 @@ export function SidebarPanel({
 
       <Alert
         variant='light'
-        icon={<IconInfoCircle size={17} className='text-[#00BFA6]' />}
-        className='border border-teal-200/70 bg-teal-50/70 text-slate-800 dark:border-[#00BFA6]/35 dark:bg-[#242424] dark:text-[#C9C9BF]'
+        icon={<IconInfoCircle size={17} className='text-mainColor' />}
+        className='border border-teal-200/70 bg-teal-50/70 text-slate-800 dark:border-mainColor/35 dark:bg-[#242424] dark:text-[#C9C9BF]'
       >
-        <Text size='xs' fw={650} mb={4} className='text-[#00BFA6]'>
+        <Text size='xs' fw={650} mb={4} className='text-mainColor'>
           Lưu ý vận hành
         </Text>
 
@@ -273,7 +299,6 @@ export function SidebarPanel({
         leftSection={<IconDeviceFloppy size={17} />}
         onClick={onSave}
         disabled={!form.formState.isDirty}
-        className='bg-[#00BFA6] text-[#1e1e1e] hover:bg-[#00BFA6]/90'
       >
         Lưu thay đổi
       </Button>

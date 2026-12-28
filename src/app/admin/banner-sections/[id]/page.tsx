@@ -18,6 +18,7 @@ import {
   StatusImageAction
 } from '~/shared';
 import { api } from '~/trpc/react';
+import { MixGroups } from '../banner-section.types';
 import { cloneBannerSection } from '../helper';
 import { BannerItemsPanel } from './components/banner-items-panel';
 import { SectionInfoCard } from './components/section-info-card';
@@ -40,8 +41,7 @@ export default function BannerSectionDetailPage() {
   });
 
   const banner = data as BannerSectionDetail;
-
-  const [imageDelete, setImageDelete] = useState<Map<string, BannerSectionItemInput>>(() => new Map());
+  const imageDeleteRef = useRef(new Map<string, BannerSectionItemInput>());
   const [collapsedItems, setCollapsedItems] = useState<Set<string>>(() => new Set());
 
   const form = useForm<BannerSectionFormValues>({
@@ -78,10 +78,12 @@ export default function BannerSectionDetailPage() {
     form.reset(restoredValue);
   };
 
-  const mixGroups = useMemo(() => {
+  const mixGroups: MixGroups = useMemo(() => {
     const carousel: number[] = [];
     const rightTop: number[] = [];
+    const leftTop: number[] = [];
     const rightBottom: number[] = [];
+    const leftBottom: number[] = [];
 
     watchedItems.forEach((item, index) => {
       switch (item?.role) {
@@ -94,10 +96,16 @@ export default function BannerSectionDetailPage() {
         case BannerRole.SIDE_FIXED_RIGHT_BOTTOM:
           rightBottom.push(index);
           break;
+        case BannerRole.SIDE_FIXED_LEFT_TOP:
+          leftTop.push(index);
+          break;
+        case BannerRole.SIDE_FIXED_LEFT_BOTTOM:
+          leftBottom.push(index);
+          break;
       }
     });
 
-    return { carousel, rightTop, rightBottom };
+    return { carousel, rightTop, rightBottom, leftTop, leftBottom };
   }, [watchedItems]);
 
   useEffect(() => {
@@ -130,7 +138,7 @@ export default function BannerSectionDetailPage() {
         value: cloneBannerSection(nextValues)
       };
     }
-  }, [banner, isCreating, isLoading, sectionId, isFormDirty, form]);
+  }, [banner]);
 
   const mutationUpsertBanner = api.Banner.upsertBanner.useMutation({
     onSuccess: () => {
@@ -212,7 +220,7 @@ export default function BannerSectionDetailPage() {
       }
     }));
 
-    const imageDeletePayload = Array.from(imageDelete.values());
+    const imageDeletePayload = Array.from(imageDeleteRef.current.values());
 
     await mutationUpsertBanner.mutateAsync({
       ...values,
@@ -260,18 +268,17 @@ export default function BannerSectionDetailPage() {
 
                     <Badge
                       color={isActive ? 'teal' : 'gray'}
-                      variant='light'
-                      size='sm'
+                      size='md'
                       leftSection={
-                        <Box className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-[#00BFA6]' : 'bg-[#9ca3af]'}`} />
+                        <Box className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-mainColor' : 'bg-[#9ca3af]'}`} />
                       }
                       className={
                         isActive
-                          ? 'bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+                          ? 'bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'
                           : 'bg-slate-100 text-slate-600 dark:bg-[#333333] dark:text-[#9ca3af]'
                       }
                     >
-                      {isActive ? 'Đang chạy' : 'Tạm dừng'}
+                      {isActive ? 'Hoạt động' : 'Tạm dừng'}
                     </Badge>
                   </Group>
 
@@ -327,7 +334,7 @@ export default function BannerSectionDetailPage() {
                 onDuplicateItem={handleDuplicateItem}
                 onRemoveItem={handleRemoveItem}
                 onFileChange={handleFileChange}
-                setImageDelete={setImageDelete}
+                imageDeleteRef={imageDeleteRef}
               />
             </Stack>
 

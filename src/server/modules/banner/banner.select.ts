@@ -12,6 +12,7 @@ export const BANNER_SECTION_SAFE_SELECT = {
   ...BANNER_SECTION_OPTION_SELECT,
   createdAt: true,
   updatedAt: true,
+  settings: true,
   restaurant: {
     select: {
       id: true,
@@ -33,6 +34,7 @@ export const BANNER_SECTION_SAFE_SELECT = {
       thumbnailAltText: true,
       thumbnailUrl: true,
       role: true,
+      content: true,
       sortOrder: true,
       createdAt: true,
       updatedAt: true,
@@ -52,8 +54,10 @@ export const BANNER_SECTION_DETAIL_SELECT = {
       startsAt: true,
       isActive: true,
       role: true,
+      content: true,
       sortOrder: true,
       thumbnailAltText: true,
+      linkUrl: true,
       thumbnailUrl: true,
       createdAt: true,
       updatedAt: true,

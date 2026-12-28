@@ -16,7 +16,7 @@ export function SectionHeading({
       <ThemeIcon
         variant='light'
         size={38}
-        className='shrink-0 border border-teal-200/70 bg-teal-50/80 text-teal-700 dark:border-[#00BFA6]/35 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+        className='shrink-0 border border-teal-200/70 bg-teal-50/80 text-teal-700 dark:border-mainColor/35 dark:bg-mainColor/15 dark:text-mainColor'
       >
         {icon}
       </ThemeIcon>

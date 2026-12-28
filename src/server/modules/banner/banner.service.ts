@@ -1,7 +1,13 @@
 import { ImageType, Prisma, PrismaClient } from '@prisma/client';
 import { TRPCError } from '@trpc/server';
-import { ListPaginationResult, StatusImageAction, ViewPreset } from '~/shared';
-import { BannerSectionInput, BannerSectionItemInput } from '~/shared/schema/restaurant.banner.schema';
+import {
+  BannerSectionInput,
+  BannerSectionItemInput,
+  ListPaginationResult,
+  SectionType,
+  StatusImageAction,
+  ViewPreset
+} from '~/shared';
 import { ListBannerInput } from './banner.schema';
 import {
   BANNER_SECTION_DETAIL_SELECT,
@@ -172,9 +178,9 @@ export const listBannerService = async (
   db: PrismaClient,
   input: ListBannerInput
 ): Promise<ListPaginationResult<BannerSectionOption | BannerSectionSafe | BannerSectionDetail>> => {
-  const { limit, page, sort, view, isAll, search } = input;
+  const { limit, page, sort, view, isAll, search, isActive } = input;
 
-  const where: Prisma.BannerSectionWhereInput = { ...(search ? {} : {}) };
+  const where: Prisma.BannerSectionWhereInput = { ...(isActive ? { isActive } : {}), ...(search ? {} : {}) };
 
   const [totalBanners, totalBannerQuery, banners] = await db.$transaction([
     db.bannerSection.count(),
@@ -210,12 +216,12 @@ export const listBannerService = async (
 
 export const getBannerByIdService = async (
   db: PrismaClient,
-  input: { id: string; view: ViewPreset }
+  input: { id: string; type?: SectionType; view: ViewPreset }
 ): Promise<BannerSectionOption | BannerSectionSafe | BannerSectionDetail> => {
-  const { id, view } = input;
+  const { id, type, view } = input;
 
   return await db.bannerSection.findFirstOrThrow({
-    where: { id },
+    where: { id, ...(type ? { type } : {}) },
     select:
       view === 'detail'
         ? BANNER_SECTION_DETAIL_SELECT

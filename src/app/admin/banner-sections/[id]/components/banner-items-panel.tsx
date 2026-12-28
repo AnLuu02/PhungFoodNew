@@ -15,6 +15,7 @@ import {
   ThemeIcon
 } from '@mantine/core';
 import { IconInfoCircle, IconPhoto, IconPlus } from '@tabler/icons-react';
+import { MutableRefObject } from 'react';
 import { FieldArrayWithId } from 'react-hook-form';
 import {
   BannerRole,
@@ -23,14 +24,9 @@ import {
   BannerSectionItemInput,
   SectionType
 } from '~/shared';
+import { MixGroups } from '../../banner-section.types';
 import { BannerItemCard } from './banner-item-card';
 import { SectionHeading } from './shared';
-
-interface MixGroups {
-  carousel: number[];
-  rightTop: number[];
-  rightBottom: number[];
-}
 
 interface BannerItemsPanelProps {
   fields: FieldArrayWithId<BannerSectionFormValues, 'items', 'id'>[];
@@ -51,7 +47,7 @@ interface BannerItemsPanelProps {
   onDuplicateItem: (index: number) => void;
   onRemoveItem: (index: number) => void;
   onFileChange: (value: File | null) => void;
-  setImageDelete: React.Dispatch<React.SetStateAction<Map<string, BannerSectionItemInput>>>;
+  imageDeleteRef: MutableRefObject<Map<string, BannerSectionItemInput>>;
 }
 
 export function BannerItemsPanel({
@@ -73,7 +69,7 @@ export function BannerItemsPanel({
   onDuplicateItem,
   onRemoveItem,
   onFileChange,
-  setImageDelete
+  imageDeleteRef
 }: BannerItemsPanelProps) {
   const renderItemCard = (index: number) => {
     const item = fields[index];
@@ -97,7 +93,7 @@ export function BannerItemsPanel({
         onDuplicate={onDuplicateItem}
         onRemove={onRemoveItem}
         onFileChange={onFileChange}
-        setImageDelete={setImageDelete}
+        imageDeleteRef={imageDeleteRef}
       />
     );
   };
@@ -131,7 +127,7 @@ export function BannerItemsPanel({
             variant='light'
             className={
               indices.length > 0
-                ? 'bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+                ? 'bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'
                 : 'bg-slate-100 text-slate-600 dark:bg-[#333333] dark:text-[#9ca3af]'
             }
           >
@@ -160,7 +156,7 @@ export function BannerItemsPanel({
           disabled={!canAddRole(role)}
           onClick={() => onAddItemByRole(role)}
           fullWidth
-          className='bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6] dark:hover:bg-[#00BFA6]/25 disabled:dark:bg-[#333333] disabled:dark:text-[#9ca3af]/60'
+          className='bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-mainColor/15 dark:text-mainColor dark:hover:bg-mainColor/25 disabled:dark:bg-[#333333] disabled:dark:text-[#9ca3af]/60'
         >
           Thêm ấn phẩm
         </Button>
@@ -185,29 +181,25 @@ export function BannerItemsPanel({
           <Group gap='xs'>
             <Button
               size='xs'
-              variant='subtle'
+              variant='outline'
+              disabled={collapsedItems.size > 0 || fields.length === 0}
               onClick={onCollapseAll}
-              className='text-slate-600 hover:bg-slate-100 dark:text-[#9ca3af] dark:hover:bg-[#333333] dark:hover:text-[#C9C9BF]'
             >
               Thu gọn tất cả
             </Button>
 
             <Button
               size='xs'
-              variant='subtle'
+              variant='outline'
               onClick={onExpandAll}
-              className='text-teal-700 hover:bg-teal-50 dark:text-[#00BFA6] dark:hover:bg-[#00BFA6]/15'
+              disabled={collapsedItems.size <= 0 || fields.length === 0}
             >
               Mở rộng tất cả
             </Button>
-
-            <Badge
-              variant='light'
-              size='md'
-              className='bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
-            >
+            <Divider orientation='vertical' />
+            <Text size='sm' className='text-mainColor'>
               {fields.length} / {itemLimit} ấn phẩm
-            </Badge>
+            </Text>
           </Group>
         </Group>
 
@@ -223,7 +215,7 @@ export function BannerItemsPanel({
                 variant='light'
                 size={54}
                 radius='xl'
-                className='bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+                className='bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'
               >
                 <IconPhoto size={26} />
               </ThemeIcon>
@@ -240,7 +232,6 @@ export function BannerItemsPanel({
                 mt='xs'
                 leftSection={<IconPlus size={16} />}
                 onClick={onAddItem}
-                className='bg-[#00BFA6] text-[#1e1e1e] hover:bg-[#00BFA6]/90'
               >
                 Thêm banner mới
               </Button>
@@ -264,7 +255,7 @@ export function BannerItemsPanel({
                     </Text>
                   </Box>
 
-                  <Badge variant='light' className='bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'>
+                  <Badge variant='light' className='bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'>
                     {mixGroups.carousel.length} slide
                   </Badge>
                 </Group>
@@ -288,7 +279,7 @@ export function BannerItemsPanel({
                   onClick={() => onAddItemByRole(BannerRole.SLIDE)}
                   disabled={!canAddRole(BannerRole.SLIDE)}
                   fullWidth
-                  className='bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6] dark:hover:bg-[#00BFA6]/25 disabled:dark:bg-[#333333] disabled:dark:text-[#9ca3af]/60'
+                  className='bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-mainColor/15 dark:text-mainColor dark:hover:bg-mainColor/25 disabled:dark:bg-[#333333] disabled:dark:text-[#9ca3af]/60'
                 >
                   Thêm slide trình chiếu
                 </Button>
@@ -312,29 +303,34 @@ export function BannerItemsPanel({
                 maxItems: 1
               })}
             </SimpleGrid>
+
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='md'>
+              {renderItemGroup({
+                title: 'Banner phụ bên Trái - Trên',
+                description: 'Vị trí cố định phía trên bên trái.',
+                indices: mixGroups.leftTop,
+                role: BannerRole.SIDE_FIXED_LEFT_TOP,
+                maxItems: 1
+              })}
+
+              {renderItemGroup({
+                title: 'Banner phụ bên Trái - Dưới',
+                description: 'Vị trí cố định phía dưới bên trái.',
+                indices: mixGroups.leftBottom,
+                role: BannerRole.SIDE_FIXED_LEFT_BOTTOM,
+                maxItems: 1
+              })}
+            </SimpleGrid>
           </Stack>
         ) : (
           <Stack gap='md'>{fields.map((_, index) => renderItemCard(index))}</Stack>
         )}
 
-        {fields.length > 0 && (
-          <Button
-            variant='outline'
-            leftSection={<IconPlus size={17} />}
-            onClick={onAddItem}
-            disabled={!canAddItem}
-            fullWidth
-            className='border-dashed border-teal-600/60 text-teal-700 hover:bg-teal-50 dark:border-[#00BFA6]/55 dark:text-[#00BFA6] dark:hover:bg-[#00BFA6]/10 disabled:dark:border-[#444444] disabled:dark:text-[#9ca3af]/60'
-          >
-            Thêm ấn phẩm mới
-          </Button>
-        )}
-
         {sectionType === 'SINGLE_BANNER' && (
           <Alert
             variant='light'
-            icon={<IconInfoCircle size={17} className='text-[#00BFA6]' />}
-            className='border border-teal-200/70 bg-teal-50/70 text-slate-800 dark:border-[#00BFA6]/35 dark:bg-[#242424] dark:text-[#C9C9BF]'
+            icon={<IconInfoCircle size={17} className='mainColor' />}
+            className='border border-teal-200/70 bg-teal-50/70 text-slate-800 dark:border-mainColor/35 dark:bg-[#242424] dark:text-[#C9C9BF]'
           >
             Bố cục Banner đơn chỉ cho phép duy nhất một ấn phẩm trong khu vực này.
           </Alert>

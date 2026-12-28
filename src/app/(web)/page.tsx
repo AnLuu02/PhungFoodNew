@@ -27,7 +27,7 @@ const HomePage = async () => {
 
   return (
     <Box className='relative w-full overflow-hidden'>
-      <HomeWeb banners={data?.banners} categories={data?.categories as CategoryDetail[]} />;
+      <HomeWeb banners={data?.banners} categories={data?.categories as CategoryDetail[]} />
     </Box>
   );
 };

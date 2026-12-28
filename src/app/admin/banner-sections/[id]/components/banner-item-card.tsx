@@ -14,7 +14,6 @@ import {
   NumberInput,
   Paper,
   Select,
-  SimpleGrid,
   Stack,
   Switch,
   Text,
@@ -34,7 +33,7 @@ import {
   IconRefresh,
   IconTrash
 } from '@tabler/icons-react';
-import { useEffect, useRef } from 'react';
+import { MutableRefObject, useEffect, useRef } from 'react';
 import { Controller, useFormContext, useFormState } from 'react-hook-form';
 import {
   BannerSectionFormValues,
@@ -61,7 +60,7 @@ interface BannerItemCardProps {
   onDuplicate: (index: number) => void;
   onRemove: (index: number) => void;
   onFileChange: (value: File | null) => void;
-  setImageDelete: React.Dispatch<React.SetStateAction<Map<string, BannerSectionItemInput>>>;
+  imageDeleteRef: MutableRefObject<Map<string, BannerSectionItemInput>>;
 }
 
 export function BannerItemCard({
@@ -78,7 +77,7 @@ export function BannerItemCard({
   onDuplicate,
   onRemove,
   onFileChange,
-  setImageDelete
+  imageDeleteRef
 }: BannerItemCardProps) {
   const form = useFormContext<BannerSectionFormValues>();
 
@@ -127,44 +126,47 @@ export function BannerItemCard({
     <Card
       withBorder
       padding={0}
-      className='overflow-hidden border-slate-200 bg-white text-slate-900 transition-all hover:border-teal-500/50 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF] dark:hover:border-[#00BFA6]/60'
+      className='@container w-full min-w-0 overflow-hidden border-slate-200 bg-white text-slate-900 transition-all hover:border-teal-500/50 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF] dark:hover:border-mainColor/60'
     >
       <Group
         justify='space-between'
-        wrap='nowrap'
+        align='center'
+        wrap='wrap'
+        gap='xs'
         px='md'
         py={10}
         className='border-b border-slate-200 bg-slate-50 dark:border-[#444444] dark:bg-[#333333]'
       >
-        <Group gap='sm' wrap='nowrap' style={{ minWidth: 0 }}>
+        <Group gap='sm' wrap='nowrap' className='min-w-0 flex-1'>
           <Badge
             variant='filled'
             size='md'
             className={
               currentItem?.isActive
-                ? 'shrink-0 bg-[#00BFA6] font-mono text-[#1e1e1e]'
+                ? 'shrink-0 bg-mainColor font-mono text-[#1e1e1e]'
                 : 'shrink-0 bg-[#424242] font-mono text-[#9ca3af]'
             }
           >
             #{String(index + 1).padStart(2, '0')}
           </Badge>
 
-          <Box style={{ minWidth: 0 }}>
-            <Group gap={6} wrap='nowrap'>
-              <Text fw={650} size='sm' lineClamp={1} className='text-slate-900 dark:text-[#C9C9BF]'>
+          <Box className='min-w-0 flex-1'>
+            <Group gap={6} wrap='nowrap' className='min-w-0'>
+              <Text fw={650} size='sm' lineClamp={1} className='w-fit min-w-0 text-slate-900 dark:text-[#C9C9BF]'>
                 {currentItem?.altText || `Ấn phẩm #${index + 1}`}
               </Text>
+
               <Badge
-                size='xs'
+                size='sm'
                 variant='dot'
                 color={currentItem?.isActive ? 'teal' : 'gray'}
                 className={
                   currentItem?.isActive
-                    ? 'shrink-0 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#00BFA6]'
+                    ? 'shrink-0 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-mainColor'
                     : 'shrink-0 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#9ca3af]'
                 }
               >
-                {currentItem?.isActive ? 'Đang chạy' : 'Tạm dừng'}
+                {currentItem?.isActive ? 'Hoạt động' : 'Tạm dừng'}
               </Badge>
             </Group>
 
@@ -174,17 +176,18 @@ export function BannerItemCard({
           </Box>
         </Group>
 
-        <Group gap={2} wrap='nowrap'>
+        <Group gap={2} wrap='wrap' justify='flex-end' className='shrink-0'>
           <Tooltip label='Đặt lại'>
-            <ActionIcon variant='subtle' disabled={!isItemDirty} onClick={handleResetItem}>
+            <ActionIcon disabled={!isItemDirty} onClick={handleResetItem}>
               <IconRefresh size={16} />
             </ActionIcon>
           </Tooltip>
+
           <Tooltip label={isCollapsed ? 'Mở chi tiết' : 'Thu gọn'}>
             <ActionIcon
               variant='subtle'
               onClick={() => onToggleCollapse(fieldId)}
-              className='text-teal-700 hover:bg-teal-50 dark:text-[#00BFA6] dark:hover:bg-[#00BFA6]/15'
+              className='text-teal-700 hover:bg-teal-50 dark:text-mainColor dark:hover:bg-mainColor/15'
             >
               {isCollapsed ? <IconChevronDown size={17} /> : <IconChevronUp size={17} />}
             </ActionIcon>
@@ -238,10 +241,10 @@ export function BannerItemCard({
         </Group>
       </Group>
 
-      <Box p='md'>
+      <Box p='md' className='min-w-0'>
         {isCollapsed ? (
-          <Group justify='space-between' wrap='nowrap' gap='md'>
-            <Group gap='sm' wrap='nowrap' style={{ minWidth: 0, flex: 1 }}>
+          <Group justify='space-between' align='center' wrap='wrap' gap='md'>
+            <Group gap='sm' wrap='nowrap' className='min-w-0 flex-1'>
               <Image
                 src={currentItem?.thumbnailFormValue?.url || 'https://placehold.co/120x80?text=Chua+co+anh'}
                 alt={currentItem?.altText || ''}
@@ -251,16 +254,16 @@ export function BannerItemCard({
                 className='shrink-0 border border-slate-200 bg-slate-100 dark:border-[#444444] dark:bg-[#242424]'
               />
 
-              <Box style={{ minWidth: 0, flex: 1 }}>
+              <Box className='min-w-0 flex-1'>
                 <Text size='sm' fw={600} lineClamp={1} className='text-slate-900 dark:text-[#C9C9BF]'>
                   {currentItem?.altText || `Ấn phẩm banner #${index + 1}`}
                 </Text>
 
-                <Group gap={6} mt={6}>
+                <Group gap={6} mt={6} wrap='wrap'>
                   <Badge
                     size='xs'
                     variant='light'
-                    className='bg-teal-50 text-teal-700 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6]'
+                    className='bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'
                   >
                     {roleLabel}
                   </Badge>
@@ -277,24 +280,24 @@ export function BannerItemCard({
               variant='light'
               leftSection={<IconChevronDown size={14} />}
               onClick={() => onToggleCollapse(fieldId)}
-              className='bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-[#00BFA6]/15 dark:text-[#00BFA6] dark:hover:bg-[#00BFA6]/25'
+              className='shrink-0 bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-mainColor/15 dark:text-mainColor dark:hover:bg-mainColor/25'
             >
               Chỉnh sửa
             </Button>
           </Group>
         ) : (
-          <Stack gap='md'>
-            <div className='grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]'>
-              <Stack gap='xs'>
+          <Stack gap='md' className='min-w-0'>
+            <div className='grid min-w-0 grid-cols-1 gap-5 [@container(min-width:900px)]:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]'>
+              <Stack gap='xs' className='min-w-0'>
                 <label htmlFor='image.urlFile' className='block cursor-pointer'>
                   <Controller
                     name={`items.${index}.thumbnailFormValue.url`}
                     control={form.control}
                     render={({ field }) => (
-                      <Stack gap='xs'>
+                      <Stack gap='xs' className='min-w-0'>
                         <FormLabel required>Hình ảnh ấn phẩm</FormLabel>
 
-                        <Box className='overflow-hidden rounded-md border border-dashed border-slate-300 bg-slate-900/5 transition-colors hover:border-teal-500/60 dark:border-[#444444] dark:bg-[#242424] dark:hover:border-[#00BFA6]/60'>
+                        <Box className='min-w-0 overflow-hidden rounded-md border border-dashed border-slate-300 bg-slate-900/5 transition-colors hover:border-teal-500/60 dark:border-[#444444] dark:bg-[#242424] dark:hover:border-mainColor/60'>
                           {field.value ? (
                             <Image
                               src={field.value}
@@ -307,9 +310,11 @@ export function BannerItemCard({
                             <Center h={196}>
                               <Stack align='center' gap={6}>
                                 <IconPhoto size={34} className='text-slate-400 dark:text-[#9ca3af]' />
+
                                 <Text size='xs' fw={600} className='text-slate-600 dark:text-[#C9C9BF]'>
                                   Chưa chọn hình ảnh
                                 </Text>
+
                                 <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
                                   Nhấn để tải lên tệp PNG, JPG hoặc JPEG
                                 </Text>
@@ -323,10 +328,11 @@ export function BannerItemCard({
                           label='Đường dẫn hình ảnh (tạm thời)'
                           placeholder='https://...'
                           value={field.value}
+                          className='w-full min-w-0'
                           classNames={{
                             label: 'text-slate-700 dark:text-[#C9C9BF]',
                             input:
-                              'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]'
+                              'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                           }}
                           onChange={event => {
                             field.onChange(event.currentTarget.value);
@@ -345,6 +351,7 @@ export function BannerItemCard({
                     )}
                   />
                 </label>
+
                 <Controller
                   name={`items.${index}.thumbnailFormValue.urlFile`}
                   control={form.control}
@@ -362,33 +369,33 @@ export function BannerItemCard({
                       onChange={value => {
                         if (value) {
                           const currentUrl = form.getValues(`items.${index}.thumbnailFormValue.url`);
+
                           if (currentUrl && currentUrl.includes('res.cloudinary.com')) {
                             const currentSection = form.getValues(`items.${index}`);
                             const id = currentSection?.id;
+
                             id &&
-                              setImageDelete(prev =>
-                                prev.set(id, {
-                                  ...currentSection,
-                                  thumbnail: {
-                                    ...currentSection.thumbnailFormValue,
-                                    altText: '',
-                                    publicId: currentSection?.thumbnailFormValue?.publicId ?? '',
-                                    url: currentSection?.thumbnailFormValue?.url ?? '',
-                                    status: StatusImageAction.DELETED
-                                  }
-                                })
-                              );
+                              imageDeleteRef.current.set(id, {
+                                ...currentSection,
+                                thumbnail: {
+                                  ...currentSection.thumbnailFormValue,
+                                  altText: '',
+                                  publicId: currentSection?.thumbnailFormValue?.publicId ?? '',
+                                  url: currentSection?.thumbnailFormValue?.url ?? '',
+                                  status: StatusImageAction.DELETED
+                                }
+                              });
                           }
 
                           const url = URL.createObjectURL(value);
+
                           form.setValue(`items.${index}.thumbnailFormValue.url`, url);
                         } else {
                           const id = currentItem?.id;
-                          id &&
-                            setImageDelete(prev => {
-                              if (prev.has(id)) prev.delete(id);
-                              return prev;
-                            });
+
+                          if (id && imageDeleteRef.current.has(id)) {
+                            imageDeleteRef.current.delete(id);
+                          }
                         }
 
                         onFileChange(value);
@@ -405,7 +412,7 @@ export function BannerItemCard({
                 />
               </Stack>
 
-              <Stack gap='md'>
+              <Stack gap='md' className='min-w-0'>
                 <Controller
                   name={`items.${index}.altText`}
                   control={form.control}
@@ -413,17 +420,18 @@ export function BannerItemCard({
                     <TextInput
                       label='Văn bản thay thế (SEO / Alt text)'
                       placeholder='Mô tả ngắn gọn nội dung banner'
+                      className='w-full min-w-0'
                       classNames={{
                         label: 'text-slate-700 dark:text-[#C9C9BF]',
                         input:
-                          'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]'
+                          'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                       }}
                       {...field}
                     />
                   )}
                 />
 
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='md'>
+                <div className='grid min-w-0 grid-cols-1 gap-4 [@container(min-width:560px)]:grid-cols-2'>
                   <Controller
                     name={`items.${index}.role`}
                     control={form.control}
@@ -432,13 +440,14 @@ export function BannerItemCard({
                         label='Vị trí hiển thị'
                         data={ROLE_OPTIONS_BY_TYPE[sectionType]}
                         allowDeselect={false}
+                        className='w-full min-w-0'
                         classNames={{
                           label: 'text-slate-700 dark:text-[#C9C9BF]',
                           input:
-                            'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-[#00BFA6]',
+                            'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-mainColor',
                           dropdown: 'dark:border-[#444444] dark:bg-[#2E2E2E]',
                           option:
-                            'dark:text-[#C9C9BF] dark:hover:bg-[#333333] dark:data-[checked]:bg-[#00BFA6]/15 dark:data-[checked]:text-[#00BFA6]'
+                            'dark:text-[#C9C9BF] dark:hover:bg-[#333333] dark:data-[checked]:bg-mainColor/15 dark:data-[checked]:text-mainColor'
                         }}
                         value={field.value}
                         onChange={field.onChange}
@@ -453,19 +462,20 @@ export function BannerItemCard({
                       <NumberInput
                         label='Thứ tự ưu tiên'
                         min={0}
+                        className='w-full min-w-0'
                         classNames={{
                           label: 'text-slate-700 dark:text-[#C9C9BF]',
                           input:
-                            'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-[#00BFA6]'
+                            'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-mainColor'
                         }}
                         value={field.value}
                         onChange={value => field.onChange(typeof value === 'number' ? value : 0)}
                       />
                     )}
                   />
-                </SimpleGrid>
+                </div>
 
-                <Box>
+                <Box className='min-w-0'>
                   <FormLabel>Trạng thái phân phối</FormLabel>
 
                   <Controller
@@ -485,9 +495,7 @@ export function BannerItemCard({
                           onChange={event => field.onChange(event.currentTarget.checked)}
                           classNames={{
                             label: 'text-slate-900 dark:text-[#C9C9BF]',
-                            description: 'text-slate-500 dark:text-[#9ca3af]',
-                            track:
-                              'dark:border-[#444444] dark:bg-[#424242] dark:data-[checked]:border-[#00BFA6] dark:data-[checked]:bg-[#00BFA6]'
+                            description: 'text-slate-500 dark:text-[#9ca3af]'
                           }}
                         />
                       </Paper>
@@ -497,9 +505,9 @@ export function BannerItemCard({
               </Stack>
             </div>
 
-            <Box className='rounded-md border border-slate-200 bg-slate-50/80 p-3.5 dark:border-[#444444] dark:bg-[#1e1e1e]'>
-              <Group gap='xs' mb='sm'>
-                <IconCalendar size={16} className='text-teal-600 dark:text-[#00BFA6]' />
+            <Box className='min-w-0 rounded-md border border-slate-200 bg-slate-50/80 p-3.5 dark:border-[#444444] dark:bg-[#1e1e1e]'>
+              <Group gap='xs' mb='sm' wrap='wrap'>
+                <IconCalendar size={16} className='text-teal-600 dark:text-mainColor' />
 
                 <Text size='sm' fw={650} className='text-slate-900 dark:text-[#C9C9BF]'>
                   Lịch phát sóng chiến dịch
@@ -514,7 +522,7 @@ export function BannerItemCard({
                 </Badge>
               </Group>
 
-              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing='md'>
+              <div className='grid min-w-0 grid-cols-1 gap-4 [@container(min-width:560px)]:grid-cols-2'>
                 <Controller
                   name={`items.${index}.startsAt`}
                   control={form.control}
@@ -528,10 +536,11 @@ export function BannerItemCard({
                       valueFormat='DD/MM/YYYY HH:mm'
                       leftSection={<IconCalendar size={16} />}
                       size='sm'
+                      className='w-full min-w-0'
                       classNames={{
                         label: 'text-slate-700 dark:text-[#C9C9BF]',
                         input:
-                          'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]'
+                          'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                       }}
                     />
                   )}
@@ -550,15 +559,16 @@ export function BannerItemCard({
                       valueFormat='DD/MM/YYYY HH:mm'
                       leftSection={<IconClock size={16} />}
                       size='sm'
+                      className='w-full min-w-0'
                       classNames={{
                         label: 'text-slate-700 dark:text-[#C9C9BF]',
                         input:
-                          'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-[#00BFA6]'
+                          'dark:border-[#444444] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
                       }}
                     />
                   )}
                 />
-              </SimpleGrid>
+              </div>
 
               <Text size='xs' mt='xs' className='text-slate-500 dark:text-[#9ca3af]'>
                 Để trống cả hai mốc thời gian nếu muốn banner hiển thị liên tục.

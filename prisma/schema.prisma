@@ -455,6 +455,7 @@ model BannerSection {
   type         SectionType  @default(SINGLE_BANNER)
   title        String?
   isActive     Boolean      @default(true)
+  settings     Json?
   items        BannerItem[]
   restaurant   Restaurant?  @relation(fields: [restaurantId], references: [id])
   restaurantId String?
@@ -470,6 +471,8 @@ model BannerItem {
   isActive         Boolean        @default(true)
   startsAt         DateTime?
   endsAt           DateTime?
+  content          Json?
+  linkUrl          String?
   thumbnailUrl     String?
   thumbnailAltText String?
   bannerSection    BannerSection? @relation(fields: [bannerSectionId], references: [id], onDelete: Cascade)

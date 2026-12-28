@@ -1,4 +1,5 @@
 export * from './address.schema';
+export * from './banner.schema';
 export * from './base.schema';
 export * from './category.schema';
 export * from './common.schema';
@@ -13,7 +14,6 @@ export * from './payment.schema';
 export * from './permission.schema';
 export * from './product.filter.schema';
 export * from './product.schema';
-export * from './restaurant.banner.schema';
 export * from './restaurant.openingHours.schema';
 export * from './restaurant.schema';
 export * from './restaurant.socials.schema';

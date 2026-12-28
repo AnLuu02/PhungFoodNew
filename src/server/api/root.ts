@@ -21,8 +21,8 @@ import { subCategoryRouter } from '~/server/modules/sub-category/sub-category.ro
 import { userRouter } from '~/server/modules/user/user.router';
 import { voucherUsageRouter } from '~/server/modules/voucher-usage/voucher-usage.router';
 import { voucherRouter } from '~/server/modules/voucher/voucher.router';
+import { bannerRouter } from '../modules/banner';
 import { permissionRouter } from '../modules/permission';
-import { bannerRouter } from '../modules/restaurant/banners';
 import { socialRouter } from '../modules/restaurant/socials';
 import { themeRouter } from '../modules/restaurant/theme';
 import { roleRouter } from '../modules/role';

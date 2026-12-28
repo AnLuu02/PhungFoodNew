@@ -1,8 +1,8 @@
-import z from 'zod';
+import { z } from 'zod';
 import { BannerRole, SectionType } from '../enums';
 import { imageFormValueSchema, imageInputSchema } from './image.schema';
 
-export const itemschema = z.object({
+export const itemSchema = z.object({
   id: z.string().optional(),
   role: z.nativeEnum(BannerRole),
   altText: z.string(),
@@ -22,11 +22,11 @@ export const bannerSectionSchema = z.object({
   restaurantId: z.string()
 });
 
-export const bannerSectionItemInputSchema = itemschema.extend({
+export const bannerSectionItemInputSchema = itemSchema.extend({
   thumbnail: imageInputSchema
 });
 
-export const bannerSectionItemFormValueSchema = itemschema.extend({
+export const bannerSectionItemFormValueSchema = itemSchema.extend({
   thumbnailFormValue: imageFormValueSchema,
   originIndex: z.number().int().default(0)
 });
