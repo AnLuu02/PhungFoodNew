@@ -4,7 +4,7 @@ import { Box, Divider, Paper, Select, SimpleGrid, Stack, Text, TextInput } from 
 import { IconSettings } from '@tabler/icons-react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { BannerSectionFormValues } from '~/shared';
-import { SECTION_TYPES } from '../constants';
+import { SECTION_TYPES } from '../banner-section.constants';
 import { SectionHeading } from './shared';
 
 interface SectionInfoCardProps {
@@ -17,11 +17,7 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
   const sectionType = useWatch({ control: form.control, name: 'type' });
 
   return (
-    <Paper
-      withBorder
-      p={{ base: 'md', sm: 'lg' }}
-      className='border-slate-200 bg-white text-slate-900 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF]'
-    >
+    <Paper withBorder p={{ base: 'md', sm: 'lg' }}>
       <Stack gap='md'>
         <SectionHeading
           icon={<IconSettings size={19} />}
@@ -44,11 +40,6 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   label='Tên khu vực / Chiến dịch'
                   placeholder='Ví dụ: Ưu đãi trang chủ tháng 12'
                   withAsterisk
-                  classNames={{
-                    label: 'text-slate-700 dark:text-[#C9C9BF]',
-                    input:
-                      'dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
-                  }}
                   {...field}
                   error={fieldState.error?.message}
                 />
@@ -72,11 +63,6 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   label='Mã định danh (Code)'
                   placeholder='HOME_FEATURED_BANNERS'
                   withAsterisk
-                  classNames={{
-                    label: 'text-slate-700 dark:text-[#C9C9BF]',
-                    input:
-                      'font-mono font-semibold tracking-[0.02em] dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
-                  }}
                   {...field}
                   onChange={event => {
                     field.onChange(event.currentTarget.value.toUpperCase());
@@ -103,10 +89,6 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                     label: item.label
                   }))}
                   allowDeselect={false}
-                  classNames={{
-                    label: 'text-slate-700 dark:text-[#C9C9BF]',
-                    input: 'dark:bg-[#242424] dark:text-[#C9C9BF] focus:dark:border-mainColor'
-                  }}
                   value={field.value}
                   onChange={value => {
                     field.onChange(value);
@@ -150,11 +132,6 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
                   ]}
                   searchable
                   clearable
-                  classNames={{
-                    label: 'text-slate-700 dark:text-[#C9C9BF]',
-                    input:
-                      'dark:bg-[#242424] dark:text-[#C9C9BF] dark:placeholder:text-[#9ca3af]/60 focus:dark:border-mainColor'
-                  }}
                   value={field.value || ''}
                   onChange={value => field.onChange(value || null)}
                   error={error?.message}

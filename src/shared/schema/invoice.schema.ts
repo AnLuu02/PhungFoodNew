@@ -1,5 +1,6 @@
 import z from 'zod';
 import { InvoiceStatus } from '../enums';
+import { emailSchema, phoneSchema } from './common.schema';
 
 export const baseInvoiceSchema = z.object({
   id: z.string().nullable().optional(),
@@ -9,11 +10,8 @@ export const baseInvoiceSchema = z.object({
   sellerId: z.string({ required_error: 'Người lập hóa đơn không được để trống' }).min(1, 'ID người bán không hợp lệ'),
   customerId: z.string().nullable().nullable(),
   buyerName: z.string({ required_error: 'Tên bên mua là bắt buộc' }).min(1, 'Tên bên mua không được để trống'),
-  buyerEmail: z.string().email('Email không đúng định dạng').nullable().nullable().or(z.literal('')),
-  buyerPhone: z
-    .string()
-    .regex(/^\d{10}$/, 'Số điện thoại phải có 10 chữ số')
-    .nullable(),
+  buyerEmail: emailSchema.nullable().or(z.literal('')),
+  buyerPhone: phoneSchema.nullable(),
   buyerAddress: z.string().nullable(),
   buyerTaxCode: z.string().nullable(),
   subTotal: z.number().min(0, 'Giá trị không được âm').default(0),

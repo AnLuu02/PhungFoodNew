@@ -24,7 +24,7 @@ export function HeroSplitBanner({ section }: BannerLayoutProps) {
   } as CSSProperties;
 
   return (
-    <section className='mx-auto w-full max-w-7xl px-4'>
+    <section className='mx-auto w-full max-w-7xl'>
       <div className='grid grid-cols-1 overflow-hidden md:grid-cols-2' style={gridStyle}>
         <div className={`relative min-h-64 ${contentFirst ? 'md:order-2' : 'md:order-1'}`}>
           {item.thumbnailUrl && (

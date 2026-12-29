@@ -18,7 +18,7 @@ import { IconDeviceFloppy, IconInfoCircle, IconLayoutGrid } from '@tabler/icons-
 import { Controller, FieldArrayWithId, useFormContext, useWatch } from 'react-hook-form';
 import { BannerSectionFormValues, BannerSectionItemFormValues, SectionType } from '~/shared';
 import { MixGroups } from '../../banner-section.types';
-import { SECTION_TYPES } from '../constants';
+import { SECTION_TYPES } from '../banner-section.constants';
 
 interface SidebarPanelProps {
   fields: FieldArrayWithId<BannerSectionFormValues, 'items', 'id'>[];
@@ -48,11 +48,7 @@ export function SidebarPanel({
 
   return (
     <Stack gap='md' className='xl:sticky xl:top-20'>
-      <Paper
-        withBorder
-        p='md'
-        className='border-slate-200 bg-white text-slate-900 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF]'
-      >
+      <Paper withBorder p='md'>
         <Stack gap='md'>
           <Text fw={700} size='sm' className='text-inherit'>
             Trạng thái xuất bản
@@ -82,7 +78,6 @@ export function SidebarPanel({
               <Badge
                 color={isActive ? 'teal' : 'gray'}
                 size='xs'
-                radius='sm'
                 mt={4}
                 className={
                   isActive ? 'dark:bg-mainColor/15 dark:text-mainColor' : 'dark:bg-[#424242]/60 dark:text-[#9ca3af]'
@@ -113,11 +108,7 @@ export function SidebarPanel({
         </Stack>
       </Paper>
 
-      <Paper
-        withBorder
-        p='md'
-        className='border-slate-200 bg-white text-slate-900 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF]'
-      >
+      <Paper withBorder p='md'>
         <Stack gap='md'>
           <Group gap='xs'>
             <IconLayoutGrid size={18} className='text-mainColor' />
@@ -172,7 +163,6 @@ export function SidebarPanel({
                         : 'grid-cols-1'
                 } `}
               >
-                {/* Left */}
                 {left.length > 0 && (
                   <Stack gap={6} className='min-w-0'>
                     {left.map(index => (
@@ -180,7 +170,6 @@ export function SidebarPanel({
                         key={fields[index]?.id}
                         src={watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/150x90?text=Banner'}
                         h={43}
-                        radius='xs'
                         fit='cover'
                         className='dark:ring-1 dark:ring-[#444444]'
                       />
@@ -188,7 +177,6 @@ export function SidebarPanel({
                   </Stack>
                 )}
 
-                {/* Carousel */}
                 <Stack gap={6} className='min-w-0'>
                   {mixGroups.carousel.length > 0 ? (
                     mixGroups.carousel.map(index => (
@@ -196,7 +184,6 @@ export function SidebarPanel({
                         key={fields[index]?.id}
                         src={watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/300x180?text=Slide'}
                         h={92}
-                        radius='xs'
                         fit='cover'
                         className='dark:ring-1 dark:ring-[#444444]'
                       />
@@ -205,14 +192,12 @@ export function SidebarPanel({
                     <Image
                       src='https://placehold.co/300x180?text=Trong'
                       h={92}
-                      radius='xs'
                       fit='cover'
                       className='dark:ring-1 dark:ring-[#444444]'
                     />
                   )}
                 </Stack>
 
-                {/* Right */}
                 {right.length > 0 && (
                   <Stack gap={6} className='min-w-0'>
                     {right.map(index => (
@@ -220,7 +205,6 @@ export function SidebarPanel({
                         key={fields[index]?.id}
                         src={watchedItems[index]?.thumbnailFormValue?.url || 'https://placehold.co/150x90?text=Banner'}
                         h={43}
-                        radius='xs'
                         fit='cover'
                         className='dark:ring-1 dark:ring-[#444444]'
                       />
@@ -243,7 +227,6 @@ export function SidebarPanel({
                       alt=''
                       w={56}
                       h={38}
-                      radius='xs'
                       fit='cover'
                       className='shrink-0 dark:ring-1 dark:ring-[#424242]'
                     />

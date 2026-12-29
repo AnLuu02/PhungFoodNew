@@ -8,7 +8,7 @@ import type {
   heroSplitSettingsSchema,
   mixSettingsSchema,
   singleBannerSettingsSchema
-} from './banner.schema';
+} from '~/shared';
 import {
   BANNER_SECTION_DETAIL_SELECT,
   BANNER_SECTION_OPTION_SELECT,

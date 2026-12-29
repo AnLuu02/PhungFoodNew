@@ -16,11 +16,6 @@ export type RawQuery = {
   total: number;
 };
 
-type PageProps = {
-  params: { slug: string };
-  searchParams: { [key: string]: string | string[] | undefined };
-};
-
 export type CompareOptions = {
   period: Period;
   db: PrismaClient;

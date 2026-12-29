@@ -1,4 +1,4 @@
-export const priceRanges = [
+export const PRICE_RANGES = [
   {
     minPrice: 0,
     maxPrice: 50000,
@@ -20,7 +20,7 @@ export const priceRanges = [
     label: 'Từ 300.000đ - 500.000đ'
   }
 ];
-export const dataSort = [
+export const DATA_SORT = [
   {
     name: 'Mới nhất',
     tag: 'updatedAt-desc'

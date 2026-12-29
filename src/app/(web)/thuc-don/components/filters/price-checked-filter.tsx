@@ -1,7 +1,7 @@
 'use client';
 import { CheckIcon, Flex, Radio, ScrollAreaAutosize, Stack, Text } from '@mantine/core';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { priceRanges } from '~/shared/constants/menu.constants';
+import { PRICE_RANGES } from '~/shared/constants/menu.constants';
 
 export const PriceCheckedFilter = () => {
   const params = useSearchParams();
@@ -17,7 +17,7 @@ export const PriceCheckedFilter = () => {
       </Flex>
       <ScrollAreaAutosize mah={260} scrollbarSize={6} type='auto'>
         <Stack gap='xs'>
-          {priceRanges.map(range => (
+          {PRICE_RANGES.map(range => (
             <Radio
               icon={CheckIcon}
               checked={

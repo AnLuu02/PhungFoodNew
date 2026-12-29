@@ -6,7 +6,7 @@ import {
   deleteBannerService,
   getBannerByIdService,
   listBannerService,
-  setActiveBannerService,
+  setStatusBannerService,
   upsertBannerService
 } from './banner.service';
 
@@ -24,14 +24,16 @@ export const bannerRouter = createTRPCRouter({
     .input(bannerSectionInputSchema)
     .mutation(async ({ ctx, input }) => await upsertBannerService(ctx.db, input)),
 
-  setActiveBanner: publicProcedure
+  setStatusBanner: publicProcedure
     .use(activityLogger)
     .input(
       z.object({
-        id: z.string()
+        id: z.string(),
+        isActive: z.boolean()
       })
     )
-    .mutation(async ({ ctx, input }) => await setActiveBannerService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) => await setStatusBannerService(ctx.db, input)),
+
   deleteBanner: publicProcedure
     .use(activityLogger)
     .input(z.string())

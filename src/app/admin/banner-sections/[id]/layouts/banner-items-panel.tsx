@@ -165,11 +165,7 @@ export function BannerItemsPanel({
   );
 
   return (
-    <Paper
-      withBorder
-      p={{ base: 'md', sm: 'lg' }}
-      className='border-slate-200 bg-white text-slate-900 dark:border-[#444444] dark:bg-[#2E2E2E] dark:text-[#C9C9BF]'
-    >
+    <Paper withBorder p={{ base: 'md', sm: 'lg' }}>
       <Stack gap='md'>
         <Group justify='space-between' align='center' wrap='wrap' gap='sm'>
           <SectionHeading
@@ -197,7 +193,7 @@ export function BannerItemsPanel({
               Mở rộng tất cả
             </Button>
             <Divider orientation='vertical' />
-            <Text size='sm' className='text-mainColor'>
+            <Text size='xs' className='text-mainColor' fw={700}>
               {fields.length} / {itemLimit} ấn phẩm
             </Text>
           </Group>
@@ -208,15 +204,10 @@ export function BannerItemsPanel({
         {fields.length === 0 ? (
           <Center
             py={48}
-            className='rounded-md border border-dashed border-slate-300 bg-slate-50/50 dark:border-[#444444] dark:bg-[#242424]'
+            className='rounded-md border border-dashed border-slate-300 bg-slate-50/50 dark:border-[#444444] dark:bg-dark-background'
           >
             <Stack align='center' gap='xs'>
-              <ThemeIcon
-                variant='light'
-                size={54}
-                radius='xl'
-                className='bg-teal-50 text-teal-700 dark:bg-mainColor/15 dark:text-mainColor'
-              >
+              <ThemeIcon variant='light' size={54} radius='xl'>
                 <IconPhoto size={26} />
               </ThemeIcon>
 
@@ -228,11 +219,7 @@ export function BannerItemsPanel({
                 Thêm hình ảnh đầu tiên để bắt đầu xây dựng khu vực hiển thị này.
               </Text>
 
-              <Button
-                mt='xs'
-                leftSection={<IconPlus size={16} />}
-                onClick={onAddItem}
-              >
+              <Button mt='xs' leftSection={<IconPlus size={16} />} onClick={onAddItem}>
                 Thêm banner mới
               </Button>
             </Stack>

@@ -1,5 +1,10 @@
 import z from 'zod';
 
+export const moneySchema = z
+  .number({ required_error: 'Giá trị phải không âm.' })
+  .min(0, 'Giá trị phải không âm.')
+  .default(0);
+
 export const viewPresetSchema = z.enum(['option', 'safe', 'detail']);
 
 export const strongPasswordSchema = z
@@ -13,6 +18,13 @@ export const phoneSchema = z
   .string()
   .trim()
   .regex(/^\d{10}$/, 'Số điện thoại phải gồm đúng 10 chữ số.');
+
+export const emailSchema = z
+  .string({ required_error: 'Email là bắt buộc' })
+  .trim()
+  .min(1, 'Email là bắt buộc')
+  .email('Email không hợp lệ')
+  .toLowerCase();
 
 export const listInputSchema = z.object({
   page: z.number().int().min(1).default(1),

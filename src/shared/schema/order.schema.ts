@@ -1,6 +1,6 @@
 import z from 'zod';
 import { OrderStatus } from '../enums';
-import { moneySchema } from './base.schema';
+import { moneySchema } from './common.schema';
 import { baseDeliverySchema } from './delivery.schema';
 
 export const baseOrderItemSchema = z.object({

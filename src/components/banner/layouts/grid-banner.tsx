@@ -20,7 +20,7 @@ export function GridBanner({ section }: BannerLayoutProps) {
   };
 
   return (
-    <section className='mx-auto w-full max-w-7xl px-4'>
+    <section className='mx-auto w-full max-w-7xl'>
       <div
         className='grid grid-cols-[repeat(var(--mobile-cols),minmax(0,1fr))] sm:grid-cols-[repeat(var(--tablet-cols),minmax(0,1fr))] lg:grid-cols-[repeat(var(--desktop-cols),minmax(0,1fr))]'
         style={gridStyle}

@@ -1,7 +1,7 @@
 import { Button, Checkbox, Grid, GridCol, Popover, Text } from '@mantine/core';
 import { IconSort09 } from '@tabler/icons-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { dataSort } from '~/shared/constants/menu.constants';
+import { DATA_SORT } from '~/shared/constants/menu.constants';
 
 export function SortFilter() {
   const params = useSearchParams();
@@ -32,7 +32,7 @@ export function SortFilter() {
 
           <GridCol span={12}>
             <Grid>
-              {dataSort.map(sort => (
+              {DATA_SORT.map(sort => (
                 <GridCol span={12} key={sort.tag}>
                   <Checkbox
                     checked={valueSort?.includes(sort.tag)}

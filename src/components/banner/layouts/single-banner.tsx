@@ -14,7 +14,7 @@ export function SingleBanner({ section }: BannerLayoutProps) {
   };
 
   return (
-    <section className={settings.container === 'full' ? 'w-full' : 'mx-auto w-full max-w-7xl px-4'}>
+    <section className={settings.container === 'full' ? 'w-full' : 'mx-auto w-full max-w-7xl'}>
       <BannerItemView
         item={item}
         aspectRatio={settings.aspectRatio}

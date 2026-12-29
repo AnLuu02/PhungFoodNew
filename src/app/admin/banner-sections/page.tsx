@@ -33,32 +33,21 @@ import {
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import LoadingSpiner from '~/components/loading/loading-spinner';
+import { NotifyError } from '~/lib/helpers/ui/toast';
+import { formatDateViVN } from '~/lib/utils/format';
 import { BannerSectionDetail, BannerSectionInput, SectionType } from '~/shared';
 import { api } from '~/trpc/react';
 
-const TYPE_OPTIONS = [
-  { value: 'SINGLE_BANNER', label: 'Banner đơn' },
-  { value: 'CAROUSEL', label: 'Băng chuyền' },
-  { value: 'GRID', label: 'Dạng lưới' }
+const TYPE_OPTIONS: { value: SectionType; label: string }[] = [
+  { value: SectionType.SINGLE_BANNER, label: 'Banner đơn' },
+  { value: SectionType.CAROUSEL, label: 'Băng chuyền' },
+  { value: SectionType.GRID, label: 'Dạng lưới' },
+  { value: SectionType.HERO_SPLIT, label: 'Dạng chia đôi' },
+  { value: SectionType.MIX, label: 'Dạng hỗn hợp' }
 ];
 
 function getTypeLabel(type: SectionType) {
   return TYPE_OPTIONS.find(item => item.value === type)?.label || type;
-}
-
-function formatDateTime(value?: Date | string | null) {
-  if (!value) return null;
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  return new Intl.DateTimeFormat('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  }).format(date);
 }
 
 export default function BannerSectionsPage() {
@@ -100,13 +89,38 @@ export default function BannerSectionsPage() {
     router.push(`/admin/banner-sections/${id}`);
   };
 
-  const handleDuplicate = (item: BannerSectionInput) => {
+  const utils = api.useUtils();
+
+  const mutationCraete = api.Banner.upsertBanner.useMutation({
+    onSuccess: () => {
+      utils.Banner.list.invalidate();
+    },
+    onError: e => {
+      NotifyError(e?.message ?? 'Oops! Đã có lỗi không mong muốn xảy ra.');
+    }
+  });
+
+  const mutationSetStatus = api.Banner.setStatusBanner.useMutation({
+    onSuccess: () => {
+      utils.Banner.list.invalidate();
+    },
+    onError: e => {
+      NotifyError(e?.message ?? 'Oops! Đã có lỗi không mong muốn xảy ra.');
+    }
+  });
+
+  const handleDuplicate = async (item: BannerSectionInput) => {
     // TODO: Gọi API nhân bản BannerSection và toàn bộ BannerItem.
     // API trả về ID mới rồi điều hướng đến trang chỉnh sửa.
+    const result = await mutationCraete.mutateAsync(item);
+    if (result?.metaData?.after?.id) {
+      window.location.href = `/admin/banner-sections/${result?.metaData?.after?.id}`;
+    }
   };
 
-  const handleToggleStatus = (id: string) => {
+  const handleToggleStatus = async (id: string, isActive: boolean) => {
     // TODO: Gọi mutation cập nhật isActive.
+    await mutationSetStatus.mutateAsync({ id, isActive });
   };
 
   const handleDelete = (id: string) => {
@@ -133,9 +147,7 @@ export default function BannerSectionsPage() {
                 Mẫu banner
               </Title>
 
-              <Badge variant='light' color='blue'>
-                {banners.length} mẫu
-              </Badge>
+              <Badge variant='light'>{banners.length} mẫu</Badge>
             </Group>
 
             <Text size='sm' c='dimmed' mt={5}>
@@ -240,7 +252,7 @@ export default function BannerSectionsPage() {
               </Text>
             </Box>
 
-            <Badge variant='light'>{filteredBanners.length} kết quả</Badge>
+            <Badge variant='transparent'>{filteredBanners.length} kết quả</Badge>
           </Group>
 
           <Box className='overflow-x-auto'>
@@ -263,9 +275,9 @@ export default function BannerSectionsPage() {
                   const items = item.items ?? [];
                   const representItem = items.length > 0 ? items[0] : null;
                   const activeItemCount = items.filter((sub: any) => sub.isActive !== false).length;
-                  const startsAtText = formatDateTime(representItem?.startsAt);
-                  const endsAtText = formatDateTime(representItem?.endsAt);
-                  const updatedAtText = formatDateTime(item.updatedAt);
+                  const startsAtText = formatDateViVN(representItem?.startsAt);
+                  const endsAtText = formatDateViVN(representItem?.endsAt);
+                  const updatedAtText = formatDateViVN(item.updatedAt);
 
                   return (
                     <Table.Tr key={item.id}>
@@ -377,7 +389,13 @@ export default function BannerSectionsPage() {
 
                               <Menu.Item
                                 leftSection={<IconCopy size={15} />}
-                                onClick={() => handleDuplicate(item as any)}
+                                onClick={() =>
+                                  item?.restaurant?.id &&
+                                  handleDuplicate({
+                                    ...item,
+                                    restaurantId: item?.restaurant?.id
+                                  } as any)
+                                }
                               >
                                 Nhân bản mẫu
                               </Menu.Item>
@@ -386,7 +404,7 @@ export default function BannerSectionsPage() {
                                 leftSection={
                                   item.isActive ? <IconToggleLeft size={15} /> : <IconToggleRight size={15} />
                                 }
-                                onClick={() => handleToggleStatus(item.id)}
+                                onClick={() => handleToggleStatus(item.id, !item.isActive)}
                               >
                                 {item.isActive ? 'Tắt hoạt động' : 'Kích hoạt'}
                               </Menu.Item>

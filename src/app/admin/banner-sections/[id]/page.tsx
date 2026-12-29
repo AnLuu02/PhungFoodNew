@@ -1,5 +1,6 @@
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ActionIcon, Badge, Box, Button, Group, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { IconArrowLeft, IconDeviceFloppy, IconRefresh } from '@tabler/icons-react';
 import { useParams, useRouter } from 'next/navigation';
@@ -12,18 +13,21 @@ import {
   BannerRole,
   BannerSectionDetail,
   BannerSectionFormValues,
+  bannerSectionFormValueSchema,
   BannerSectionItemFormValues,
   BannerSectionItemInput,
   ImageType,
   StatusImageAction
 } from '~/shared';
 import { api } from '~/trpc/react';
+import { cloneBannerSection } from '../banner-section.helpers';
 import { MixGroups } from '../banner-section.types';
-import { cloneBannerSection } from '../helper';
-import { BannerItemsPanel } from './components/banner-items-panel';
-import { SectionInfoCard } from './components/section-info-card';
-import { SidebarPanel } from './components/sidebar-panel';
-import { createEmptyItem, DEFAULT_SECTION } from './constants';
+import { createEmptyItem } from './banner-section.constants';
+import { DEFAULT_BANNER_SECTION } from './banner-section.defaults';
+import { BannerItemsPanel } from './layouts/banner-items-panel';
+import { SectionInfoCard } from './layouts/section-info-card';
+import { SidebarPanel } from './layouts/sidebar-panel';
+import { SectionSettings } from './settings';
 
 export default function BannerSectionDetailPage() {
   const params = useParams<{ id: string }>();
@@ -45,7 +49,8 @@ export default function BannerSectionDetailPage() {
   const [collapsedItems, setCollapsedItems] = useState<Set<string>>(() => new Set());
 
   const form = useForm<BannerSectionFormValues>({
-    defaultValues: DEFAULT_SECTION,
+    resolver: zodResolver(bannerSectionFormValueSchema),
+    defaultValues: DEFAULT_BANNER_SECTION,
     mode: 'onBlur'
   });
 
@@ -53,6 +58,8 @@ export default function BannerSectionDetailPage() {
     control: form.control,
     name: 'items'
   });
+
+  console.log(form.watch('settings'));
 
   const sectionType = useWatch({ control: form.control, name: 'type' });
   const isActive = useWatch({ control: form.control, name: 'isActive' });
@@ -67,7 +74,7 @@ export default function BannerSectionDetailPage() {
 
   const handleReset = () => {
     if (isCreating) {
-      form.reset(DEFAULT_SECTION);
+      form.reset(DEFAULT_BANNER_SECTION);
       return;
     }
 
@@ -127,7 +134,7 @@ export default function BannerSectionDetailPage() {
         }) as BannerSectionItemFormValues
     );
 
-    const nextValues = { ...banner, items } as BannerSectionFormValues;
+    const nextValues = { ...banner, settings: banner?.settings as any, items } as BannerSectionFormValues;
     form.reset(nextValues);
 
     const isNewField = !initFormRef.current || initFormRef.current.sectionId !== sectionId;
@@ -234,28 +241,21 @@ export default function BannerSectionDetailPage() {
     minHeight: 400,
     minSizeKB: 50
   });
-
+  const watchedType = useWatch({
+    control: form.control,
+    name: 'type'
+  });
   if (isLoading) return <LoadingSpiner />;
 
   return (
     <FormProvider {...form}>
-      <Box className='min-h-screen bg-slate-50/70 dark:bg-[#1e1e1e] dark:text-[#C9C9BF]'>
+      <Box className='min-h-screen'>
         <Stack gap='lg' pb='xl'>
-          <Paper
-            withBorder
-            px='md'
-            py='sm'
-            className='sticky top-0 z-10 border-slate-200 bg-white/95 backdrop-blur-md dark:border-[#444444] dark:bg-[#2E2E2E]/95'
-          >
+          <Paper withBorder px='md' py='sm' className='sticky top-0 z-10 backdrop-blur-md'>
             <Group justify='space-between' align='center' wrap='wrap' gap='sm'>
               <Group gap='sm' wrap='nowrap'>
                 <Tooltip label='Quay lại danh sách'>
-                  <ActionIcon
-                    variant='default'
-                    size='lg'
-                    onClick={() => router.back()}
-                    className='border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#444444] dark:bg-[#333333] dark:text-[#C9C9BF] dark:hover:bg-[#424242]'
-                  >
+                  <ActionIcon variant='default' size='lg' onClick={() => router.back()}>
                     <IconArrowLeft size={18} />
                   </ActionIcon>
                 </Tooltip>
@@ -314,7 +314,7 @@ export default function BannerSectionDetailPage() {
           <div className='grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_330px]'>
             <Stack gap='lg'>
               <SectionInfoCard restaurant={restaurant} onChanged={() => {}} />
-
+              <SectionSettings type={watchedType} />
               <BannerItemsPanel
                 fields={fields}
                 watchedItems={watchedItems}

@@ -29,8 +29,8 @@ import { CommonSkeleton } from '~/components/loading/loading-skeleton';
 import { SearchInput } from '~/components/search/search-input';
 import { formatDateViVN } from '~/lib/utils/format';
 import { randomColorHex } from '~/lib/utils/random-color-hex';
+import { BADGE_COLORS } from '~/shared/constants/color.constants';
 import { categoryMaterials } from '~/shared/constants/common.constants';
-import { BADGE_COLORS } from '~/shared/constants/helper.constants';
 import { MaterialSafe } from '~/shared/types/trpc/material.types';
 import { api } from '~/trpc/react';
 

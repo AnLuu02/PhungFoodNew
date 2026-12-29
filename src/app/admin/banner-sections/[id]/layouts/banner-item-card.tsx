@@ -42,8 +42,8 @@ import {
   SectionType,
   StatusImageAction
 } from '~/shared';
-import { cloneBannerItem, hasDirtyField } from '../../helper';
-import { ROLE_OPTIONS_BY_TYPE } from '../constants';
+import { cloneBannerItem, hasDirtyField } from '../../banner-section.helpers';
+import { ROLE_OPTIONS_BY_TYPE } from '../banner-section.constants';
 import { FormLabel } from './shared';
 
 interface BannerItemCardProps {

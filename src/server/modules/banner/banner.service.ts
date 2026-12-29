@@ -30,7 +30,7 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerSection
     },
     { newImages: [], deleteImages: [] }
   );
-  const banner = await db.bannerSection.upsert({
+  let banner = await db.bannerSection.upsert({
     where: {
       id: String(id)
     },
@@ -136,17 +136,12 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerSection
   };
 };
 
-export const setActiveBannerService = async (db: PrismaClient, input: { id: string }) => {
+export const setStatusBannerService = async (db: PrismaClient, input: { id: string; isActive: boolean }) => {
+  const { id, isActive } = input;
   try {
-    return await db.$transaction(async tx => {
-      await tx.bannerSection.updateMany({
-        where: { isActive: true },
-        data: { isActive: false }
-      });
-      return await tx.bannerSection.update({
-        where: { id: input.id, isActive: false, items: { some: {} } },
-        data: { isActive: true }
-      });
+    return await db.bannerSection.update({
+      where: { id },
+      data: { isActive }
     });
   } catch (error) {
     throw new TRPCError({
@@ -177,7 +172,9 @@ export const deleteBannerService = async (db: PrismaClient, id: string) => {
 export const listBannerService = async (
   db: PrismaClient,
   input: ListBannerInput
-): Promise<ListPaginationResult<BannerSectionOption | BannerSectionSafe | BannerSectionDetail>> => {
+): Promise<
+  ListPaginationResult<BannerSectionOption | BannerSectionSafe | BannerSectionDetail> & { view: ViewPreset }
+> => {
   const { limit, page, sort, view, isAll, search, isActive } = input;
 
   const where: Prisma.BannerSectionWhereInput = { ...(isActive ? { isActive } : {}), ...(search ? {} : {}) };
@@ -205,6 +202,7 @@ export const listBannerService = async (
 
   return {
     items: banners,
+    view,
     pagination: {
       total: totalBanners,
       totalFilter: totalBannerQuery,

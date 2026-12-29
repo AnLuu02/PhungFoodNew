@@ -5,7 +5,7 @@ export function CarouselBanner({ section }: BannerLayoutProps) {
   const settings = section.settings as CarouselSettings;
 
   return (
-    <section className='mx-auto w-full max-w-7xl px-4'>
+    <section className='mx-auto w-full max-w-7xl'>
       <CarouselTrack
         items={section.items}
         aspectRatio={settings.aspectRatio}

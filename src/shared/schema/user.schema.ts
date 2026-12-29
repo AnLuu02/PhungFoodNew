@@ -1,13 +1,13 @@
 import z from 'zod';
 import { Gender, UserLevel } from '../enums';
 import { userAddressSchema } from './address.schema';
-import { phoneSchema, strongPasswordSchema } from './common.schema';
+import { emailSchema, phoneSchema, strongPasswordSchema } from './common.schema';
 import { uploadImageFormValueSchema, uploadImageInputSchema } from './image.schema';
 
 export const baseUserSchema = z.object({
   id: z.string().optional(),
   name: z.string().trim().min(1, 'Tên người dùng là bắt buộc.').max(120),
-  email: z.string().trim().toLowerCase().email('Email không hợp lệ.'),
+  email: emailSchema,
   phone: phoneSchema,
   isActive: z.boolean().default(true),
   gender: z.nativeEnum(Gender).default(Gender.OTHER),
