@@ -11,7 +11,7 @@ interface CloudinaryUploadResult {
   bytes: number;
 }
 
-interface UploadOptions {
+interface UploadSettings {
   folder?: string;
   publicId?: string;
   tags?: string[];
@@ -35,19 +35,19 @@ export interface OptimizeOptions {
 
 export type TRPCUtils = ReturnType<typeof api.useUtils>;
 
-export async function uploadToCloudinary(file: File, options: UploadOptions = {}): Promise<CloudinaryUploadResult> {
+export async function uploadToCloudinary(file: File, settings: UploadSettings = {}): Promise<CloudinaryUploadResult> {
   const formData = new FormData();
 
   formData.append('file', file);
   formData.append('upload_preset', process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET!);
-  if (options.folder) {
-    formData.append('folder', options.folder);
+  if (settings.folder) {
+    formData.append('folder', settings.folder);
   }
-  if (options.publicId) {
-    formData.append('public_id', options.publicId);
+  if (settings.publicId) {
+    formData.append('public_id', settings.publicId);
   }
-  if (options.tags && options.tags.length > 0) {
-    formData.append('tags', options.tags.join(','));
+  if (settings.tags && settings.tags.length > 0) {
+    formData.append('tags', settings.tags.join(','));
   }
 
   try {
@@ -81,21 +81,23 @@ export async function uploadToCloudinary(file: File, options: UploadOptions = {}
 }
 
 export async function uploadMultipleToCloudinary(
-  files: File[],
-  options: UploadOptions = {}
+  payload: {
+    file: File;
+    settings: UploadSettings;
+  }[]
 ): Promise<CloudinaryUploadResult[]> {
-  const uploadPromises = files.map(file => uploadToCloudinary(file, options));
+  const uploadPromises = payload.map(p => uploadToCloudinary(p.file, p.settings));
   return Promise.all(uploadPromises);
 }
 
-export const getOptimizedUrl = (url: string, options: OptimizeOptions = {}): string => {
+export const getOptimizedUrl = (url: string, settings: OptimizeOptions = {}): string => {
   if (!url || !url.includes('cloudinary.com')) return url;
 
   let transformParams = 'f_auto,q_auto';
 
-  if (options.width) transformParams += `,w_${options.width}`;
-  if (options.height) transformParams += `,h_${options.height}`;
-  if (options.fit) transformParams += `,c_${options.fit}`;
+  if (settings.width) transformParams += `,w_${settings.width}`;
+  if (settings.height) transformParams += `,h_${settings.height}`;
+  if (settings.fit) transformParams += `,c_${settings.fit}`;
 
   return url.replace('/upload/', `/upload/${transformParams}/`);
 };
@@ -103,44 +105,53 @@ export const getOptimizedUrl = (url: string, options: OptimizeOptions = {}): str
 export const handleUploadFromClient = async (
   acceptedFiles: File | null | undefined,
   utils: TRPCUtils,
-  options: UploadOptions
-): Promise<UploadedImage | undefined> => {
+  settings: UploadSettings
+): Promise<UploadedImage> => {
+  if (!acceptedFiles || !(acceptedFiles instanceof File)) {
+    throw new Error('Upload đã xảy ra lỗi. Xem chi tiết trong console.');
+  }
+
   try {
-    if (acceptedFiles && acceptedFiles instanceof File) {
-      const hash = await createHashWithMd5(acceptedFiles);
-      const publicId = options.folder ? options.folder + '/' + hash : hash;
-      const { exists, image } = await utils.Images.checkExisting.fetch({ publicId });
-      if (exists && image) {
-        return {
-          publicId: image.publicId,
-          url: image.url,
-          width: image.width || 0,
-          height: image.height || 0,
-          format: image.format || ''
-        };
-      }
-      const cloudinaryResults = await uploadToCloudinary(acceptedFiles, {
-        ...options,
-        publicId: hash
-      });
+    const hash = await createHashWithMd5(acceptedFiles);
+    const publicId = settings.folder ? `${settings.folder}/${hash}` : hash;
+    const { exists, image } = await utils.Images.checkExisting.fetch({ publicId });
+
+    if (exists && image) {
       return {
-        publicId: cloudinaryResults.public_id,
-        url: cloudinaryResults.secure_url,
-        width: cloudinaryResults.width,
-        height: cloudinaryResults.height,
-        format: cloudinaryResults.format
+        publicId: image.publicId,
+        url: image.url,
+        width: image.width || 0,
+        height: image.height || 0,
+        format: image.format || ''
       };
     }
+
+    const cloudinaryResults = await uploadToCloudinary(acceptedFiles, {
+      ...settings,
+      publicId: hash
+    });
+
+    return {
+      publicId: cloudinaryResults.public_id,
+      url: cloudinaryResults.secure_url,
+      width: cloudinaryResults.width,
+      height: cloudinaryResults.height,
+      format: cloudinaryResults.format
+    };
   } catch (error) {
     console.error('Upload process failed:', error);
     alert('Upload đã xảy ra lỗi. Xem chi tiết trong console.');
+    throw error;
   }
 };
+
 export async function uploadMultipleToCloudinaryFromClient(
-  files: File[],
-  utils: TRPCUtils,
-  options: UploadOptions = {}
+  payload: {
+    file: File;
+    settings: UploadSettings;
+  }[],
+  utils: TRPCUtils
 ): Promise<(UploadedImage | undefined)[]> {
-  const uploadPromises = files.map(file => handleUploadFromClient(file, utils, options));
+  const uploadPromises = payload.map(p => handleUploadFromClient(p.file, utils, p.settings));
   return Promise.all(uploadPromises);
 }

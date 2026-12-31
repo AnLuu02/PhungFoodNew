@@ -7,6 +7,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { withCloudinaryRollback } from '~/server/utils/cloudinary-wrapper';
 import { viewPresetSchema } from '~/shared';
 import { productInputSchema } from '~/shared/schema/product.schema';
 import { productSearchParamSchema } from './product.schema';
@@ -67,7 +68,12 @@ export const productRouter = createTRPCRouter({
     .use(requirePermission('create:product'))
     .use(activityLogger)
     .input(productInputSchema)
-    .mutation(async ({ ctx, input }) => await upsertProductService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) =>
+      withCloudinaryRollback(
+        (input.imageForEntities ?? []).map(i => i?.image?.publicId),
+        () => upsertProductService(ctx.db, input)
+      )
+    ),
 
   softDelete: publicProcedure
     .use(requirePermission('delete:product'))

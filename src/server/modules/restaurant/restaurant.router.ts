@@ -1,5 +1,6 @@
 import z from 'zod';
 import { activityLogger, createTRPCRouter, publicProcedure, requirePermission } from '~/server/api/trpc';
+import { withCloudinaryRollback } from '~/server/utils/cloudinary-wrapper';
 import { viewPresetSchema } from '~/shared';
 import { restaurantInputSchema } from '~/shared/schema/restaurant.schema';
 import { getRestaurantInfoService, upsertRestaurantService } from './restaurant.service';
@@ -16,5 +17,7 @@ export const restaurantRouter = createTRPCRouter({
     .use(requirePermission(undefined, { requiredAdmin: true }))
     .use(activityLogger)
     .input(restaurantInputSchema)
-    .mutation(async ({ ctx, input }) => await upsertRestaurantService(ctx.db, input))
+    .mutation(async ({ ctx, input }) =>
+      withCloudinaryRollback(input.logoImage?.publicId ?? [], () => upsertRestaurantService(ctx.db, input))
+    )
 });

@@ -139,6 +139,8 @@ const baseBannerSectionSchema = z.object({
 export const bannerSectionSchema = baseBannerSectionSchema.and(bannerSettingsSchema);
 
 export const bannerSectionItemInputSchema = itemSchema.extend({
+  thumbnailUrl: z.string(),
+  thumbnailAltText: z.string(),
   thumbnail: imageInputSchema
 });
 

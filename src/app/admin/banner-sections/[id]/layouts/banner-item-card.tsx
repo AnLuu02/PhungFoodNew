@@ -120,8 +120,6 @@ export function BannerItemCard({
 
   const isItemDirty = hasDirtyField(itemDirtyObj);
 
-  const isThumbnailDirty = hasDirtyField(itemDirtyObj?.thumbnailFormValue);
-
   return (
     <Card
       withBorder
@@ -377,6 +375,8 @@ export function BannerItemCard({
                             id &&
                               imageDeleteRef.current.set(id, {
                                 ...currentSection,
+                                thumbnailUrl: '',
+                                thumbnailAltText: '',
                                 thumbnail: {
                                   ...currentSection.thumbnailFormValue,
                                   altText: '',

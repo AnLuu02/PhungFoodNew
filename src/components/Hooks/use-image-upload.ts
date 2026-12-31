@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-interface UseImageUploadOptions {
+interface UseImageUploadSettings {
   minWidth?: number;
   minHeight?: number;
   minSizeKB?: number;
@@ -26,8 +26,8 @@ const getImageDimensions = (file: File): Promise<{ width: number; height: number
   });
 };
 
-export function useImageUpload(options: UseImageUploadOptions = {}) {
-  const { minWidth, minHeight, minSizeKB, onValidFile } = options;
+export function useImageUpload(settings: UseImageUploadSettings = {}) {
+  const { minWidth, minHeight, minSizeKB, onValidFile } = settings;
 
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);

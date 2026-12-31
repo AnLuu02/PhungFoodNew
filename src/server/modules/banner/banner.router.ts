@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { activityLogger, createTRPCRouter, protectedProcedure, publicProcedure } from '~/server/api/trpc';
+import { withCloudinaryRollback } from '~/server/utils/cloudinary-wrapper';
 import { bannerSectionInputSchema, SectionType, viewPresetSchema } from '~/shared';
 import { listBannerInputSchema } from './banner.schema';
 import {
@@ -22,7 +23,12 @@ export const bannerRouter = createTRPCRouter({
   upsertBanner: publicProcedure
     .use(activityLogger)
     .input(bannerSectionInputSchema)
-    .mutation(async ({ ctx, input }) => await upsertBannerService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) =>
+      withCloudinaryRollback(
+        input.items.map(item => item.thumbnail?.publicId),
+        () => upsertBannerService(ctx.db, input)
+      )
+    ),
 
   setStatusBanner: publicProcedure
     .use(activityLogger)

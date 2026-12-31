@@ -8,7 +8,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FormProvider, useFieldArray, useForm, useFormState, useWatch } from 'react-hook-form';
 import { useImageUpload } from '~/components/hooks/use-image-upload';
 import LoadingSpiner from '~/components/loading/loading-spinner';
-import { NotifySuccess } from '~/lib/helpers/ui/toast';
+import { handleUploadFromClient } from '~/lib/config/cloudinary/client';
+import { NotifyError, NotifySuccess } from '~/lib/helpers/ui/toast';
 import {
   BannerRole,
   BannerSectionDetail,
@@ -16,6 +17,7 @@ import {
   bannerSectionFormValueSchema,
   BannerSectionItemFormValues,
   BannerSectionItemInput,
+  EntityType,
   ImageType,
   StatusImageAction
 } from '~/shared';
@@ -58,8 +60,6 @@ export default function BannerSectionDetailPage() {
     control: form.control,
     name: 'items'
   });
-
-  console.log(form.watch('settings'));
 
   const sectionType = useWatch({ control: form.control, name: 'type' });
   const isActive = useWatch({ control: form.control, name: 'isActive' });
@@ -151,7 +151,10 @@ export default function BannerSectionDetailPage() {
     onSuccess: () => {
       NotifySuccess('Lưu cấu hình thành công.', 'Thay đổi cấu hình banner thành công.');
     },
-    onError: e => {}
+    onError: e => {
+      NotifyError();
+      console.log(e?.message);
+    }
   });
 
   const activeCount = useMemo(() => watchedItems.filter(item => item?.isActive).length, [watchedItems]);
@@ -215,24 +218,43 @@ export default function BannerSectionDetailPage() {
   const collapseAllItems = () => setCollapsedItems(new Set(fields.map(item => item.id)));
   const expandAllItems = () => setCollapsedItems(new Set());
 
+  const utils = api.useUtils();
+
   const handleSave = form.handleSubmit(async values => {
-    const bannerSectionItemPayload: BannerSectionItemInput[] = values.items.map(item => ({
-      ...item,
-      thumbnail: {
-        altText: item.altText,
-        type: ImageType.THUMBNAIL,
-        publicId: item?.thumbnailFormValue?.publicId ?? '',
-        url: item?.thumbnailFormValue?.url ?? '',
-        status: StatusImageAction.NEW
-      }
-    }));
+    const uploadPromises: Promise<BannerSectionItemInput>[] = [];
+
+    for (const item of values.items) {
+      const file = item?.thumbnailFormValue?.urlFile;
+      if (!file) continue;
+
+      uploadPromises.push(
+        (async () => {
+          const imageToSave = await handleUploadFromClient(file, utils, {
+            folder: EntityType.BANNER
+          });
+          return {
+            ...item,
+            thumbnailUrl: imageToSave?.url,
+            thumbnailAltText: item?.altText,
+            thumbnail: {
+              ...imageToSave,
+              altText: item.altText,
+              type: ImageType.THUMBNAIL,
+              status: StatusImageAction.NEW
+            }
+          };
+        })()
+      );
+    }
+
+    const bannerSectionItemNewPayload = await Promise.all(uploadPromises);
 
     const imageDeletePayload = Array.from(imageDeleteRef.current.values());
 
     await mutationUpsertBanner.mutateAsync({
       ...values,
       id: banner?.id,
-      items: [...bannerSectionItemPayload, ...imageDeletePayload]
+      items: [...bannerSectionItemNewPayload, ...imageDeletePayload]
     });
   });
 

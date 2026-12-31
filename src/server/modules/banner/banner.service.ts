@@ -18,17 +18,17 @@ import { BannerSectionDetail, BannerSectionOption, BannerSectionSafe } from './b
 
 export const upsertBannerService = async (db: PrismaClient, input: BannerSectionInput) => {
   const { id, items, restaurantId, ...data } = input;
-  const imagesInput = items || [];
-  const { newImages, deleteImages } = imagesInput.reduce(
+  const bannerSectionItems = items || [];
+  const { newBannerSectionItems, deleteBannerSectiomItems } = bannerSectionItems.reduce(
     (
-      acc: { newImages: BannerSectionItemInput[]; deleteImages: BannerSectionItemInput[] },
+      acc: { newBannerSectionItems: BannerSectionItemInput[]; deleteBannerSectiomItems: BannerSectionItemInput[] },
       item: BannerSectionItemInput
     ) => {
-      item?.thumbnail.status === StatusImageAction.NEW && acc.newImages?.push(item);
-      item?.thumbnail.status === StatusImageAction.DELETED && acc.deleteImages?.push(item);
+      item?.thumbnail.status === StatusImageAction.NEW && acc.newBannerSectionItems?.push(item);
+      item?.thumbnail.status === StatusImageAction.DELETED && acc.deleteBannerSectiomItems?.push(item);
       return acc;
     },
-    { newImages: [], deleteImages: [] }
+    { newBannerSectionItems: [], deleteBannerSectiomItems: [] }
   );
   let banner = await db.bannerSection.upsert({
     where: {
@@ -43,11 +43,11 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerSection
             }
           }
         : undefined,
-      items: newImages?.length
+      items: newBannerSectionItems?.length
         ? {
-            create: newImages.map(({ thumbnail: { status, ...restImage }, ...item }, index: number) => ({
-              ...restImage,
-              image: {
+            create: newBannerSectionItems.map(({ thumbnail: { status, ...restImage }, ...item }, index: number) => ({
+              ...item,
+              thumbnail: {
                 connectOrCreate: {
                   where: {
                     publicId: restImage?.publicId
@@ -73,15 +73,15 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerSection
           }
         : undefined,
       items: {
-        ...(newImages?.length
+        ...(newBannerSectionItems?.length
           ? {
-              upsert: newImages.map(({ thumbnail: { status, ...restImage }, ...item }, index) => ({
+              upsert: newBannerSectionItems.map(({ thumbnail: { status, ...restImage }, ...item }, index) => ({
                 where: {
                   id: String(item?.id)
                 },
                 create: {
-                  ...restImage,
-                  image: {
+                  ...item,
+                  thumbnail: {
                     connectOrCreate: {
                       where: {
                         publicId: restImage?.publicId
@@ -95,8 +95,8 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerSection
                   }
                 },
                 update: {
-                  ...restImage,
-                  image: {
+                  ...item,
+                  thumbnail: {
                     connectOrCreate: {
                       where: {
                         publicId: restImage?.publicId
@@ -112,7 +112,7 @@ export const upsertBannerService = async (db: PrismaClient, input: BannerSection
               }))
             }
           : {}),
-        delete: deleteImages ? deleteImages?.map(item => ({ id: item?.id })) : undefined
+        delete: deleteBannerSectiomItems ? deleteBannerSectiomItems?.map(item => ({ id: item?.id })) : undefined
       }
     },
     include: {

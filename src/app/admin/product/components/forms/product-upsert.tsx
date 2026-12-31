@@ -145,9 +145,15 @@ export default function ProductUpsert({
       : undefined;
     const galleryToSave =
       galleryInputFile && galleryInputFile?.length > 0
-        ? await uploadMultipleToCloudinaryFromClient(galleryInputFile, utils, {
-            folder: EntityType.PRODUCT + '/' + ImageType.GALLERY
-          })
+        ? await uploadMultipleToCloudinaryFromClient(
+            galleryInputFile.map(input => ({
+              file: input,
+              settings: {
+                folder: EntityType.PRODUCT + '/' + ImageType.GALLERY
+              }
+            })),
+            utils
+          )
         : [];
 
     const thumbnailItem = product?.imageForEntities?.find(item => item?.type === ImageType.THUMBNAIL);

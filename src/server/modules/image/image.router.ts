@@ -6,6 +6,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { withCloudinaryRollback } from '~/server/utils/cloudinary-wrapper';
 import { EntityType, imageInputSchema, ImageType, uploadImageInputSchema } from '~/shared';
 import { imageListInputSchema } from './image.schema';
 import {
@@ -30,11 +31,15 @@ export const imagesRouter = createTRPCRouter({
   upsert: publicProcedure
     .use(activityLogger)
     .input(imageInputSchema)
-    .mutation(async ({ ctx, input }) => await upsertImageService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) =>
+      withCloudinaryRollback(input.publicId, () => upsertImageService(ctx.db, input))
+    ),
 
   uploadThumbnail: protectedProcedure
     .input(uploadImageInputSchema)
-    .mutation(async ({ ctx, input }) => uploadThumbnailImageService(ctx.db, input)),
+    .mutation(async ({ ctx, input }) =>
+      withCloudinaryRollback(input?.image?.publicId, () => uploadThumbnailImageService(ctx.db, input))
+    ),
 
   delete: publicProcedure
     .use(requirePermission(undefined, { requiredAdmin: true }))

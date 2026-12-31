@@ -7,6 +7,7 @@ import {
   publicProcedure,
   requirePermission
 } from '~/server/api/trpc';
+import { withCloudinaryRollback } from '~/server/utils/cloudinary-wrapper';
 import { subCategoryInputSchema } from '~/shared/schema/subCategory.schema';
 import { listSubCategoryInputSchema } from './sub-category.schema';
 import {
@@ -36,5 +37,7 @@ export const subCategoryRouter = createTRPCRouter({
     .use(requirePermission('create:subCategory'))
     .use(activityLogger)
     .input(subCategoryInputSchema)
-    .mutation(async ({ ctx, input }) => await upsertSubCategoryService(ctx.db, input))
+    .mutation(async ({ ctx, input }) =>
+      withCloudinaryRollback(input?.thumbnail?.image?.publicId ?? [], () => upsertSubCategoryService(ctx.db, input))
+    )
 });
