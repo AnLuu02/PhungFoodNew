@@ -16,14 +16,14 @@ import {
 } from '@mantine/core';
 import { IconDeviceFloppy, IconInfoCircle, IconLayoutGrid } from '@tabler/icons-react';
 import { Controller, FieldArrayWithId, useFormContext, useWatch } from 'react-hook-form';
-import { BannerSectionFormValues, BannerSectionItemFormValues, SectionType } from '~/shared';
+import { BannerSectionFormValues, BannerSectionItemFormValues, BannerSectionType } from '~/shared';
 import { MixGroups } from '../../banner-section.types';
 import { SECTION_TYPES } from '../banner-section.constants';
 
 interface SidebarPanelProps {
   fields: FieldArrayWithId<BannerSectionFormValues, 'items', 'id'>[];
   watchedItems: BannerSectionItemFormValues[];
-  sectionType: SectionType;
+  bannerSectionType: BannerSectionType;
   isActive: boolean;
   activeCount: number;
   mixGroups: MixGroups;
@@ -33,7 +33,7 @@ interface SidebarPanelProps {
 export function SidebarPanel({
   fields,
   watchedItems,
-  sectionType,
+  bannerSectionType,
   isActive,
   activeCount,
   mixGroups,
@@ -41,7 +41,7 @@ export function SidebarPanel({
 }: SidebarPanelProps) {
   const form = useFormContext<BannerSectionFormValues>();
   const code = useWatch({ control: form.control, name: 'code' });
-  const sectionTypeLabel = SECTION_TYPES.find(t => t.value === sectionType)?.label || sectionType;
+  const sectionTypeLabel = SECTION_TYPES.find(t => t.value === bannerSectionType)?.label || bannerSectionType;
 
   const left = [...mixGroups.leftTop, ...mixGroups.leftBottom];
   const right = [...mixGroups.rightTop, ...mixGroups.rightBottom];
@@ -151,7 +151,7 @@ export function SidebarPanel({
               <Text size='xs' className='text-slate-500 dark:text-[#9ca3af]'>
                 Chưa có ấn phẩm nào để xem trước.
               </Text>
-            ) : sectionType === SectionType.MIX ? (
+            ) : bannerSectionType === BannerSectionType.MIX ? (
               <div
                 className={`grid gap-1.5 rounded-sm border border-slate-200 bg-slate-100 p-1.5 dark:border-[#444444] dark:bg-[#242424] ${
                   left.length > 0 && right.length > 0

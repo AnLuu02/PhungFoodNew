@@ -35,18 +35,18 @@ import { useMemo, useState } from 'react';
 import LoadingSpiner from '~/components/loading/loading-spinner';
 import { NotifyError } from '~/lib/helpers/ui/toast';
 import { formatDateViVN } from '~/lib/utils/format';
-import { BannerSectionDetail, BannerSectionInput, SectionType } from '~/shared';
+import { BannerSectionDetail, BannerSectionInput, BannerSectionType } from '~/shared';
 import { api } from '~/trpc/react';
 
-const TYPE_OPTIONS: { value: SectionType; label: string }[] = [
-  { value: SectionType.SINGLE_BANNER, label: 'Banner đơn' },
-  { value: SectionType.CAROUSEL, label: 'Băng chuyền' },
-  { value: SectionType.GRID, label: 'Dạng lưới' },
-  { value: SectionType.HERO_SPLIT, label: 'Dạng chia đôi' },
-  { value: SectionType.MIX, label: 'Dạng hỗn hợp' }
+const TYPE_OPTIONS: { value: BannerSectionType; label: string }[] = [
+  { value: BannerSectionType.SINGLE_BANNER, label: 'Banner đơn' },
+  { value: BannerSectionType.CAROUSEL, label: 'Băng chuyền' },
+  { value: BannerSectionType.GRID, label: 'Dạng lưới' },
+  { value: BannerSectionType.HERO_SPLIT, label: 'Dạng chia đôi' },
+  { value: BannerSectionType.MIX, label: 'Dạng hỗn hợp' }
 ];
 
-function getTypeLabel(type: SectionType) {
+function getTypeLabel(type: BannerSectionType) {
   return TYPE_OPTIONS.find(item => item.value === type)?.label || type;
 }
 

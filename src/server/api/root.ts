@@ -22,6 +22,7 @@ import { userRouter } from '~/server/modules/user/user.router';
 import { voucherUsageRouter } from '~/server/modules/voucher-usage/voucher-usage.router';
 import { voucherRouter } from '~/server/modules/voucher/voucher.router';
 import { bannerRouter } from '../modules/banner';
+import { cmsRouter } from '../modules/cms';
 import { permissionRouter } from '../modules/permission';
 import { socialRouter } from '../modules/restaurant/socials';
 import { themeRouter } from '../modules/restaurant/theme';
@@ -29,6 +30,7 @@ import { roleRouter } from '../modules/role';
 import { createCallerFactory, createTRPCRouter } from './trpc';
 
 export const appRouter = createTRPCRouter({
+  cms: cmsRouter,
   Page: pageRouter,
   Invoice: invoiceRouter,
   Search: searchRouter,

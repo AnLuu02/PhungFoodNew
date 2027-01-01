@@ -22,7 +22,7 @@ import {
   BannerSectionFormValues,
   BannerSectionItemFormValues,
   BannerSectionItemInput,
-  SectionType
+  BannerSectionType
 } from '~/shared';
 import { MixGroups } from '../../banner-section.types';
 import { BannerItemCard } from './banner-item-card';
@@ -31,7 +31,7 @@ import { SectionHeading } from './shared';
 interface BannerItemsPanelProps {
   fields: FieldArrayWithId<BannerSectionFormValues, 'items', 'id'>[];
   watchedItems: BannerSectionItemFormValues[];
-  sectionType: SectionType;
+  bannerSectionType: BannerSectionType;
   mixGroups: MixGroups;
   itemLimit: number;
   canAddItem: boolean;
@@ -53,7 +53,7 @@ interface BannerItemsPanelProps {
 export function BannerItemsPanel({
   fields,
   watchedItems,
-  sectionType,
+  bannerSectionType,
   mixGroups,
   itemLimit,
   canAddItem,
@@ -83,7 +83,7 @@ export function BannerItemsPanel({
         fieldId={item.id}
         index={index}
         totalItems={fields.length}
-        sectionType={sectionType}
+        bannerSectionType={bannerSectionType}
         currentItem={currentItem}
         isCollapsed={collapsedItems.has(item.id)}
         canAddItem={canAddItem}
@@ -224,7 +224,7 @@ export function BannerItemsPanel({
               </Button>
             </Stack>
           </Center>
-        ) : sectionType === SectionType.MIX ? (
+        ) : bannerSectionType === BannerSectionType.MIX ? (
           <Stack gap='md'>
             <Paper
               withBorder
@@ -313,7 +313,7 @@ export function BannerItemsPanel({
           <Stack gap='md'>{fields.map((_, index) => renderItemCard(index))}</Stack>
         )}
 
-        {sectionType === 'SINGLE_BANNER' && (
+        {bannerSectionType === 'SINGLE_BANNER' && (
           <Alert
             variant='light'
             icon={<IconInfoCircle size={17} className='mainColor' />}

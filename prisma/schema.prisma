@@ -7,6 +7,45 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum CmsSectionType {
+  HERO_SPLIT
+  SINGLE_BANNER
+  CAROUSEL
+  GRID
+  FEATURES_GRID
+  RICH_TEXT
+  CUSTOM_SLOT // Dùng cho các khối đặc thù (Menu, Bản đồ, Form liên hệ...)
+}
+
+model CmsPage {
+  id          String       @id @default(cuid())
+  slug        String       @unique // "home", "about", "information", "menu"
+  title       String
+  description String?
+  isPublished Boolean      @default(true)
+  sections    CmsSection[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model CmsSection {
+  id        String         @id @default(cuid())
+  pageId    String
+  page      CmsPage        @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  code      String // Định danh duy nhất trong 1 trang: "home_hero", "menu_list"...
+  name      String // Tên hiển thị tiếng Việt trong Admin
+  type      CmsSectionType
+  sortOrder Int            @default(0)
+  isActive  Boolean        @default(true)
+  content   Json           @default("{}")
+  style     Json           @default("{}")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([pageId, code])
+  @@index([pageId, isActive, sortOrder])
+}
+
 model ActivityLog {
   id String @id @default(cuid())
 
@@ -432,7 +471,7 @@ model Social {
   updatedAt    DateTime?   @updatedAt
 }
 
-enum SectionType {
+enum BannerSectionType {
   HERO_SPLIT
   GRID
   SINGLE_BANNER
@@ -450,17 +489,17 @@ enum BannerRole {
 }
 
 model BannerSection {
-  id           String       @id @default(cuid())
-  code         String       @unique
-  type         SectionType  @default(SINGLE_BANNER)
+  id           String            @id @default(cuid())
+  code         String            @unique
+  type         BannerSectionType @default(SINGLE_BANNER)
   title        String?
-  isActive     Boolean      @default(true)
+  isActive     Boolean           @default(true)
   settings     Json?
   items        BannerItem[]
-  restaurant   Restaurant?  @relation(fields: [restaurantId], references: [id])
+  restaurant   Restaurant?       @relation(fields: [restaurantId], references: [id])
   restaurantId String?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 }
 
 model BannerItem {

@@ -5,14 +5,14 @@ export const ActivityStatus = {
 } as const;
 export type ActivityStatus = (typeof ActivityStatus)[keyof typeof ActivityStatus];
 
-export const SectionType = {
+export const BannerSectionType = {
   HERO_SPLIT: 'HERO_SPLIT',
   GRID: 'GRID',
   SINGLE_BANNER: 'SINGLE_BANNER',
   CAROUSEL: 'CAROUSEL',
   MIX: 'MIX'
 } as const;
-export type SectionType = (typeof SectionType)[keyof typeof SectionType];
+export type BannerSectionType = (typeof BannerSectionType)[keyof typeof BannerSectionType];
 
 export const BannerRole = {
   SLIDE: 'SLIDE',
@@ -172,3 +172,25 @@ export const VoucherUsageStatus = {
   EXPIRED: 'EXPIRED'
 } as const;
 export type VoucherUsageStatus = (typeof VoucherUsageStatus)[keyof typeof VoucherUsageStatus];
+
+export const CMS_SECTION_TYPES = [
+  'HERO_SPLIT',
+  'SINGLE_BANNER',
+  'CAROUSEL',
+  'GRID',
+  'FEATURES_GRID',
+  'RICH_TEXT',
+  'CUSTOM_SLOT'
+] as const;
+
+export type CmsSectionTypeValue = (typeof CMS_SECTION_TYPES)[number];
+
+export const CMS_SECTION_LABELS: Record<CmsSectionTypeValue, string> = {
+  HERO_SPLIT: 'Hero chia cột (Ảnh + Chữ)',
+  SINGLE_BANNER: 'Banner đơn',
+  CAROUSEL: 'Banner trượt (Carousel)',
+  GRID: 'Lưới ảnh (Grid)',
+  FEATURES_GRID: 'Lưới tính năng / Điểm nổi bật',
+  RICH_TEXT: 'Nội dung văn bản (Rich Text)',
+  CUSTOM_SLOT: 'Khối đặc thù (Menu / Map / Liên hệ)'
+};

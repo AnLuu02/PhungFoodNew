@@ -1,6 +1,7 @@
 export * from './address.schema';
 export * from './banner.schema';
 export * from './category.schema';
+export * from './cms.schema';
 export * from './common.schema';
 export * from './contact.schema';
 export * from './delivery.schema';

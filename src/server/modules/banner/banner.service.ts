@@ -3,8 +3,8 @@ import { TRPCError } from '@trpc/server';
 import {
   BannerSectionInput,
   BannerSectionItemInput,
+  BannerSectionType,
   ListPaginationResult,
-  SectionType,
   StatusImageAction,
   ViewPreset
 } from '~/shared';
@@ -214,7 +214,7 @@ export const listBannerService = async (
 
 export const getBannerByIdService = async (
   db: PrismaClient,
-  input: { id: string; type?: SectionType; view: ViewPreset }
+  input: { id: string; type?: BannerSectionType; view: ViewPreset }
 ): Promise<BannerSectionOption | BannerSectionSafe | BannerSectionDetail> => {
   const { id, type, view } = input;
 

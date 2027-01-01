@@ -14,7 +14,7 @@ interface SectionInfoCardProps {
 
 export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps) {
   const form = useFormContext<BannerSectionFormValues>();
-  const sectionType = useWatch({ control: form.control, name: 'type' });
+  const bannerSectionType = useWatch({ control: form.control, name: 'type' });
 
   return (
     <Paper withBorder p={{ base: 'md', sm: 'lg' }}>
@@ -108,7 +108,7 @@ export function SectionInfoCard({ restaurant, onChanged }: SectionInfoCardProps)
             />
 
             <Text size='xs' mt={5} className='text-slate-500 dark:text-[#9ca3af]'>
-              {SECTION_TYPES.find(item => item.value === sectionType)?.description}
+              {SECTION_TYPES.find(item => item.value === bannerSectionType)?.description}
             </Text>
           </Box>
 

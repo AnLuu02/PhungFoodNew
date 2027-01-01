@@ -61,7 +61,7 @@ export default function BannerSectionDetailPage() {
     name: 'items'
   });
 
-  const sectionType = useWatch({ control: form.control, name: 'type' });
+  const bannerSectionType = useWatch({ control: form.control, name: 'type' });
   const isActive = useWatch({ control: form.control, name: 'isActive' });
   const watchedItems = useWatch({ control: form.control, name: 'items' }) ?? [];
 
@@ -158,7 +158,7 @@ export default function BannerSectionDetailPage() {
   });
 
   const activeCount = useMemo(() => watchedItems.filter(item => item?.isActive).length, [watchedItems]);
-  const itemLimit = sectionType === 'SINGLE_BANNER' ? 1 : 20;
+  const itemLimit = bannerSectionType === 'SINGLE_BANNER' ? 1 : 20;
   const canAddItem = fields.length < itemLimit;
 
   const getRoleCount = (role: BannerRole) => watchedItems.filter(item => item?.role === role).length;
@@ -340,7 +340,7 @@ export default function BannerSectionDetailPage() {
               <BannerItemsPanel
                 fields={fields}
                 watchedItems={watchedItems}
-                sectionType={sectionType}
+                bannerSectionType={bannerSectionType}
                 mixGroups={mixGroups}
                 itemLimit={itemLimit}
                 canAddItem={canAddItem}
@@ -363,7 +363,7 @@ export default function BannerSectionDetailPage() {
             <SidebarPanel
               fields={fields}
               watchedItems={watchedItems}
-              sectionType={sectionType}
+              bannerSectionType={bannerSectionType}
               isActive={isActive}
               activeCount={activeCount}
               mixGroups={mixGroups}

@@ -17,9 +17,12 @@ import { PromotionSection } from '~/components/web/home/sections/promotion-secti
 import { RecipeInstructionsSection } from '~/components/web/home/sections/recipe-instructions-section';
 import { ThreeBannerSection } from '~/components/web/home/sections/three-banner-section';
 import { formatDateViVN } from '~/lib/utils/format';
+import { getPublishedCmsPage } from '~/server/modules/cms';
 import { BannerSectionDetail, BannerSectionViewModel, CategoryDetail } from '~/shared';
 import { api, HydrateClient } from '~/trpc/server';
 import { HomeSectionKey, POSITION_SECTION_HOME } from './home.config';
+
+type SectionContent = Record<string, any>;
 
 const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]; categories: CategoryDetail[] }) => {
   const safeCategories = Array.isArray(categories) ? categories : [];
@@ -33,7 +36,22 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
     priorityCategories
   };
 
-  const activeKeys = new Set<HomeSectionKey>(POSITION_SECTION_HOME.filter(item => item.visible).map(item => item.key));
+  const cmsPage = await getPublishedCmsPage('home');
+  const activeSections = cmsPage?.sections?.length
+    ? cmsPage.sections.map(s => ({
+        key: s.code as HomeSectionKey,
+        position: s.sortOrder,
+        visible: s.isActive,
+        content: (s.content ?? {}) as SectionContent
+      }))
+    : POSITION_SECTION_HOME.filter(item => item.visible).map(item => ({
+        key: item.key,
+        position: item.position,
+        visible: item.visible,
+        content: {} as SectionContent
+      }));
+
+  const activeKeys = new Set<HomeSectionKey>(activeSections.map(item => item.key));
 
   const prefetchTasks: Promise<unknown>[] = [];
 
@@ -107,30 +125,31 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
     | BannerSectionViewModel
     | undefined;
 
-  const sectionRenderers: Record<HomeSectionKey, () => ReactNode> = {
+  const sectionRenderers: Record<HomeSectionKey, (content: SectionContent) => ReactNode> = {
     hero_banner: () => (heroBanner ? <BannerSectionRenderer section={heroBanner} /> : null),
 
     promotion_banner: () => (promotionBanner ? <BannerSectionRenderer section={promotionBanner} /> : null),
 
-    promo_banner_special: () => (
+    promo_banner_special: content => (
       <Reveal z={50}>
         <ReusablePromoBanner
-          title='🎉 Ưu đãi đặc biệt 🎉'
+          title={content.title ?? '🎉 Ưu đãi đặc biệt 🎉'}
           subtitle={
             <>
               🔊 Từ ngày <b className='text-4xl italic text-yellow-500'>{formatDateViVN(new Date())}</b> đến hết ngày{' '}
               <b className='text-4xl italic text-yellow-500'>
                 {formatDateViVN(new Date().setDate(new Date().getDate() + 1))}
               </b>{' '}
-              giảm giá <b className='text-4xl italic text-yellow-500'> 15%</b> tất cả món ăn có trong cửa hàng.
+              giảm giá <b className='text-4xl italic text-yellow-500'> {content.discountPercent ?? 15}%</b> tất cả món
+              ăn có trong cửa hàng.
             </>
           }
-          buttonText='Đặt ngay'
-          buttonLink='/thuc-don'
-          layout='center'
-          backgroundImage='/images/jpg/banner_food1.jpg'
-          height={400}
-          overlayColor='rgba(0,0,0,0.4)'
+          buttonText={content.buttonText ?? 'Đặt ngay'}
+          buttonLink={content.buttonLink ?? '/thuc-don'}
+          layout={content.layout ?? 'center'}
+          backgroundImage={content.backgroundImage ?? '/images/jpg/banner_food1.jpg'}
+          height={content.height ?? 400}
+          overlayColor={content.overlayColor ?? 'rgba(0,0,0,0.4)'}
         />
       </Reveal>
     ),
@@ -141,12 +160,13 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
       </Reveal>
     ),
 
-    best_seller_products: () => (
+    best_seller_products: content => (
       <Reveal z={50}>
         <ProductCarouselWithSidebarBannerSection
-          imageUrl='/images/jpg/best-saller.jpg'
+          imageUrl={content.imageUrl ?? '/images/jpg/best-saller.jpg'}
+          reverseGrid={Boolean(content.reverseGrid)}
           categories={categoryProps}
-          loai='san-pham-ban-chay'
+          loai={content.loai ?? 'san-pham-ban-chay'}
         />
       </Reveal>
     ),
@@ -163,15 +183,15 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
       </Reveal>
     ),
 
-    featured_products_sidebar: () => (
+    featured_products_sidebar: content => (
       <Reveal z={50}>
         <ProductCarouselWithSidebarBannerSection
-          imageUrl='/images/jpg/hot.jpg'
-          reverseGrid={true}
+          imageUrl={content.imageUrl ?? '/images/jpg/hot.jpg'}
+          reverseGrid={content.reverseGrid ?? true}
           categories={categoryProps}
-          title='Sản phẩm nổi bật trong cửa hàng'
-          content='Ưu đãi độc quyền - Giảm giá cho hóa đơn trên 100.000 VNĐ'
-          loai='san-pham-hot'
+          title={content.title ?? 'Sản phẩm nổi bật trong cửa hàng'}
+          content={content.content ?? 'Ưu đãi độc quyền - Giảm giá cho hóa đơn trên 100.000 VNĐ'}
+          loai={content.loai ?? 'san-pham-hot'}
         />
       </Reveal>
     ),
@@ -192,27 +212,36 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
       </Reveal>
     ),
 
-    thanh_dam_products: () => (
+    thanh_dam_products: content => (
       <Reveal z={50}>
         <ProductCarouselWithTopTitleSection
-          title='Thanh đạm'
-          categories={[
-            { name: 'Rau củ', tag: 'rau-cu' },
-            { name: 'Các loại nấm', tag: 'cac-loai-nam' }
-          ]}
+          title={content.title ?? 'Thanh đạm'}
+          imgaePositon={content.imgaePositon ?? 'left'}
+          categories={
+            Array.isArray(content.categories) && content.categories.length
+              ? content.categories
+              : [
+                  { name: 'Rau củ', tag: 'rau-cu' },
+                  { name: 'Các loại nấm', tag: 'cac-loai-nam' }
+                ]
+          }
         />
       </Reveal>
     ),
 
-    tuoi_ngon_products: () => (
+    tuoi_ngon_products: content => (
       <Reveal z={50}>
         <ProductCarouselWithTopTitleSection
-          categories={[
-            { name: 'Hải sản', tag: 'hai-san' },
-            { name: 'Thịt tươi', tag: 'thit-tuoi' }
-          ]}
-          title='Tươi ngon'
-          imgaePositon='right'
+          categories={
+            Array.isArray(content.categories) && content.categories.length
+              ? content.categories
+              : [
+                  { name: 'Hải sản', tag: 'hai-san' },
+                  { name: 'Thịt tươi', tag: 'thit-tuoi' }
+                ]
+          }
+          title={content.title ?? 'Tươi ngon'}
+          imgaePositon={content.imgaePositon ?? 'right'}
         />
       </Reveal>
     ),
@@ -233,11 +262,15 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
       </Suspense>
     ),
 
-    partners: () => (
+    partners: content => (
       <Reveal z={50}>
         <CarouselListBase
-          title='Đối tác của chúng tôi'
-          data={Array.from({ length: 7 }, (_, i) => `/images/webp/img_brand_${i + 1}.webp`)}
+          title={content.title ?? 'Đối tác của chúng tôi'}
+          data={
+            Array.isArray(content.images) && content.images.length
+              ? content.images
+              : Array.from({ length: 7 }, (_, i) => `/images/webp/img_brand_${i + 1}.webp`)
+          }
           configs={{
             slideSize: { base: '70%', sm: '50%', md: '16.6666667%' },
             h: 'max-content'
@@ -249,12 +282,12 @@ const HomeWeb = async ({ banners, categories }: { banners: BannerSectionDetail[]
     )
   };
 
-  const renderedSections = [...POSITION_SECTION_HOME]
-    .filter(item => item.visible)
+  const renderedSections = [...activeSections]
+    .filter(item => item.visible && sectionRenderers[item.key])
     .sort((a, b) => a.position - b.position)
     .map(item => ({
       key: item.key,
-      node: sectionRenderers[item.key]()
+      node: sectionRenderers[item.key](item.content)
     }))
     .filter(item => item.node !== null && item.node !== undefined);
 

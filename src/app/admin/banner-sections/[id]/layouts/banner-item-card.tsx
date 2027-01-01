@@ -39,7 +39,7 @@ import {
   BannerSectionFormValues,
   BannerSectionItemFormValues,
   BannerSectionItemInput,
-  SectionType,
+  BannerSectionType,
   StatusImageAction
 } from '~/shared';
 import { cloneBannerItem, hasDirtyField } from '../../banner-section.helpers';
@@ -50,7 +50,7 @@ interface BannerItemCardProps {
   index: number;
   fieldId: string;
   totalItems: number;
-  sectionType: SectionType;
+  bannerSectionType: BannerSectionType;
   currentItem?: BannerSectionItemFormValues;
   isCollapsed: boolean;
   canAddItem: boolean;
@@ -67,7 +67,7 @@ export function BannerItemCard({
   index,
   fieldId,
   totalItems,
-  sectionType,
+  bannerSectionType,
   currentItem,
   isCollapsed,
   canAddItem,
@@ -109,7 +109,8 @@ export function BannerItemCard({
   };
 
   const roleLabel =
-    ROLE_OPTIONS_BY_TYPE[sectionType]?.find(option => option.value === currentItem?.role)?.label || currentItem?.role;
+    ROLE_OPTIONS_BY_TYPE[bannerSectionType]?.find(option => option.value === currentItem?.role)?.label ||
+    currentItem?.role;
 
   const { dirtyFields } = useFormState({
     control: form.control,
@@ -438,7 +439,7 @@ export function BannerItemCard({
                     render={({ field }) => (
                       <Select
                         label='Vị trí hiển thị'
-                        data={ROLE_OPTIONS_BY_TYPE[sectionType]}
+                        data={ROLE_OPTIONS_BY_TYPE[bannerSectionType]}
                         allowDeselect={false}
                         className='w-full min-w-0'
                         classNames={{

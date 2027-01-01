@@ -1,7 +1,7 @@
 'use client';
 
 import { Paper, Stack, Text } from '@mantine/core';
-import { SectionType } from '@prisma/client';
+import { BannerSectionType } from '@prisma/client';
 
 import CarouselSettings from './layouts/carousel-settings';
 import GridSettings from './layouts/grid-settings';
@@ -10,18 +10,18 @@ import MixSettings from './layouts/mix-settings';
 import SingleBannerSettings from './layouts/single-banner-settings';
 
 type Props = {
-  type: SectionType;
+  type: BannerSectionType;
 };
 
 const SETTINGS_COMPONENTS = {
-  [SectionType.SINGLE_BANNER]: SingleBannerSettings,
-  [SectionType.CAROUSEL]: CarouselSettings,
-  [SectionType.GRID]: GridSettings,
-  [SectionType.MIX]: MixSettings,
-  [SectionType.HERO_SPLIT]: HeroSplitSettings
+  [BannerSectionType.SINGLE_BANNER]: SingleBannerSettings,
+  [BannerSectionType.CAROUSEL]: CarouselSettings,
+  [BannerSectionType.GRID]: GridSettings,
+  [BannerSectionType.MIX]: MixSettings,
+  [BannerSectionType.HERO_SPLIT]: HeroSplitSettings
 };
 
-const SECTION_LABELS: Record<SectionType, string> = {
+const SECTION_LABELS: Record<BannerSectionType, string> = {
   SINGLE_BANNER: 'Single Banner',
   CAROUSEL: 'Carousel',
   GRID: 'Grid',
